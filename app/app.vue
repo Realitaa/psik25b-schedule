@@ -41,7 +41,7 @@ async function handleLogout() {
 <template>
   <UApp>
     <NuxtLoadingIndicator color="teal" />
-    <VitePwaManifest />
+    <NuxtPwaManifest />
     <PwaOfflineBanner />
 
     <UHeader :toggle="false">

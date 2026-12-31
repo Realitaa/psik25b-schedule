@@ -6,9 +6,15 @@ const outputPath = new URL('../wrangler.deploy.jsonc', import.meta.url)
 
 const DEPLOY_D1_DATABASE_ID = process.env.DEPLOY_D1_DATABASE_ID
 const DEPLOY_D1_DATABASE_NAME = process.env.DEPLOY_D1_DATABASE_NAME || 'psik25b-db'
+const NUXT_APP_SECRET = process.env.NUXT_APP_SECRET
 
 if (!DEPLOY_D1_DATABASE_ID) {
   throw new Error('Missing DEPLOY_D1_DATABASE_ID environment variable!')
+}
+
+// Kunci penyegel sesi login. Tidak ada nilai bawaan karena repositori ini publik.
+if (!NUXT_APP_SECRET || NUXT_APP_SECRET.length < 32) {
+  throw new Error('Missing NUXT_APP_SECRET environment variable (min 32 characters)! Generate one with: openssl rand -base64 32')
 }
 
 const source = await readFile(sourcePath, 'utf8')
@@ -24,7 +30,7 @@ if (config.d1_databases && config.d1_databases[0]) {
 if (!config.vars) {
   config.vars = {}
 }
-config.vars.NUXT_SESSION_PASSWORD = process.env.NUXT_SESSION_PASSWORD || 'ed7d21cd8a0644b9b5c9c5b2c99ead94'
+config.vars.NUXT_APP_SECRET = NUXT_APP_SECRET
 
 await writeFile(outputPath, JSON.stringify(config, null, 2), 'utf8')
 console.log('wrangler.deploy.jsonc successfully generated!')
