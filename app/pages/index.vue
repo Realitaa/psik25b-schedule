@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import type {
-  ScheduleWithSubject,
-  EventSelect
-} from '#shared/types'
-import { sortSchedulesByDayAndTime, classifySubjectStatus } from '#shared/utils/date'
+import type { EventSelect, ScheduleWithSubject } from '#shared/types'
+import { getSubjectTapes } from '#shared/utils/week'
 
-// Fetch consolidated public schedule bundle with offline fallback & caching
-const { bundle } = await usePublicSchedule()
-
-// Day Status & Date/Time composables
+const { bundle, refresh } = await usePublicSchedule()
 const { dayStatus } = useDayStatus()
-const { todayDayName, currentMinutes, todayFormatted } = useDateTime()
+const { now } = useDateTime()
 
-// Event Detail Modal State
 const selectedEvent = ref<{ event: EventSelect, schedule: ScheduleWithSubject } | null>(null)
 const isEventModalOpen = ref(false)
 
@@ -21,82 +14,72 @@ function openEventModal(event: EventSelect, schedule: ScheduleWithSubject) {
   isEventModalOpen.value = true
 }
 
-// Active Academic Year
-const activeYear = computed(() => {
-  return bundle.value?.activeYear || null
-})
+const activeYear = computed(() => bundle.value?.activeYear || null)
+const semester = computed(() => activeYear.value
+  ? `Semester ${activeYear.value.semester} ${activeYear.value.yearStart}/${activeYear.value.yearEnd}`
+  : undefined)
 
-// Filter and classify today's schedules
-const todaySchedules = computed(() => {
-  const activeYearId = activeYear.value?.id
-  if (!activeYearId || !bundle.value?.schedules) return []
-
-  // Filter by active academic year, today's day name, and active status (exclude skipped & ended)
-  const filtered = bundle.value.schedules.filter(
-    s => s.subject?.academicYearId === activeYearId
-      && s.day === todayDayName.value
-      && s.status === 'active'
-  )
-
-  // Map activity status (current/incoming/passed)
-  const processed = filtered.map((s) => {
-    const { statusType, isPassed, startMin, endMin } = classifySubjectStatus(
-      s.timeStart,
-      s.timeEnd,
-      currentMinutes.value
-    )
-
-    return {
-      schedule: s,
-      startMin,
-      endMin,
-      statusType,
-      isPassed
-    }
-  })
-
-  // Filter out passed classes and sort chronologically by start time
-  return processed
-    .filter(item => !item.isPassed)
-    .sort((a, b) => a.startMin - b.startMin)
-})
-
-// Active Academic Year Schedules (all statuses for the table, sorted by schedule)
-const activeSchedules = computed<ScheduleWithSubject[]>(() => {
-  if (!bundle.value?.schedules || !activeYear.value) return []
-  const filtered = bundle.value.schedules.filter(s => s.subject?.academicYearId === activeYear.value?.id)
-  return sortSchedulesByDayAndTime(filtered)
-})
+const schedules = computed(() => activeYear.value
+  ? (bundle.value?.schedules || []).filter(s => s.subject?.academicYearId === activeYear.value?.id)
+  : [])
+const tapes = computed(() => getSubjectTapes(schedules.value))
 </script>
 
 <template>
-  <div class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
-    <!-- Hero Header / Greeting Section -->
-    <ScheduleHero :active-year="activeYear" />
-
-    <!-- Main Content Sections -->
-    <div class="grid grid-cols-1 gap-8">
-      <!-- Section: Jadwal Hari Ini -->
-      <ScheduleTodaySection
-        :day-status="dayStatus"
-        :today-schedules="todaySchedules"
-        :today-formatted="todayFormatted"
+  <UContainer class="pt-8 pb-20 sm:pt-12">
+    <div v-if="!bundle || !activeYear">
+      <h1 class="font-display text-4xl/tight font-semibold text-highlighted">
+        {{ bundle ? 'Belum ada tahun ajaran aktif' : 'Jadwal belum bisa dimuat' }}
+      </h1>
+      <p class="mt-3 text-lg text-muted">
+        {{ bundle ? 'Jadwal tampil setelah pengurus kelas memilih tahun ajaran aktif.' : 'Periksa koneksi internet, lalu coba lagi.' }}
+      </p>
+      <UButton
+        v-if="!bundle"
+        label="Coba lagi"
+        size="xl"
+        class="mt-6"
+        @click="refresh()"
       />
     </div>
 
-    <!-- Section: Jadwal Mata Kuliah -->
-    <ScheduleSubjectsTable
-      :schedules="activeSchedules"
-      @open-event="openEventModal"
+    <template v-else>
+      <ScheduleNowHeadline
+        :schedules="schedules"
+        :day-status="dayStatus"
+        :now="now"
+      />
+
+      <ScheduleWeekView
+        id="jadwal"
+        class="mt-14 sm:mt-16"
+        :schedules="schedules"
+        :tapes="tapes"
+        :now="now"
+      />
+
+      <div class="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
+        <ScheduleSubjectList
+          :schedules="schedules"
+          :tapes="tapes"
+          :semester="semester"
+        />
+        <ScheduleEventList
+          :schedules="schedules"
+          @open-event="openEventModal"
+        />
+      </div>
+    </template>
+
+    <ScheduleLecturerList
+      v-if="bundle"
+      class="mt-16"
+      :lecturers="bundle.lecturers"
     />
 
-    <!-- Section: Data Dosen -->
-    <ScheduleLecturersTable :lecturers="bundle?.lecturers || []" />
-
-    <!-- Event Detail Modal -->
     <EventDetailModal
       v-model:open="isEventModalOpen"
       :event="selectedEvent ? { ...selectedEvent.event, schedule: selectedEvent.schedule } : null"
     />
-  </div>
+  </UContainer>
 </template>

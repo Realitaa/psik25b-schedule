@@ -5,27 +5,18 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&labelColor=020420)](https://www.typescriptlang.org/)
 [![NuxtHub](https://img.shields.io/badge/NuxtHub-Cloudflare%20D1-000000?logo=cloudflare&labelColor=020420)](https://hub.nuxt.com)
 
-Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas PSIK25B. Dibangun menggunakan **Nuxt 4**, **Nuxt UI v4**, dan **NuxtHub (Cloudflare D1 / SQLite)** dengan tema warna **Teal**.
+Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas PSIK25B. Dibangun menggunakan **Nuxt 4**, **Nuxt UI v4**, dan **NuxtHub (Cloudflare D1 / SQLite)**.
 
 ---
 
 ## 🚀 Fitur Utama
 
 ### 📖 Portal Publik (`/`)
-* **Jadwal Hari Ini (`TodayActivityCard`)**:
-  * Menampilkan kartu perkuliahan hari ini yang diperbarui secara real-time.
-  * Status berwarna interaktif:
-    * 🟢 **Sedang Berlangsung** (Teal)
-    * 🔵 **Mendatang** (Blue)
-    * 🟢 **Hari Libur / Akhir Pekan** (Green)
-  * Menapis otomatis mata kuliah yang sudah selesai pada hari tersebut.
-  * Deteksi otomatis libur nasional & akhir pekan via composable `useDayStatus`.
-* **Jadwal Mata Kuliah**:
-  * Menampilkan seluruh perkuliahan pada tahun ajaran aktif secara teratur.
-  * Diurutkan secara kronologis berdasarkan hari (Senin → Jumat) dan jam mulai.
-  * Ramah pengguna mobile dengan *text wrapping* dan *min-width constraint* tanpa scrolling horizontal berlebih.
-* **Data Dosen Pengampu**:
-  * Daftar kontak dosen pengampu lengkap dengan singkatan, NIP, dan link integrasi pesan langsung ke WhatsApp (`wa.me`).
+* **Kuliah berikutnya (`ScheduleNowHeadline`)**: kuliah yang sedang berlangsung atau berikutnya, diperbarui otomatis, beserta perubahan jadwal minggu ini dan minggu depan.
+* **Jadwal mingguan (`ScheduleWeekView`)**: minggu ini dan minggu depan menurut jam. Tablet dan desktop menampilkan lima hari, ponsel satu hari. Pertemuan yang dipindah atau ditiadakan ditandai di jam aslinya.
+* **Mata kuliah, tugas, dan info**: tiap mata kuliah punya warna tetap yang sama di jadwal dan daftar.
+* **Dosen**: nama, singkatan, NIP, dan tautan WhatsApp (`wa.me`).
+* **Mode terang dan gelap**: warna dan font diatur di `app/assets/css/main.css`.
 
 ### 🔐 Admin Dashboard (`/dashboard`)
 * **Manajemen Otentikasi**: Sistem login admin berbasis sesi (`nuxt-auth-utils`).

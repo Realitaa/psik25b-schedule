@@ -1,7 +1,10 @@
 <script setup>
+const colorMode = useColorMode()
+
 useHead({
   meta: [
-    { name: 'viewport', content: 'width=device-width, initial-scale=1' }
+    { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+    { name: 'theme-color', content: () => colorMode.value === 'dark' ? '#12142e' : '#ffffff' }
   ],
   link: [
     { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -27,10 +30,16 @@ const { user, loggedIn, clear } = useUserSession()
 const router = useRouter()
 const toast = useToast()
 
+const navLinks = [
+  { label: 'Jadwal', to: '/#jadwal' },
+  { label: 'Mata kuliah', to: '/#matkul' },
+  { label: 'Dosen', to: '/#dosen' }
+]
+
 async function handleLogout() {
   await clear()
   toast.add({
-    title: 'Berhasil Logout',
+    title: 'Berhasil keluar',
     description: 'Anda telah keluar dari akun.',
     color: 'neutral'
   })
@@ -40,58 +49,61 @@ async function handleLogout() {
 
 <template>
   <UApp>
-    <NuxtLoadingIndicator color="teal" />
+    <NuxtLoadingIndicator color="var(--ui-primary)" />
     <NuxtPwaManifest />
     <PwaOfflineBanner />
 
-    <UHeader :toggle="false">
+    <UHeader
+      :toggle="false"
+      :ui="{ root: 'border-b-0', center: 'hidden md:flex gap-7' }"
+    >
       <template #left>
         <NuxtLink
           to="/"
-          class="font-bold text-lg text-highlighted flex items-center gap-2"
+          class="font-display text-2xl font-bold text-highlighted"
         >
-          <UIcon
-            name="i-lucide-calendar"
-            class="size-6 text-primary"
-          />
-          <span>PSIK25B</span>
+          PSIK25B
         </NuxtLink>
       </template>
 
-      <template #right>
-        <UColorModeButton />
+      <NuxtLink
+        v-for="link in navLinks"
+        :key="link.to"
+        :to="link.to"
+        class="py-2.5 font-semibold text-highlighted hover:text-primary"
+      >
+        {{ link.label }}
+      </NuxtLink>
 
-        <template
-          v-if="loggedIn"
-        >
-          <UBadge
-            color="primary"
-            variant="subtle"
-            class="mr-2"
-          >
-            <UIcon
-              name="i-lucide-user"
-              class="mr-1 size-3.5"
-            />
-            {{ user?.name || user?.username }}
-          </UBadge>
+      <template #right>
+        <UColorModeButton size="lg" />
+
+        <template v-if="loggedIn">
           <UButton
-            label="Logout"
+            to="/dashboard"
+            label="Kelola"
+            color="neutral"
+            variant="ghost"
+            size="lg"
+          />
+          <UButton
+            label="Keluar"
             icon="i-lucide-log-out"
             color="neutral"
             variant="ghost"
+            size="lg"
+            :title="user?.name || user?.username"
             @click="handleLogout"
           />
         </template>
-        <template v-else>
-          <UButton
-            to="/login"
-            label="Login"
-            icon="i-lucide-log-in"
-            color="primary"
-            variant="solid"
-          />
-        </template>
+        <UButton
+          v-else
+          to="/login"
+          label="Masuk"
+          color="neutral"
+          variant="ghost"
+          size="lg"
+        />
       </template>
     </UHeader>
 

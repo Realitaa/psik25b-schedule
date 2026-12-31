@@ -83,12 +83,11 @@ describe('IndexPage (Public Portal)', () => {
     const wrapper = await mountSuspended(IndexPage)
 
     // Assertions
-    expect(wrapper.text()).toContain('Selamat Datang di Portal')
-    expect(wrapper.text()).toContain('PSIK25B')
-    expect(wrapper.text()).toContain('Tahun Ajaran: 2026/2027 (Ganjil)')
-    expect(wrapper.text()).toContain('Jadwal Mata Kuliah')
+    expect(wrapper.text()).toContain('Minggu ini')
+    expect(wrapper.text()).toContain('Semester ganjil 2026/2027')
+    expect(wrapper.text()).toContain('Senin 08.00–10.30, Lab 1, Gedung A, lantai 3')
     expect(wrapper.text()).toContain('Pemrograman Web Lanjut')
-    expect(wrapper.text()).toContain('Data Dosen Pengampu')
+    expect(wrapper.text()).toContain('NIP 198501012010121001')
     expect(wrapper.text()).toContain('Dr. Budi Santoso')
     expect(wrapper.text()).toContain('BS')
     expect(wrapper.text()).toContain('081234567890')

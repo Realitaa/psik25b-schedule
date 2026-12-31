@@ -17,8 +17,7 @@ export default defineNuxtConfig({
     head: {
       title: 'Jadwal Perkuliahan PSIK25B',
       meta: [
-        { name: 'description', content: 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B' },
-        { name: 'theme-color', content: '#09090b' }
+        { name: 'description', content: 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B' }
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -51,6 +50,13 @@ export default defineNuxtConfig({
     }
   },
 
+  fonts: {
+    families: [
+      { name: 'Hanken Grotesk', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Gabarito', provider: 'google', weights: [500, 600, 700] }
+    ]
+  },
+
   icon: {
     serverBundle: 'local',
     clientBundle: {
@@ -66,8 +72,8 @@ export default defineNuxtConfig({
       name: 'Jadwal Perkuliahan PSIK25B',
       short_name: 'PSIK25B',
       description: 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B',
-      theme_color: '#09090b',
-      background_color: '#09090b',
+      theme_color: '#12142e',
+      background_color: '#12142e',
       display: 'standalone',
       orientation: 'portrait-primary',
       start_url: '/',

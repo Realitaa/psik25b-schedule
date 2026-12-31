@@ -1,0 +1,197 @@
+<script setup lang="ts">
+import type { ScheduleWithSubject } from '#shared/types'
+import { DAYS_LIST, formatIndonesianDate, formatYMDDate, timeToMinutes } from '#shared/utils/date'
+import { addDays, buildWeek, getMonday, isLiveSlot, type WeekSlot } from '#shared/utils/week'
+
+const props = defineProps<{
+  schedules: ScheduleWithSubject[]
+  tapes: Map<number, string>
+  now: Date
+}>()
+
+const today = computed(() => formatYMDDate(props.now))
+const thisMonday = computed(() => getMonday(props.now))
+
+// Di akhir pekan tanpa kuliah tersisa, minggu depan lebih berguna
+const isWeekendOver = props.now.getDay() % 6 === 0
+  && !buildWeek(props.schedules, getMonday(props.now)).some(s => s.date >= formatYMDDate(props.now) && isLiveSlot(s))
+const showNextWeek = ref(isWeekendOver)
+
+const monday = computed(() => showNextWeek.value ? addDays(thisMonday.value, 7) : thisMonday.value)
+const slots = computed(() => buildWeek(props.schedules, monday.value))
+
+const shortDate = (date: Date) => formatIndonesianDate(date, { day: 'numeric', month: 'short' })
+
+const days = computed(() => DAYS_LIST.map((name, i) => {
+  const date = addDays(monday.value, i)
+  const ymd = formatYMDDate(date)
+  const daySlots = slots.value.filter(s => s.dayIndex === i)
+  return {
+    name,
+    index: i,
+    date,
+    ymd,
+    slots: daySlots,
+    isToday: ymd === today.value,
+    hasChange: daySlots.some(s => s.state !== 'normal')
+  }
+}).filter(day => day.index < 5 || day.slots.length > 0))
+
+const hours = computed(() => {
+  const starts = slots.value.map(s => Math.floor(timeToMinutes(s.schedule.timeStart) / 60))
+  const ends = slots.value.map(s => Math.ceil(timeToMinutes(s.schedule.timeEnd) / 60))
+  const start = Math.min(8, ...starts)
+  const end = Math.max(16, ...ends)
+  return { start, end, labels: Array.from({ length: end - start }, (_, i) => `${String(start + i).padStart(2, '0')}.00`) }
+})
+
+const heading = computed(() => {
+  const last = days.value.at(-1)?.date || monday.value
+  return `${showNextWeek.value ? 'Minggu depan' : 'Minggu ini'}, ${shortDate(monday.value)} – ${shortDate(last)}`
+})
+
+const changes = computed(() => slots.value
+  .filter(s => s.state !== 'normal' && !(s.state === 'moved' && slots.value.some(o => o.state === 'away' && o.related?.id === s.schedule.id)))
+  .map(describe))
+
+function describe(slot: WeekSlot) {
+  const name = slot.schedule.subject?.name || 'Mata kuliah'
+  if (slot.state === 'skipped') return `${name} ditiadakan`
+  if (slot.state === 'extra') return `${name} ada kuliah tambahan ${slot.schedule.day}`
+  return `${name} pindah ke ${(slot.related && slot.state === 'away' ? slot.related : slot.schedule).day}`
+}
+
+// Tampilan ponsel: satu hari
+const selectedYmd = ref('')
+watch(days, (list) => {
+  if (!list.some(d => d.ymd === selectedYmd.value)) {
+    selectedYmd.value = (list.find(d => d.isToday) || list[0])?.ymd || ''
+  }
+}, { immediate: true })
+const selectedDay = computed(() => days.value.find(d => d.ymd === selectedYmd.value))
+</script>
+
+<template>
+  <section aria-labelledby="judul-minggu">
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <h2
+        id="judul-minggu"
+        class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight"
+      >
+        {{ heading }}
+      </h2>
+      <UButton
+        :label="showNextWeek ? 'Lihat minggu ini' : 'Lihat minggu depan'"
+        color="neutral"
+        variant="soft"
+        size="xl"
+        @click="showNextWeek = !showNextWeek"
+      />
+    </div>
+    <p
+      role="status"
+      class="mt-2 mb-5 text-muted"
+    >
+      {{ changes.length ? `${changes.join('. ')}.` : 'Tidak ada perubahan jadwal.' }}
+    </p>
+
+    <!-- Tablet dan desktop: seminggu penuh -->
+    <div
+      class="hidden gap-x-2 md:grid"
+      :style="{ gridTemplateColumns: `3rem repeat(${days.length}, minmax(0, 1fr))` }"
+    >
+      <div
+        aria-hidden="true"
+        class="relative mt-11 text-sm text-muted tabular-nums"
+      >
+        <span
+          v-for="(label, i) in hours.labels"
+          :key="label"
+          class="absolute left-0"
+          :style="{ top: `${i * 4}rem` }"
+        >{{ label }}</span>
+      </div>
+      <div
+        v-for="day in days"
+        :key="day.ymd"
+        class="min-w-0"
+      >
+        <h3
+          :class="[
+            'flex h-11 items-center gap-1.5 truncate rounded-t-sm px-3 font-bold md:max-lg:gap-1 md:max-lg:px-2 md:max-lg:text-sm',
+            day.isToday ? 'bg-inverted text-inverted' : 'bg-elevated text-highlighted'
+          ]"
+          :aria-current="day.isToday ? 'date' : undefined"
+        >
+          {{ day.name }} <span class="truncate font-medium">{{ shortDate(day.date) }}</span>
+        </h3>
+        <ScheduleDayColumn
+          :class="{ 'bg-elevated': day.isToday }"
+          :slots="day.slots"
+          :tapes="tapes"
+          :start-hour="hours.start"
+          :end-hour="hours.end"
+        />
+      </div>
+    </div>
+
+    <!-- Ponsel: satu hari -->
+    <div class="md:hidden">
+      <div
+        class="grid gap-1"
+        :style="{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }"
+      >
+        <button
+          v-for="day in days"
+          :key="day.ymd"
+          type="button"
+          :aria-pressed="day.ymd === selectedYmd"
+          :aria-label="`${formatIndonesianDate(day.date)}${day.isToday ? ', hari ini' : ''}${day.hasChange ? ', ada perubahan' : ''}`"
+          :class="[
+            'relative h-16 cursor-pointer rounded-sm pb-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            day.ymd === selectedYmd ? 'bg-inverted text-inverted' : day.isToday ? 'bg-today text-highlighted' : 'bg-elevated text-highlighted'
+          ]"
+          @click="selectedYmd = day.ymd"
+        >
+          <span class="block text-sm">{{ day.name.slice(0, 3) }}</span>
+          <span class="block font-display text-xl/tight font-semibold">{{ day.date.getDate() }}</span>
+          <span
+            v-if="day.hasChange"
+            class="absolute bottom-1 left-1/2 h-1 w-3.5 -translate-x-1/2 rounded-full bg-change"
+          />
+        </button>
+      </div>
+
+      <template v-if="selectedDay">
+        <p
+          v-if="selectedDay.slots.length === 0"
+          class="mt-5 rounded-sm bg-elevated p-5 text-lg"
+        >
+          {{ selectedDay.name }} tidak ada kuliah.
+        </p>
+        <div
+          v-else
+          class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2"
+        >
+          <div
+            aria-hidden="true"
+            class="relative text-sm text-muted tabular-nums"
+          >
+            <span
+              v-for="(label, i) in hours.labels"
+              :key="label"
+              class="absolute left-0"
+              :style="{ top: `${i * 4}rem` }"
+            >{{ label }}</span>
+          </div>
+          <ScheduleDayColumn
+            :slots="selectedDay.slots"
+            :tapes="tapes"
+            :start-hour="hours.start"
+            :end-hour="hours.end"
+          />
+        </div>
+      </template>
+    </div>
+  </section>
+</template>

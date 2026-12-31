@@ -1,8 +1,125 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@theme {
-  --font-sans: 'Poppins', sans-serif;
+@theme static {
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Gabarito', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  /* Netral: tinta biru tua */
+  --color-ink-50: #f7f8fc;
+  --color-ink-100: #eef0f8;
+  --color-ink-200: #dde1ee;
+  --color-ink-300: #c3c8df;
+  --color-ink-400: #a9aed0;
+  --color-ink-500: #7c82a8;
+  --color-ink-600: #50547a;
+  --color-ink-700: #30355f;
+  --color-ink-800: #20234a;
+  --color-ink-900: #1a1d4a;
+  --color-ink-950: #12142e;
+
+  /* Aksi dan fokus */
+  --color-royal-50: #eef0ff;
+  --color-royal-100: #dfe3ff;
+  --color-royal-200: #c9cff5;
+  --color-royal-300: #aeb8ff;
+  --color-royal-400: #8391f5;
+  --color-royal-500: #5565e6;
+  --color-royal-600: #2b3fd0;
+  --color-royal-700: #2433ab;
+  --color-royal-800: #30377a;
+  --color-royal-900: #232a66;
+  --color-royal-950: #171b45;
+}
+
+@theme inline {
+  --color-today: var(--today);
+  --color-tape-ink: var(--tape-ink);
+  --color-change: var(--change);
+  --color-change-soft: var(--change-soft);
+  --color-change-text: var(--change-text);
+}
+
+:root {
+  color-scheme: light;
+
+  --ui-radius: 0.1875rem;
+  --ui-container: 74.5rem;
+
+  --ui-primary: var(--color-royal-600);
+  --ui-text-dimmed: var(--color-ink-500);
+  --ui-text-muted: var(--color-ink-600);
+  --ui-text-toned: var(--color-ink-700);
+  --ui-text: var(--color-ink-900);
+  --ui-text-highlighted: var(--color-ink-900);
+  --ui-bg-muted: var(--color-ink-50);
+  --ui-bg-elevated: var(--color-ink-100);
+  --ui-bg-accented: var(--color-ink-200);
+  --ui-border: var(--color-ink-200);
+  --ui-border-muted: var(--color-ink-200);
+  --ui-border-accented: var(--color-ink-300);
+
+  --today: var(--color-royal-200);
+
+  /* Oranye hanya untuk perubahan jadwal */
+  --change: #f26a2e;
+  --change-soft: #ffe7db;
+  --change-text: #9c3200;
+
+  /* Stabilo mata kuliah, teks di atasnya selalu --tape-ink */
+  --tape-ink: var(--color-ink-900);
+  --tape-1: #ffd84d;
+  --tape-2: #8fd0ff;
+  --tape-3: #ffa9c4;
+  --tape-4: #b9e67e;
+  --tape-5: #cdbbff;
+  --tape-6: #86e0d3;
+  --tape-7: #e4cfa8;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ui-primary: var(--color-royal-300);
+  --ui-text-dimmed: var(--color-ink-500);
+  --ui-text-muted: var(--color-ink-400);
+  --ui-text-toned: var(--color-ink-300);
+  --ui-text: #f1f2fb;
+  --ui-text-highlighted: #f1f2fb;
+  --ui-text-inverted: var(--color-ink-950);
+  --ui-bg: var(--color-ink-950);
+  --ui-bg-muted: #191c3c;
+  --ui-bg-elevated: var(--color-ink-800);
+  --ui-bg-accented: var(--color-ink-700);
+  --ui-bg-inverted: #f1f2fb;
+  --ui-border: #2c3060;
+  --ui-border-muted: #2c3060;
+  --ui-border-accented: #434980;
+
+  --today: var(--color-royal-800);
+
+  --change: #ff8a52;
+  --change-soft: #4a2415;
+  --change-text: #ffc3a3;
+
+  --tape-ink: var(--color-ink-950);
+  --tape-1: #e9c341;
+  --tape-2: #74b8ea;
+  --tape-3: #ec8fad;
+  --tape-4: #a0cc66;
+  --tape-5: #b5a1ee;
+  --tape-6: #6cc7ba;
+  --tape-7: #cdb78e;
+}
+
+html {
+  scroll-padding-top: calc(var(--ui-header-height) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Custom styling & z-index for v-viewer / Viewer.js */
