@@ -18,45 +18,23 @@ export function useDayStatus() {
     const month = now.getMonth() + 1
     const dateStr = formatYMDDate(now)
 
-    // 1. Weekend Check (Sabtu / Minggu)
-    if (dayOfWeek === 0 || dayOfWeek === 6) {
-      dayStatus.value = {
-        status: 'Weekend',
-        description: 'Akhir Pekan',
-        dateStr
-      }
-      loading.value = false
-      return dayStatus.value
-    }
-
-    // 2. Weekday -> Fetch Holidays API
+    // Libur nasional bisa jatuh di akhir pekan, jadi diperiksa lebih dulu
+    let holiday: HolidayItem | undefined
     try {
       const holidays = await $fetch<HolidayItem[]>(`/api/holidays?year=${year}&month=${month}`)
-      const foundHoliday = holidays.find(h => h.date === dateStr)
-
-      if (foundHoliday) {
-        dayStatus.value = {
-          status: 'Holiday',
-          description: foundHoliday.description,
-          dateStr
-        }
-      } else {
-        dayStatus.value = {
-          status: 'Weekday',
-          description: 'Hari Kuliah',
-          dateStr
-        }
-      }
+      holiday = holidays.find(h => h.date === dateStr)
     } catch (err) {
       console.error('[useDayStatus error]', err)
-      dayStatus.value = {
-        status: 'Weekday',
-        description: 'Hari Kuliah',
-        dateStr
-      }
-    } finally {
-      loading.value = false
     }
+
+    if (holiday) {
+      dayStatus.value = { status: 'Holiday', description: holiday.description, dateStr }
+    } else if (dayOfWeek === 0 || dayOfWeek === 6) {
+      dayStatus.value = { status: 'Weekend', description: 'Akhir Pekan', dateStr }
+    } else {
+      dayStatus.value = { status: 'Weekday', description: 'Hari Kuliah', dateStr }
+    }
+    loading.value = false
 
     return dayStatus.value
   }

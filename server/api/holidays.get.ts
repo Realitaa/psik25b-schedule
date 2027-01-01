@@ -1,39 +1,26 @@
-import type { HolidayAPIResponse, HolidayItem } from '#shared/types'
+import type { HolidayItem } from '#shared/types'
+import { fetchHolidays } from '../services/holiday.service'
+import { AppException, ValidationException } from '../utils/exceptions'
+import { defineApiHandler } from '../utils/handler'
 
-function getSecondsUntilEndOfMonth(): number {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  // Last second of current month
-  const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999)
-  const diffInSeconds = Math.floor((endOfMonth.getTime() - now.getTime()) / 1000)
-  return Math.max(diffInSeconds, 60) // Fallback minimum 60 seconds
-}
+const getHolidays = defineCachedFunction(fetchHolidays, {
+  name: 'holidays',
+  getKey: (year: number) => String(year),
+  maxAge: 60 * 60 * 24
+})
 
-export default defineCachedEventHandler(async (event): Promise<HolidayItem[]> => {
+export default defineApiHandler(async (event): Promise<HolidayItem[]> => {
   const query = getQuery(event)
-  const now = new Date()
-  const year = query.year ? String(query.year) : String(now.getFullYear())
-  const month = query.month ? String(query.month) : String(now.getMonth() + 1)
+  const year = Number(query.year ?? new Date().getFullYear())
+  const month = query.month === undefined ? null : Number(query.month)
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) throw new ValidationException('Tahun tidak valid')
+  if (month !== null && (!Number.isInteger(month) || month < 1 || month > 12)) throw new ValidationException('Bulan tidak valid')
 
+  let holidays: HolidayItem[]
   try {
-    const res = await $fetch<HolidayAPIResponse>(`https://api-hari-libur.vercel.app/api?year=${year}&month=${month}`)
-    if (res && res.data) {
-      return res.data
-    }
-    return []
-  } catch (err) {
-    console.error('[Holidays API Error]', err)
-    return []
+    holidays = await getHolidays(year)
+  } catch {
+    throw new AppException('Data hari libur belum bisa dimuat', 502)
   }
-}, {
-  maxAge: getSecondsUntilEndOfMonth(),
-  name: 'holidays-api',
-  getKey: (event) => {
-    const query = getQuery(event)
-    const now = new Date()
-    const year = query.year || now.getFullYear()
-    const month = query.month || (now.getMonth() + 1)
-    return `${year}-${month}`
-  }
+  return month === null ? holidays : holidays.filter(h => Number(h.date.slice(5, 7)) === month)
 })
