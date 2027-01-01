@@ -37,6 +37,7 @@ describe('IndexPage (Public Portal)', () => {
           shortname: 'BS',
           nip: '198501012010121001',
           phone: '081234567890',
+          simpegUrl: null,
           createdAt: null
         }
       ],
@@ -49,7 +50,7 @@ describe('IndexPage (Public Portal)', () => {
           academicYearId: 1,
           name: 'Pemrograman Web Lanjut',
           createdAt: null,
-          lecturers: [{ id: 1, name: 'Dr. Budi Santoso', shortname: 'BS', nip: '198501012010121001', phone: '081234567890', createdAt: null }]
+          lecturers: [{ id: 1, name: 'Dr. Budi Santoso', shortname: 'BS', nip: '198501012010121001', phone: '081234567890', simpegUrl: null, createdAt: null }]
         }],
         periods: [{ id: 1, subjectId: 1, blockId: null, startDate: null, endDate: null }],
         classTimes: [makeClassTime({ day: 'Senin', building: 'Gedung A', floor: '3', room: 'Lab 1' })],

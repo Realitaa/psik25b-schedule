@@ -16,7 +16,8 @@ const form = reactive({
   name: '',
   shortname: '',
   nip: '',
-  phone: ''
+  phone: '',
+  simpegUrl: ''
 })
 
 const editingId = computed(() => props.lecturer?.id || null)
@@ -27,11 +28,13 @@ watch([open, () => props.lecturer], ([isOpen, lect]) => {
     form.shortname = lect.shortname
     form.nip = lect.nip || ''
     form.phone = lect.phone || ''
+    form.simpegUrl = lect.simpegUrl || ''
   } else if (isOpen) {
     form.name = ''
     form.shortname = ''
     form.nip = ''
     form.phone = ''
+    form.simpegUrl = ''
   }
 })
 
@@ -40,7 +43,8 @@ function handleSubmit() {
     name: form.name,
     shortname: form.shortname,
     nip: form.nip || null,
-    phone: form.phone || null
+    phone: form.phone || null,
+    simpegUrl: form.simpegUrl.trim() || null
   }, editingId.value)
 }
 </script>
@@ -88,6 +92,18 @@ function handleSubmit() {
         <UInput
           v-model="form.phone"
           placeholder="081234567890"
+          class="w-full"
+        />
+      </UFormField>
+
+      <UFormField
+        label="URL SIMPEG (Opsional)"
+        help="Tampil di beranda sebagai tombol Lihat SIMPEG."
+      >
+        <UInput
+          v-model="form.simpegUrl"
+          type="url"
+          placeholder="https://simpeg.kampus.ac.id/..."
           class="w-full"
         />
       </UFormField>

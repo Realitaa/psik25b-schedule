@@ -45,6 +45,12 @@ export const eventSchema = z.object({
   place: z.string().nullable().optional()
 })
 
+/** Tampil sebagai tautan untuk semua orang, jadi hanya http dan https yang diterima */
+export const webUrlSchema = z.string().trim().pipe(z.url({
+  protocol: /^https?$/,
+  error: 'Tautan harus lengkap, misalnya https://simpeg.kampus.ac.id/...'
+}))
+
 export const holidaySchema = z.object({
   date: dateSchema,
   name: z.string('Nama hari libur wajib diisi').trim().min(1, 'Nama hari libur wajib diisi'),

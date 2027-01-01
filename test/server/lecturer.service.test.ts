@@ -18,6 +18,7 @@ describe('LecturerService Feature Tests', () => {
       shortname: 'JD',
       nip: null,
       phone: null,
+      simpegUrl: null,
       createdAt: null
     })
 
@@ -35,6 +36,7 @@ describe('LecturerService Feature Tests', () => {
       shortname: 'AH',
       nip: null,
       phone: null,
+      simpegUrl: null,
       createdAt: null
     })
 
@@ -53,6 +55,7 @@ describe('LecturerService Feature Tests', () => {
       shortname: 'JO',
       nip: null,
       phone: null,
+      simpegUrl: null,
       createdAt: null
     })
 
@@ -63,6 +66,7 @@ describe('LecturerService Feature Tests', () => {
       shortname: 'JD',
       nip: null,
       phone: null,
+      simpegUrl: null,
       createdAt: null
     })
 

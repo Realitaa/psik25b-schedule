@@ -57,6 +57,13 @@
       "when": 1788153800000,
       "tag": "0007_add_holidays",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798783200000,
+      "tag": "0008_add_lecturer_simpeg",
+      "breakpoints": true
     }
   ]
 }

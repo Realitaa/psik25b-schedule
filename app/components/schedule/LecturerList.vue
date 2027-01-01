@@ -20,9 +20,8 @@ const { formatWhatsAppLink } = useWhatsApp()
       <li
         v-for="lecturer in lecturers"
         :key="lecturer.id"
-        class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1"
       >
-        <div class="min-w-0">
+        <div>
           <h3 class="text-lg/snug font-semibold text-highlighted">
             {{ lecturer.name }} <span class="font-normal text-muted">({{ lecturer.shortname }})</span>
           </h3>
@@ -33,18 +32,34 @@ const { formatWhatsAppLink } = useWhatsApp()
             NIP {{ lecturer.nip }}
           </p>
         </div>
-        <UButton
-          v-if="lecturer.phone"
-          :to="formatWhatsAppLink(lecturer.phone)"
-          target="_blank"
-          icon="i-simple-icons-whatsapp"
-          color="neutral"
-          variant="soft"
-          size="xl"
-          :label="lecturer.phone"
-          :aria-label="`WhatsApp ${lecturer.name}, ${lecturer.phone}`"
-          class="tabular-nums"
-        />
+        <div
+          v-if="lecturer.phone || lecturer.simpegUrl"
+          class="mt-2 flex flex-wrap gap-2"
+        >
+          <UButton
+            v-if="lecturer.phone"
+            :to="formatWhatsAppLink(lecturer.phone)"
+            target="_blank"
+            icon="i-simple-icons-whatsapp"
+            color="neutral"
+            variant="soft"
+            size="xl"
+            :label="lecturer.phone"
+            :aria-label="`WhatsApp ${lecturer.name}, ${lecturer.phone}`"
+            class="tabular-nums"
+          />
+          <UButton
+            v-if="lecturer.simpegUrl"
+            :to="lecturer.simpegUrl"
+            target="_blank"
+            trailing-icon="i-lucide-external-link"
+            color="neutral"
+            variant="soft"
+            size="xl"
+            label="Lihat SIMPEG"
+            :aria-label="`Lihat SIMPEG ${lecturer.name}`"
+          />
+        </div>
       </li>
     </ul>
     <p

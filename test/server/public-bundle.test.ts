@@ -47,6 +47,7 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
         shortname: 'DB',
         nip: null,
         phone: null,
+        simpegUrl: null,
         createdAt: null
       }
     ])

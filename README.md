@@ -45,7 +45,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 - **Schedule changes** for this week and next week appear right below it.
 - **The weekly timetable** marks moved and cancelled meetings at their original time, so a change is hard to miss.
 - **Tasks, events, and notes** can be filtered by subject.
-- **Lecturer contacts** link straight to WhatsApp.
+- **Lecturer contacts** link straight to WhatsApp, and to the lecturer's staff record when one is set.
 - **The latest data is kept on the device** as a fallback when the connection drops.
 
 ### For class admins

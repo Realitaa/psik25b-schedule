@@ -26,6 +26,7 @@ export const lecturers = sqliteTable('lecturers', {
   shortname: text('shortname').notNull().unique(),
   nip: text('nip'),
   phone: text('phone'),
+  simpegUrl: text('simpeg_url'),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 

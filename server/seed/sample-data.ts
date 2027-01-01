@@ -54,7 +54,8 @@ export async function seedSampleData(today: Date, authorId: number | null): Prom
       name: `Dosen Contoh ${name}`,
       shortname: `DC${index + 1}`,
       nip: index === 2 ? null : `00000000000000000${index + 1}`,
-      phone: index === 2 ? null : `08000000000${index + 1}`
+      phone: index === 2 ? null : `08000000000${index + 1}`,
+      simpegUrl: index === 0 ? 'https://example.com/simpeg/dosen-contoh-satu' : null
     })
   }
 

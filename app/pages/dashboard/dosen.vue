@@ -42,6 +42,15 @@ const remove = (id: number) => save<unknown>(() => $fetch(`/api/lecturers/${id}`
           <p class="text-muted tabular-nums">
             {{ [lecturer.nip && `NIP ${lecturer.nip}`, lecturer.phone].filter(Boolean).join(', ') || 'Kontak belum diisi' }}
           </p>
+          <ULink
+            v-if="lecturer.simpegUrl"
+            :to="lecturer.simpegUrl"
+            target="_blank"
+            :aria-label="`Lihat SIMPEG ${lecturer.name}`"
+            class="underline underline-offset-2"
+          >
+            Lihat SIMPEG
+          </ULink>
         </div>
         <div class="flex">
           <UButton

@@ -14,14 +14,14 @@ describe('SubjectService Feature Tests', () => {
 
   it('should create subject with assigned lecturers', async () => {
     vi.spyOn(lecturerRepository, 'findByShortnames').mockResolvedValue([
-      { id: 2, name: 'Dr. John', shortname: 'JD', nip: null, phone: null, createdAt: null }
+      { id: 2, name: 'Dr. John', shortname: 'JD', nip: null, phone: null, simpegUrl: null, createdAt: null }
     ])
     const createSpy = vi.spyOn(subjectRepository, 'create').mockResolvedValue({
       id: 10,
       academicYearId: 1,
       name: 'Pemrograman Web Lanjut',
       createdAt: null,
-      lecturers: [{ id: 2, name: 'Dr. John', shortname: 'JD', nip: null, phone: null, createdAt: null }]
+      lecturers: [{ id: 2, name: 'Dr. John', shortname: 'JD', nip: null, phone: null, simpegUrl: null, createdAt: null }]
     })
 
     const result = await service.createSubject({
