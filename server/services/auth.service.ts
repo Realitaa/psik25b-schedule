@@ -1,5 +1,5 @@
 import type { LoginDTO, UserSessionPayload } from '#shared/types'
-import { hashPassword, isLegacyHash, verifyPassword } from '../lib/password'
+import { verifyPassword } from '../lib/password'
 import { userRepository, type UserRepository } from '../repositories/user.repository'
 import { UnauthorizedException } from '../utils/exceptions'
 import { loginRateLimiter, type RateLimiter } from '../utils/rate-limiter'
@@ -27,21 +27,10 @@ export class AuthService {
     // Successful login resets rate limit counter for this username
     this.rateLimiter.reset(data.username)
 
-    if (isLegacyHash(user.password)) await this.upgradePassword(user.id, data.password)
-
     return {
       id: user.id,
       username: user.username,
       name: user.name
-    }
-  }
-
-  /** Gagal menyimpan tidak menghalangi login, dicoba lagi saat masuk berikutnya */
-  private async upgradePassword(id: number, password: string): Promise<void> {
-    try {
-      await this.userRepo.updatePassword(id, await hashPassword(password))
-    } catch (err) {
-      console.error('[Auth] Gagal memperbarui hash kata sandi', err)
     }
   }
 }

@@ -17,10 +17,6 @@ export class UserRepository {
       .where(eq(users.id, id))
       .get()
   }
-
-  async updatePassword(id: number, password: string): Promise<void> {
-    await db.update(users).set({ password }).where(eq(users.id, id)).run()
-  }
 }
 
 export const userRepository = new UserRepository()

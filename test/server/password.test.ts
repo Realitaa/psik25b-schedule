@@ -10,7 +10,7 @@ describe('password hashing', () => {
     expect(await verifyPassword('rahasia e', first!)).toBe(false)
   })
 
-  it.each(['', 'rahasia', '$argon2i$v=19$m=19456,t=2,p=1$YWJj$YWJj'])('rejects the stored value %j', async (stored) => {
+  it.each(['', 'rahasia', '$2b$10$abcdefghijklmnopqrstuv', '$argon2i$v=19$m=19456,t=2,p=1$YWJj$YWJj'])('rejects the stored value %j', async (stored) => {
     expect(await verifyPassword('rahasia', stored)).toBe(false)
   })
 })

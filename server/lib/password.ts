@@ -24,16 +24,7 @@ export async function hashPassword(password: string): Promise<string> {
   })
 }
 
-/** Hash bcrypt dari sebelum pindah ke Argon2. Diganti saat pemiliknya berhasil masuk. */
-export function isLegacyHash(hash: string): boolean {
-  return /^\$2[aby]\$/.test(hash)
-}
-
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  if (isLegacyHash(hash)) {
-    const { default: bcrypt } = await import('bcryptjs')
-    return await bcrypt.compare(password, hash)
-  }
   if (!hash.startsWith('$argon2id$')) return false
 
   await loadWasm()
