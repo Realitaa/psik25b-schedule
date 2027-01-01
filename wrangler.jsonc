@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "psik25b-schedule",
+  "name": "classtime",
   "main": ".output/server/index.mjs",
   "assets": {
     "binding": "ASSETS",
@@ -19,7 +19,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "psik25b-db",
+      "database_name": "classtime",
       // Hanya untuk lokal. Produksi memakai DEPLOY_D1_DATABASE_ID, lihat scripts/deploy-config.mjs
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "drizzle"

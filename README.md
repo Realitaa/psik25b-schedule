@@ -177,11 +177,11 @@ The site is deployed by [Workers Builds](https://developers.cloudflare.com/worke
 
 ### 1. Create the database
 
-In the [Cloudflare dashboard](https://dash.cloudflare.com/), create an empty D1 database named `psik25b-db` and copy its ID.
+In the [Cloudflare dashboard](https://dash.cloudflare.com/), create an empty D1 database named `classtime` and copy its ID.
 
 ### 2. Connect the repository
 
-Create a Worker from this repository. Its name must match `name` in `wrangler.jsonc`, which is `psik25b-schedule`.
+Create a Worker from this repository. Its name must match `name` in `wrangler.jsonc`, which is `classtime`.
 
 | Setting | Value |
 | :--- | :--- |
@@ -205,8 +205,8 @@ In **Settings → Build → Build variables and secrets**. These are read while 
 | `DEPLOY_D1_DATABASE_ID` | Yes | The ID from step 1 |
 | `NUXT_APP_NAME` | No | The app name |
 | `NUXT_PUBLIC_FIREBASE_*` | For notifications | The five public Firebase values |
-| `DEPLOY_D1_DATABASE_NAME` | No | The database name, if it is not `psik25b-db` |
-| `DEPLOY_WORKER_NAME` | No | The Worker name, if it is not `psik25b-schedule` |
+| `DEPLOY_D1_DATABASE_NAME` | No | The database name, if it is not `classtime` |
+| `DEPLOY_WORKER_NAME` | No | The Worker name, if it is not `classtime` |
 
 ### 4. Add the secrets
 

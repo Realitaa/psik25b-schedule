@@ -133,7 +133,7 @@ async function handleLogout() {
 
       <template #right>
         <UButton
-          to="https://github.com/Realitaa/psik25b-schedule"
+          to="https://github.com/Realitaa/classtime"
           target="_blank"
           icon="i-simple-icons-github"
           aria-label="GitHub"
