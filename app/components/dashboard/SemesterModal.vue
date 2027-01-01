@@ -3,6 +3,8 @@ import type { CreateSemesterDTO, SemesterSelect } from '#shared/types'
 
 const props = defineProps<{
   semesters: SemesterSelect[]
+  /** Semester yang diubah nomornya, kosong untuk semester baru */
+  editing?: SemesterSelect | null
   loading?: boolean
 }>()
 
@@ -16,7 +18,7 @@ const form = reactive({ number: 1, isActive: false })
 
 watch(open, (isOpen) => {
   if (!isOpen) return
-  form.number = Math.max(0, ...props.semesters.map(s => s.number)) + 1
+  form.number = props.editing?.number ?? Math.max(0, ...props.semesters.map(s => s.number)) + 1
   form.isActive = !props.semesters.some(s => s.isActive)
 })
 </script>
@@ -24,8 +26,8 @@ watch(open, (isOpen) => {
 <template>
   <FormModal
     v-model:open="open"
-    title="Tambah semester"
-    description="Semester baru langsung punya Blok 1 dan Blok 2."
+    :title="editing ? `Ubah nomor Semester ${editing.number}` : 'Tambah semester'"
+    :description="editing ? 'Blok, mata kuliah, dan jadwalnya tidak berubah.' : 'Semester baru langsung punya Blok 1 dan Blok 2.'"
     :loading="loading"
     @submit="emit('submit', { ...form })"
   >
@@ -44,6 +46,7 @@ watch(open, (isOpen) => {
       </UFormField>
 
       <UCheckbox
+        v-if="!editing"
         v-model="form.isActive"
         label="Jadikan semester aktif"
         description="Beranda hanya menampilkan semester yang aktif."

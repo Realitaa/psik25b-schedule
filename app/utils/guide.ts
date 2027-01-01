@@ -73,8 +73,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           'Di **Mata kuliah dan tugas**, tekan **Tambah mata kuliah**, lalu pilih dosennya.',
           'Di halaman mata kuliah itu, tekan **Tambah ke blok**, lalu isi hari, jam, dan ruangnya.'
         ],
-        image: { name: 'blocks', width: 1600, height: 1588, alt: 'Halaman Blok dengan dua blok dan mata kuliah di linimasa semester' },
-        note: 'Beranda hanya menampilkan semester yang aktif. Data semester lama tetap tersimpan.'
+        image: { name: 'blocks', width: 1600, height: 1668, alt: 'Halaman Blok dengan dua blok dan mata kuliah di linimasa semester' },
+        note: 'Beranda hanya menampilkan semester yang aktif. Data semester lama tetap tersimpan, dan bisa dihapus lewat **Semua semester**.'
       }
     ]
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CreateSemesterDTO } from '#shared/types'
+import type { CreateSemesterDTO, SemesterOverview } from '#shared/types'
 import { formatYMDDate } from '#shared/utils/date'
 import { formatShortDate, getPeriodRange, getSemesterWeeks, getSubjectTapes, shiftYMD } from '#shared/utils/week'
 
@@ -12,6 +12,7 @@ const today = formatYMDDate(new Date())
 
 // Semester
 const showSemester = ref(false)
+const editingSemester = ref<SemesterOverview | null>(null)
 const semesterItems = computed(() => [
   ...data.value!.semesters.map(s => ({ label: `Semester ${s.number}`, value: s.id })),
   { label: 'Tidak ada (libur semester)', value: 0 }
@@ -22,10 +23,29 @@ async function setSemester(id: number) {
   selectedId.value = blocks.value[0]?.id ?? null
 }
 
-async function addSemester(form: CreateSemesterDTO) {
+function openSemester(semester: SemesterOverview | null) {
+  editingSemester.value = semester
+  showSemester.value = true
+}
+
+async function submitSemester(form: CreateSemesterDTO) {
+  const editing = editingSemester.value
+  if (editing) {
+    const saved = await save(() => $fetch<unknown>(`/api/semesters/${editing.id}`, { method: 'PUT', body: { number: form.number } }), 'Nomor semester diubah')
+    if (saved) showSemester.value = false
+    return
+  }
   if (!await save(() => $fetch('/api/semesters', { method: 'POST', body: form }), 'Semester ditambahkan')) return
   showSemester.value = false
   if (form.isActive) selectedId.value = blocks.value[0]?.id ?? null
+}
+
+async function removeSemester(id: number) {
+  await save(() => $fetch<unknown>(`/api/semesters/${id}`, { method: 'DELETE' }), 'Semester dihapus')
+}
+
+function describeSemester({ subjectCount, eventCount }: SemesterOverview) {
+  return subjectCount ? `${subjectCount} mata kuliah dan ${eventCount} tugas atau event` : 'Belum ada mata kuliah'
 }
 
 // Form blok. id null berarti blok baru
@@ -91,7 +111,7 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
       description="Satu semester terdiri dari dua blok. Mata kuliah boleh selesai lebih dulu atau berlanjut setelah bloknya berakhir."
     />
 
-    <div class="mb-10 flex flex-wrap items-end gap-3">
+    <div class="flex flex-wrap items-end gap-3">
       <UFormField
         label="Semester aktif"
         class="w-full sm:w-72"
@@ -110,9 +130,72 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
         color="neutral"
         variant="soft"
         size="xl"
-        @click="showSemester = true"
+        @click="openSemester(null)"
       />
     </div>
+
+    <UCollapsible
+      v-if="data!.semesters.length"
+      class="mt-2 mb-8"
+    >
+      <UButton
+        :label="`Semua semester (${data!.semesters.length})`"
+        color="neutral"
+        variant="ghost"
+        size="xl"
+        trailing-icon="i-lucide-chevron-down"
+        class="group -ml-3 text-muted"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform' }"
+      />
+      <template #content>
+        <ul class="mt-1 flex flex-col gap-1.5">
+          <li
+            v-for="semester in data!.semesters"
+            :key="semester.id"
+            class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-sm bg-elevated py-2 pr-1.5 pl-4"
+          >
+            <div class="min-w-0 flex-[1_1_14rem]">
+              <p class="font-semibold text-highlighted">
+                Semester {{ semester.number }}
+                <span
+                  v-if="semester.isActive"
+                  class="font-normal text-muted"
+                >(aktif)</span>
+              </p>
+              <p class="text-muted">
+                {{ describeSemester(semester) }}
+              </p>
+            </div>
+            <div class="flex">
+              <UButton
+                label="Ubah nomor"
+                :aria-label="`Ubah nomor Semester ${semester.number}`"
+                color="neutral"
+                variant="ghost"
+                size="xl"
+                @click="openSemester(semester)"
+              />
+              <DashboardConfirmButton
+                v-if="!semester.isActive"
+                label="Hapus"
+                :title="`Hapus Semester ${semester.number}?`"
+                :description="semester.subjectCount
+                  ? `Yang ikut terhapus: ${describeSemester(semester)}, beserta semua jadwalnya. Ini tidak bisa dibatalkan.`
+                  : 'Semester ini belum punya mata kuliah. Bloknya ikut terhapus.'"
+                confirm-label="Hapus semester"
+                @confirm="removeSemester(semester.id)"
+              />
+            </div>
+          </li>
+        </ul>
+        <p
+          v-if="data!.activeSemester"
+          class="mt-2 text-sm text-muted"
+        >
+          Semester aktif tidak bisa dihapus. Pilih semester aktif yang lain dulu.
+        </p>
+      </template>
+    </UCollapsible>
 
     <template v-if="data!.activeSemester">
       <div
@@ -266,8 +349,9 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
     <DashboardSemesterModal
       v-model:open="showSemester"
       :semesters="data!.semesters"
+      :editing="editingSemester"
       :loading="saving"
-      @submit="addSemester"
+      @submit="submitSemester"
     />
   </div>
 </template>

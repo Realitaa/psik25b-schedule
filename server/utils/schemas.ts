@@ -60,6 +60,8 @@ export const webUrlSchema = z.string().trim().pipe(z.url({
   error: 'Tautan harus lengkap, misalnya https://simpeg.kampus.ac.id/...'
 }))
 
+export const semesterNumberSchema = z.number('Nomor semester wajib diisi').int('Nomor semester harus bilangan bulat').min(1, 'Nomor semester minimal 1').max(20, 'Nomor semester maksimal 20')
+
 export const holidaySchema = z.object({
   date: dateSchema,
   name: z.string('Nama hari libur wajib diisi').trim().min(1, 'Nama hari libur wajib diisi'),

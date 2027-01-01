@@ -3,14 +3,14 @@ import type {
   EventSelect,
   HolidayOverview,
   LecturerSelect,
-  SemesterSelect,
+  SemesterOverview,
   Timetable
 } from '#shared/types'
 import { getApiErrorMessage } from '~/utils/error'
 
 interface AdminData {
-  semesters: SemesterSelect[]
-  activeSemester: SemesterSelect | null
+  semesters: SemesterOverview[]
+  activeSemester: SemesterOverview | null
   lecturers: LecturerSelect[]
   timetable: Timetable
   events: EventSelect[]
@@ -28,7 +28,7 @@ export function useAdminData() {
   async function load() {
     try {
       const [semesters, lecturers, timetable, events, presets, holidays] = await Promise.all([
-        $fetch<SemesterSelect[]>('/api/semesters'),
+        $fetch<SemesterOverview[]>('/api/semesters'),
         $fetch<LecturerSelect[]>('/api/lecturers'),
         $fetch<Timetable>('/api/timetable'),
         $fetch<EventSelect[]>('/api/events'),

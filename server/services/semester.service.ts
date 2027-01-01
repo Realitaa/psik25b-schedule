@@ -1,6 +1,7 @@
 import type {
-  SemesterSelect,
-  CreateSemesterDTO
+  CreateSemesterDTO,
+  SemesterOverview,
+  SemesterSelect
 } from '#shared/types'
 import {
   semesterRepository,
@@ -15,7 +16,7 @@ export class SemesterService {
     private readonly timetableRepo: TimetableRepository = timetableRepository
   ) {}
 
-  async getSemesters(): Promise<SemesterSelect[]> {
+  async getSemesters(): Promise<SemesterOverview[]> {
     return await this.semesterRepo.findAll()
   }
 
@@ -24,10 +25,7 @@ export class SemesterService {
   }
 
   async createSemester(dto: CreateSemesterDTO): Promise<SemesterSelect> {
-    const existing = await this.semesterRepo.findByNumber(dto.number)
-    if (existing) {
-      throw new ConflictException(`Semester ${dto.number} sudah ada`)
-    }
+    await this.assertNumberIsFree(dto.number)
 
     const created = await this.semesterRepo.create({
       number: dto.number,
@@ -48,11 +46,34 @@ export class SemesterService {
   }
 
   async setActiveSemester(id: number | null): Promise<void> {
-    if (id !== null) {
-      const semester = await this.semesterRepo.findById(id)
-      if (!semester) throw new NotFoundException('Semester tidak ditemukan')
-    }
+    if (id !== null) await this.getSemester(id)
     await this.semesterRepo.setActive(id)
+  }
+
+  async renumberSemester(id: number, number: number): Promise<SemesterSelect> {
+    const semester = await this.getSemester(id)
+    if (number !== semester.number) {
+      await this.assertNumberIsFree(number)
+      await this.semesterRepo.updateNumber(id, number)
+    }
+    return { ...semester, number }
+  }
+
+  /** Semua mata kuliah, jadwal, tugas, dan event di semester itu ikut terhapus */
+  async deleteSemester(id: number): Promise<void> {
+    const semester = await this.getSemester(id)
+    if (semester.isActive) throw new ConflictException('Semester aktif tidak bisa dihapus. Pilih semester aktif yang lain dulu.')
+    await this.semesterRepo.delete(id)
+  }
+
+  private async getSemester(id: number): Promise<SemesterSelect> {
+    const semester = await this.semesterRepo.findById(id)
+    if (!semester) throw new NotFoundException('Semester tidak ditemukan')
+    return semester
+  }
+
+  private async assertNumberIsFree(number: number): Promise<void> {
+    if (await this.semesterRepo.findByNumber(number)) throw new ConflictException(`Semester ${number} sudah ada`)
   }
 }
 

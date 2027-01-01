@@ -3,9 +3,10 @@ import type { SemesterSelect } from '#shared/types'
 import { semesterService } from '../../services/semester.service'
 import { defineApiHandler } from '../../utils/handler'
 import { validateBody } from '../../utils/request'
+import { semesterNumberSchema } from '../../utils/schemas'
 
 const createSemesterSchema = z.object({
-  number: z.number('Nomor semester wajib diisi').int('Nomor semester harus bilangan bulat').min(1, 'Nomor semester minimal 1').max(20, 'Nomor semester maksimal 20'),
+  number: semesterNumberSchema,
   isActive: z.boolean().optional()
 })
 
