@@ -17,7 +17,7 @@ useHead({
   }
 })
 
-const { appName } = useRuntimeConfig().public
+const { appName, firebase } = useRuntimeConfig().public
 
 const { user, loggedIn, clear } = useUserSession()
 const router = useRouter()
@@ -27,7 +27,8 @@ const navLinks = [
   { label: 'Jadwal', to: '/#jadwal' },
   { label: 'Mata kuliah', to: '/#matkul' },
   { label: 'Tugas dan event', to: '/#tugas' },
-  { label: 'Dosen', to: '/#dosen' }
+  { label: 'Dosen', to: '/#dosen' },
+  ...(isPushConfigured(firebase) ? [{ label: 'Notifikasi', to: '/#notifikasi' }] : [])
 ]
 
 async function handleLogout() {

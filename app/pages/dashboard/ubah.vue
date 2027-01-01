@@ -50,6 +50,7 @@ const originalDate = ref('')
 const newDate = ref('')
 const time = ref(emptyTime())
 const day = ref('Senin')
+const notify = ref(true)
 
 // Mengisi form dari jadwal sekarang, atau dari perubahan yang sudah ada
 watch([classTime, () => route.query.date], ([current]) => {
@@ -132,12 +133,12 @@ const droppedChanges = computed(() => mode.value === 'always' && originalDate.va
 async function submit() {
   const id = classTime.value!.id
   const saved = await save<unknown>(() => mode.value === 'always'
-    ? $fetch(`/api/class-times/${id}/move`, { method: 'POST', body: { ...input.value, from: originalDate.value } })
+    ? $fetch(`/api/class-times/${id}/move`, { method: 'POST', body: { ...input.value, from: originalDate.value, notify: notify.value } })
     : $fetch('/api/changes', {
         method: 'POST',
         body: mode.value === 'once'
-          ? { kind: 'moved', scheduleId: id, originalDate: originalDate.value, newDate: newDate.value, ...time.value }
-          : { kind: 'cancelled', scheduleId: id, originalDate: originalDate.value }
+          ? { kind: 'moved', scheduleId: id, originalDate: originalDate.value, newDate: newDate.value, ...time.value, notify: notify.value }
+          : { kind: 'cancelled', scheduleId: id, originalDate: originalDate.value, notify: notify.value }
       }), 'Perubahan disimpan')
   if (saved) await navigateTo('/dashboard')
 }
@@ -230,6 +231,8 @@ async function submit() {
         >
           {{ droppedChanges }} perubahan sekali jalan setelah tanggal ini ikut dihapus, karena harinya sudah berbeda.
         </p>
+
+        <DashboardNotifySwitch v-model="notify" />
 
         <div class="flex flex-wrap gap-2">
           <UButton

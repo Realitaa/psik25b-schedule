@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { DAYS_LIST } from '#shared/utils/date'
+import { ALL_PUSH_TOPICS } from '#shared/utils/push'
 
 export const dateSchema = z.iso.date('Tanggal tidak valid')
 export const timeSchema = z.string('Jam wajib diisi').regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam harus berformat 08:00')
@@ -43,6 +44,14 @@ export const eventSchema = z.object({
   timeStart: timeSchema.nullable().optional(),
   timeEnd: timeSchema.nullable().optional(),
   place: z.string().nullable().optional()
+})
+
+/** Apakah pengurus ingin memberi tahu perangkat yang mendaftar */
+export const notifySchema = z.object({ notify: z.boolean().default(false) })
+
+export const pushDeviceSchema = z.object({
+  fid: z.string('Perangkat tidak dikenali').regex(/^[\w-]{22}$/, 'Perangkat tidak dikenali'),
+  topics: z.array(z.enum(ALL_PUSH_TOPICS, 'Jenis notifikasi tidak dikenal')).max(ALL_PUSH_TOPICS.length)
 })
 
 /** Tampil sebagai tautan untuk semua orang, jadi hanya http dan https yang diterima */

@@ -7,6 +7,8 @@ import {
   holidays,
   holidaySyncs,
   lecturers,
+  pushDeliveries,
+  pushMessages,
   scheduleChanges,
   schedules,
   subjectLecturers,
@@ -14,8 +16,11 @@ import {
   subjects
 } from '../db/schema'
 
-// Tabel yang merujuk dihapus lebih dulu daripada yang dirujuk. Akun pengurus sengaja tidak termasuk.
+// Tabel yang merujuk dihapus lebih dulu daripada yang dirujuk. Akun pengurus dan
+// perangkat penerima notifikasi sengaja tidak termasuk.
 const TABLES = [
+  ['antrean notifikasi', pushDeliveries],
+  ['notifikasi', pushMessages],
   ['tugas dan event', events],
   ['perubahan jadwal', scheduleChanges],
   ['waktu kuliah', schedules],

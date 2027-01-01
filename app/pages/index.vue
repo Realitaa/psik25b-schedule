@@ -78,6 +78,8 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
       :lecturers="bundle.lecturers"
     />
 
+    <ScheduleNotificationSettings class="mt-16" />
+
     <EventDetailModal
       v-model:open="isEventModalOpen"
       :event="selectedEvent"

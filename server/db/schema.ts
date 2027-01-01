@@ -1,5 +1,6 @@
-import { sqliteTable, text, integer, primaryKey, uniqueIndex, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey, uniqueIndex, index, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
+import type { PushTopic } from '#shared/types'
 
 export const users = sqliteTable('users', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -158,6 +159,39 @@ export const holidaySyncs = sqliteTable('holiday_syncs', {
   syncedAt: text('synced_at').notNull() // ISO timestamp
 })
 
+// Perangkat yang menerima notifikasi push. Tidak terkait akun, karena mahasiswa tidak punya akun.
+export const pushDevices = sqliteTable('push_devices', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  fid: text('fid').notNull().unique(), // Firebase Installation ID
+  topics: text('topics', { mode: 'json' }).$type<PushTopic[]>().notNull(),
+  createdAt: integer('created_at').notNull(), // epoch ms
+  updatedAt: integer('updated_at').notNull() // epoch ms
+})
+
+export const pushMessages = sqliteTable('push_messages', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  topic: text('topic').$type<PushTopic>().notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  url: text('url').notNull(),
+  dedupeKey: text('dedupe_key').notNull().unique(), // mencegah pesan yang sama terkirim dua kali
+  expiresAt: integer('expires_at').notNull(), // epoch ms
+  createdAt: integer('created_at').notNull() // epoch ms
+})
+
+// Antrean: satu baris per pesan per perangkat, dihapus setelah terkirim
+export const pushDeliveries = sqliteTable('push_deliveries', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  messageId: integer('message_id').notNull().references(() => pushMessages.id, { onDelete: 'cascade' }),
+  deviceId: integer('device_id').notNull().references(() => pushDevices.id, { onDelete: 'cascade' }),
+  attempts: integer('attempts').notNull().default(0),
+  nextAttemptAt: integer('next_attempt_at').notNull() // epoch ms
+}, table => [
+  uniqueIndex('push_deliveries_unique_idx').on(table.messageId, table.deviceId),
+  index('push_deliveries_device_idx').on(table.deviceId),
+  index('push_deliveries_next_idx').on(table.nextAttemptAt)
+])
+
 // Database Inferred Types
 export type UserSelect = typeof users.$inferSelect
 export type UserInsert = typeof users.$inferInsert
@@ -184,3 +218,5 @@ export type EventInsert = typeof events.$inferInsert
 export type HolidayInsert = typeof holidays.$inferInsert
 
 export type HolidaySyncInsert = typeof holidaySyncs.$inferInsert
+
+export type PushMessageInsert = typeof pushMessages.$inferInsert

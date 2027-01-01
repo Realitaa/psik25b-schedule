@@ -46,6 +46,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 - **The weekly timetable** marks moved and cancelled meetings at their original time, so a change is hard to miss.
 - **Tasks, events, and notes** can be filtered by subject.
 - **Lecturer contacts** link straight to WhatsApp, and to the lecturer's staff record when one is set.
+- **Push notifications** are opt-in per device, with a choice of what to receive: schedule changes, new tasks, events and notes, and reminders. No account needed.
 - **The latest data is kept on the device** as a fallback when the connection drops.
 
 ### For class admins
@@ -69,6 +70,8 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 
 **External data is not trusted blindly.** The holiday API used earlier turned out to return wrong dates for 2027. Holidays are now stored in the database, and an admin reviews every sync before it is applied.
 
+**Notifications go through a queue.** FCM takes one request per device, and Workers limits the requests in one run. Messages are stored in D1 first: the first 40 devices are notified right away, and a job that runs every minute sends the rest, retries failures, and prepares reminders.
+
 **Sample data follows today's date.** The seeder calculates its dates from the day it runs, so development always happens in the middle of a semester.
 
 **The riskiest parts are tested against real SQLite.** Tests for the timetable and holiday services, the block migration, and the seeder run on an actual database instead of mocks.
@@ -82,6 +85,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
 | Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id (WebAssembly) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
+| Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |
 | Deployment | Cloudflare Workers through GitHub Actions |
 
@@ -130,6 +134,23 @@ NUXT_APP_NAME=OurClass
 The name appears in the navigation, tab title, link previews, and the installed app (PWA). It is read at build time, so rebuild or redeploy after changing it. When deploying through GitHub Actions, set it as a repository variable named `NUXT_APP_NAME` (Settings → Secrets and variables → Actions → Variables).
 
 The app icons contain no name. They are generated with `python3 scripts/generate_pwa_icons.py`.
+
+### Turn on push notifications
+
+Optional. Without these settings the site works as usual and the Notifications section is hidden.
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com/), then add a **web app** to it.
+2. Copy `apiKey`, `projectId`, `messagingSenderId` and `appId` from the web app's configuration to the matching `NUXT_PUBLIC_FIREBASE_*` lines in `.env`.
+3. In **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair. Put the public key in `NUXT_PUBLIC_FIREBASE_VAPID_KEY`.
+4. In **Project settings → Service accounts**, generate a private key. Put the whole JSON file on one line, inside single quotes, in `NUXT_FCM_SERVICE_ACCOUNT`. This one is a secret: never commit it.
+
+To deploy, set the five public values as repository variables, next to `NUXT_APP_NAME`. Store the secret in Cloudflare, and paste the JSON when asked:
+
+```bash
+pnpm wrangler secret put NUXT_FCM_SERVICE_ACCOUNT
+```
+
+The service worker is only built for production, so test notifications with `pnpm build` and `pnpm preview`, not `pnpm dev`. On iPhone and iPad, notifications only work after the site is added to the Home Screen.
 
 ## Commands
 

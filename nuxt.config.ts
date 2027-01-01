@@ -1,6 +1,16 @@
+import { fileURLToPath } from 'node:url'
+
 // Dibaca saat build, karena beranda dan manifest PWA sudah jadi sebelum server berjalan.
 const appName = process.env.NUXT_APP_NAME?.trim() || 'ClassTime'
 const title = `${appName} | Jadwal kuliah`
+// Konfigurasi web Firebase untuk notifikasi push. Ikut terbawa ke service worker, jadi dibaca saat build juga.
+const firebase = {
+  apiKey: process.env.NUXT_PUBLIC_FIREBASE_API_KEY?.trim() || '',
+  projectId: process.env.NUXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() || '',
+  messagingSenderId: process.env.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() || '',
+  appId: process.env.NUXT_PUBLIC_FIREBASE_APP_ID?.trim() || '',
+  vapidKey: process.env.NUXT_PUBLIC_FIREBASE_VAPID_KEY?.trim() || ''
+}
 const description = 'Jadwal kuliah, tugas, dan kontak dosen untuk satu kelas.'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -40,7 +50,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      appName
+      appName,
+      firebase
     }
   },
 
@@ -54,7 +65,12 @@ export default defineNuxtConfig({
     preset: import.meta.env.CF_PAGES !== '1' ? 'cloudflare-module' : undefined,
     experimental: {
       asyncContext: true,
+      tasks: true,
       wasm: true
+    },
+    // Jadwalnya harus sama dengan triggers.crons di wrangler.jsonc
+    scheduledTasks: {
+      '* * * * *': ['push:tick']
     }
   },
 
@@ -115,26 +131,13 @@ export default defineNuxtConfig({
         }
       ]
     },
-    workbox: {
-      navigateFallback: '/',
+    strategies: 'buildSW',
+    buildSW: {
+      swSrc: fileURLToPath(new URL('./app/service-worker/sw.ts', import.meta.url)),
       globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
-      runtimeCaching: [
-        {
-          urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'classtime-api-cache',
-            networkTimeoutSeconds: 3,
-            expiration: {
-              maxEntries: 50,
-              maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
-            },
-            cacheableResponse: {
-              statuses: [0, 200]
-            }
-          }
-        }
-      ]
+      define: {
+        __PUSH_CONFIG__: JSON.stringify(firebase)
+      }
     },
     client: {
       installPrompt: true

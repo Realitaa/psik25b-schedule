@@ -3,7 +3,7 @@ import { TooManyRequestsException } from './exceptions'
 export class RateLimiter {
   private attempts = new Map<string, { count: number, resetTime: number }>()
 
-  check(key: string, maxAttempts: number = 5, windowMs: number = 60 * 1000): void {
+  check(key: string, maxAttempts: number = 5, windowMs: number = 60 * 1000, message?: string): void {
     const now = Date.now()
     const record = this.attempts.get(key)
 
@@ -13,7 +13,7 @@ export class RateLimiter {
     }
 
     if (record.count >= maxAttempts) {
-      throw new TooManyRequestsException()
+      throw new TooManyRequestsException(message)
     }
 
     record.count++
@@ -29,3 +29,5 @@ export class RateLimiter {
 }
 
 export const loginRateLimiter = new RateLimiter()
+// Longgar, karena satu kelas bisa memakai alamat IP Wi-Fi kampus yang sama
+export const pushRateLimiter = new RateLimiter()

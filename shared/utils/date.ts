@@ -82,6 +82,16 @@ export function formatYMDDate(date?: Date | null): string {
   return `${year}-${month}-${dayNum}`
 }
 
+/** Waktu WIB sebagai jam lokal, untuk server yang berjalan di UTC */
+export function toWibDate(date: Date): Date {
+  return new Date(date.getTime() + (7 * 60 + date.getTimezoneOffset()) * 60 * 1000)
+}
+
+/** "2026-11-23" dan "08:00" (WIB) menjadi epoch ms */
+export function wibToTime(ymd: string, time: string): number {
+  return Date.parse(`${ymd}T${time}:00+07:00`)
+}
+
 export function timeToMinutes(timeStr?: string | null): number {
   if (!timeStr) return 0
   const [h, m] = timeStr.split(':').map(Number)

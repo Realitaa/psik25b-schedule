@@ -13,12 +13,14 @@ const { saving, save } = useAdminData()
 const subjectId = ref<number>()
 const newDate = ref('')
 const time = ref<TimeAndPlace>(emptyTime())
+const notify = ref(true)
 
 watch(open, (isOpen) => {
   if (!isOpen) return
   subjectId.value = props.timetable.subjects[0]?.id
   newDate.value = props.defaultDate
   time.value = emptyTime()
+  notify.value = true
 })
 
 const collisions = computed(() => newDate.value
@@ -31,7 +33,7 @@ const collisions = computed(() => newDate.value
 async function submit() {
   const saved = await save(() => $fetch('/api/changes', {
     method: 'POST',
-    body: { kind: 'extra', subjectId: subjectId.value, newDate: newDate.value, ...time.value }
+    body: { kind: 'extra', subjectId: subjectId.value, newDate: newDate.value, ...time.value, notify: notify.value }
   }), 'Kuliah tambahan disimpan')
   if (saved) open.value = false
 }
@@ -71,6 +73,7 @@ async function submit() {
         :collisions="collisions"
         :subject-id="subjectId"
       />
+      <DashboardNotifySwitch v-model="notify" />
     </div>
   </FormModal>
 </template>

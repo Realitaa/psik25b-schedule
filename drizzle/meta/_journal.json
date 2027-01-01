@@ -64,6 +64,13 @@
       "when": 1798783200000,
       "tag": "0008_add_lecturer_simpeg",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798786800000,
+      "tag": "0009_add_push",
+      "breakpoints": true
     }
   ]
 }

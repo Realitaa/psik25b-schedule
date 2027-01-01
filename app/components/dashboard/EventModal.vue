@@ -35,6 +35,7 @@ const form = reactive({
 })
 const loadingDescription = ref(false)
 const descriptionFailed = ref(false)
+const notify = ref(true)
 
 const kindItems = (Object.keys(EVENT_KINDS) as EventKind[]).map(value => ({ value, label: EVENT_KINDS[value].label }))
 
@@ -72,6 +73,7 @@ watch(open, async (isOpen) => {
   if (!isOpen) return
   const event = props.event
   descriptionFailed.value = false
+  notify.value = !event // mengubah biasanya hanya membetulkan
   Object.assign(form, {
     subjectId: event?.subjectId ?? props.defaults.subjectId ?? props.timetable.subjects[0]?.id,
     title: event?.title || '',
@@ -142,8 +144,8 @@ async function submit() {
   }
   const label = EVENT_KINDS[form.kind].label
   const saved = props.event
-    ? await save<unknown>(() => $fetch(`/api/events/${props.event!.id}`, { method: 'PUT', body }), `${label} disimpan`)
-    : await save<unknown>(() => $fetch('/api/events', { method: 'POST', body }), `${label} ditambahkan`)
+    ? await save<unknown>(() => $fetch(`/api/events/${props.event!.id}`, { method: 'PUT', body: { ...body, notify: notify.value } }), `${label} disimpan`)
+    : await save<unknown>(() => $fetch('/api/events', { method: 'POST', body: { ...body, notify: notify.value } }), `${label} ditambahkan`)
   if (saved) open.value = false
 }
 </script>
@@ -325,6 +327,8 @@ async function submit() {
           {{ tooLarge ? 'Terlalu besar, kurangi teks atau gambar. ' : '' }}{{ descriptionMb.toFixed(2) }} dari {{ MAX_DESCRIPTION_MB }} MB
         </p>
       </UFormField>
+
+      <DashboardNotifySwitch v-model="notify" />
     </div>
   </FormModal>
 </template>
