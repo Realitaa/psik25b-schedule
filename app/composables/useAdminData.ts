@@ -1,17 +1,16 @@
 import type {
-  AcademicYearSelect,
-  AcademicYearsResponse,
   EventPresetSelect,
   EventSelect,
   HolidayOverview,
   LecturerSelect,
+  SemesterSelect,
   Timetable
 } from '#shared/types'
 import { getApiErrorMessage } from '~/utils/error'
 
 interface AdminData {
-  years: AcademicYearSelect[]
-  activeYear: AcademicYearSelect | null
+  semesters: SemesterSelect[]
+  activeSemester: SemesterSelect | null
   lecturers: LecturerSelect[]
   timetable: Timetable
   events: EventSelect[]
@@ -28,8 +27,8 @@ export function useAdminData() {
 
   async function load() {
     try {
-      const [years, lecturers, timetable, events, presets, holidays] = await Promise.all([
-        $fetch<AcademicYearsResponse>('/api/academic-years'),
+      const [semesters, lecturers, timetable, events, presets, holidays] = await Promise.all([
+        $fetch<SemesterSelect[]>('/api/semesters'),
         $fetch<LecturerSelect[]>('/api/lecturers'),
         $fetch<Timetable>('/api/timetable'),
         $fetch<EventSelect[]>('/api/events'),
@@ -38,8 +37,8 @@ export function useAdminData() {
       ])
       const subjectIds = new Set(timetable.subjects.map(s => s.id))
       data.value = {
-        years: years.years,
-        activeYear: years.years.find(y => y.id === years.activeYearId) || null,
+        semesters,
+        activeSemester: semesters.find(s => s.isActive) || null,
         lecturers,
         timetable,
         events: events.filter(e => subjectIds.has(e.subjectId)),

@@ -1,5 +1,5 @@
 import type { EventSelect, PermanentMoveDTO, SavePushDeviceDTO, ScheduleChangeSelect } from '#shared/types'
-import { academicYearRepository, type AcademicYearRepository } from '../repositories/academic-year.repository'
+import { semesterRepository, type SemesterRepository } from '../repositories/semester.repository'
 import { eventRepository, type EventRepository } from '../repositories/event.repository'
 import { holidayRepository, type HolidayRepository } from '../repositories/holiday.repository'
 import { pushRepository, type PushRepository } from '../repositories/push.repository'
@@ -38,7 +38,7 @@ export class PushService {
     private readonly subjectRepo: SubjectRepository = subjectRepository,
     private readonly eventRepo: EventRepository = eventRepository,
     private readonly holidayRepo: HolidayRepository = holidayRepository,
-    private readonly yearRepo: AcademicYearRepository = academicYearRepository
+    private readonly semesterRepo: SemesterRepository = semesterRepository
   ) {}
 
   async saveDevice(dto: SavePushDeviceDTO): Promise<void> {
@@ -83,11 +83,11 @@ export class PushService {
 
   async queueReminders(now = new Date()): Promise<void> {
     if (!isFcmConfigured()) return
-    const year = await this.yearRepo.findActive()
-    if (!year) return
+    const semester = await this.semesterRepo.findActive()
+    if (!semester) return
     const [timetable, events, holidays] = await Promise.all([
-      this.timetable.getTimetable(year.id),
-      this.eventRepo.findAll(year.id),
+      this.timetable.getTimetable(semester.id),
+      this.eventRepo.findAll(semester.id),
       this.holidayRepo.findPublic()
     ])
     const reminders = [...buildClassReminders(timetable, holidays, now), ...buildDeadlineReminders(events, now)]

@@ -12,33 +12,15 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
     vi.unstubAllGlobals()
   })
 
-  it('should return consolidated bundle with activeYear, lecturers, and schedules', async () => {
-    const { academicYearService } = await import('../../server/services/academic-year.service')
+  it('should return consolidated bundle with activeSemester, lecturers, and schedules', async () => {
+    const { semesterService } = await import('../../server/services/semester.service')
     const { lecturerService } = await import('../../server/services/lecturer.service')
     const { timetableService } = await import('../../server/services/timetable.service')
     const { holidayService } = await import('../../server/services/holiday.service')
     const { eventService } = await import('../../server/services/event.service')
     const { default: handler } = await import('../../server/api/public/schedule-bundle.get')
 
-    vi.spyOn(academicYearService, 'getAcademicYears').mockResolvedValue([
-      {
-        id: 1,
-        yearStart: 2026,
-        yearEnd: 2027,
-        semester: 'ganjil',
-        isCurrentActiveYear: true,
-        createdAt: '2026-01-01'
-      }
-    ])
-
-    vi.spyOn(academicYearService, 'getActiveAcademicYear').mockResolvedValue({
-      id: 1,
-      yearStart: 2026,
-      yearEnd: 2027,
-      semester: 'ganjil',
-      isCurrentActiveYear: true,
-      createdAt: '2026-01-01'
-    })
+    vi.spyOn(semesterService, 'getActiveSemester').mockResolvedValue({ id: 1, number: 3, isActive: true, createdAt: '2026-01-01' })
 
     vi.spyOn(lecturerService, 'getLecturers').mockResolvedValue([
       {
@@ -59,8 +41,7 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
     const mockEvent = {} as H3Event
     const result = await (handler as unknown as (event: H3Event) => Promise<PublicScheduleBundle>)(mockEvent)
 
-    expect(result.activeYear).toBeDefined()
-    expect(result.activeYear?.id).toBe(1)
+    expect(result.activeSemester?.number).toBe(3)
     expect(result.lecturers.length).toBe(1)
     expect(timetableSpy).toHaveBeenCalledWith(1)
     expect(result.timetable.classTimes.length).toBe(1)

@@ -5,7 +5,7 @@ import { defineApiHandler } from '../../utils/handler'
 import { parseIdParam, validateBody } from '../../utils/request'
 
 const updateSubjectSchema = z.object({
-  academicYearId: z.number().int().nullable().optional(),
+  semesterId: z.number().int().nullable().optional(),
   name: z.string().min(1, 'Nama mata kuliah wajib diisi').optional(),
   lecturerShortnames: z.array(z.string()).optional()
 })

@@ -6,10 +6,12 @@ import { vi } from 'vitest'
 
 const migrationsDir = fileURLToPath(new URL('../../drizzle/', import.meta.url))
 
-/** Menjalankan berkas migrasi asli pada SQLite di memori */
-async function migrate(client: Client): Promise<void> {
+/** Menjalankan berkas migrasi asli pada SQLite di memori, dari nomor `from` sampai `to` */
+export async function migrate(client: Client, from = 0, to = Infinity): Promise<void> {
   const files = readdirSync(migrationsDir).filter(name => name.endsWith('.sql')).sort()
   for (const file of files) {
+    const index = Number(file.slice(0, 4))
+    if (index < from || index > to) continue
     await client.executeMultiple(readFileSync(migrationsDir + file, 'utf8'))
   }
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type { Client } from '@libsql/client'
-import { academicYearService } from '../../server/services/academic-year.service'
+import { semesterService } from '../../server/services/semester.service'
 import { eventService } from '../../server/services/event.service'
 import { timetableService as service } from '../../server/services/timetable.service'
 import { buildWeek, parseYMD } from '../../shared/utils/week'
@@ -16,8 +16,8 @@ describe('TimetableService', () => {
 
   beforeEach(async () => {
     client = await useTestDatabase()
-    await academicYearService.createAcademicYear({ yearStart: 2026, yearEnd: 2027, semester: 'ganjil', isCurrentActiveYear: true })
-    await client.execute('INSERT INTO subjects (id, academic_year_id, name) VALUES (1, 1, \'Basis Data\')')
+    await semesterService.createSemester({ number: 3, isActive: true })
+    await client.execute('INSERT INTO subjects (id, semester_id, name) VALUES (1, 1, \'Basis Data\')')
   })
 
   afterEach(() => {
@@ -119,7 +119,7 @@ describe('TimetableService', () => {
 
   it('refuses every way to put two classes at the same time', async () => {
     await setBlockDates()
-    await client.execute('INSERT INTO subjects (id, academic_year_id, name) VALUES (2, 1, \'Algoritma\')')
+    await client.execute('INSERT INTO subjects (id, semester_id, name) VALUES (2, 1, \'Algoritma\')')
     await service.createPeriods({ subjectId: 1, blockIds: [2], times: [tuesday] }) // waktu kuliah 1
     const [algorithms] = await service.createPeriods({ subjectId: 2, blockIds: [1], times: [tuesday, thursday] }) // 2 dan 3
     const before = await service.getTimetable(1)
@@ -147,7 +147,7 @@ describe('TimetableService', () => {
 
   it('swaps two classes by cancelling one first, and protects the original time afterwards', async () => {
     await setBlockDates()
-    await client.execute('INSERT INTO subjects (id, academic_year_id, name) VALUES (2, 1, \'Algoritma\')')
+    await client.execute('INSERT INTO subjects (id, semester_id, name) VALUES (2, 1, \'Algoritma\')')
     await service.createPeriods({ subjectId: 1, blockIds: [2], times: [tuesday] })
     await service.createPeriods({ subjectId: 2, blockIds: [2], times: [thursday] })
     const toThursday = { kind: 'moved' as const, scheduleId: 1, originalDate: '2026-11-17', newDate: '2026-11-19', ...lab, timeStart: '13:00', timeEnd: '15:30' }

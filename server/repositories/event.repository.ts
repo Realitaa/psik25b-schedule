@@ -7,14 +7,14 @@ const subject = { id: subjects.id, name: subjects.name }
 
 export class EventRepository {
   /** Tanpa rincian (description), karena bisa berisi gambar sampai 1,9 MB */
-  async findAll(academicYearId?: number): Promise<EventSelect[]> {
+  async findAll(semesterId?: number): Promise<EventSelect[]> {
     const { description: _description, ...columns } = getTableColumns(events)
     const rows = await db.select({ event: columns, author, preset: eventPresets, subject })
       .from(events)
       .innerJoin(subjects, eq(events.subjectId, subjects.id))
       .leftJoin(users, eq(events.authorId, users.id))
       .leftJoin(eventPresets, eq(events.presetId, eventPresets.id))
-      .where(academicYearId ? eq(subjects.academicYearId, academicYearId) : undefined)
+      .where(semesterId ? eq(subjects.semesterId, semesterId) : undefined)
       .all()
     return rows.map(({ event, ...rest }) => ({ ...event, description: null, ...rest }))
   }

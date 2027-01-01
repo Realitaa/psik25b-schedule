@@ -4,12 +4,12 @@ import type { ClassTimeSelect, EventSelect, ScheduleChangeSelect, Timetable } fr
 export function makeTimetable(overrides: Partial<Timetable> = {}): Timetable {
   return {
     blocks: [
-      { id: 1, academicYearId: 1, name: 'Blok 1', startDate: '2026-09-07', endDate: '2026-10-30' },
-      { id: 2, academicYearId: 1, name: 'Blok 2', startDate: '2026-11-02', endDate: '2026-12-25' }
+      { id: 1, semesterId: 1, name: 'Blok 1', startDate: '2026-09-07', endDate: '2026-10-30' },
+      { id: 2, semesterId: 1, name: 'Blok 2', startDate: '2026-11-02', endDate: '2026-12-25' }
     ],
     subjects: [
-      { id: 1, academicYearId: 1, name: 'Basis Data', createdAt: null, lecturers: [] },
-      { id: 2, academicYearId: 1, name: 'Algoritma', createdAt: null, lecturers: [] }
+      { id: 1, semesterId: 1, name: 'Basis Data', createdAt: null, lecturers: [] },
+      { id: 2, semesterId: 1, name: 'Algoritma', createdAt: null, lecturers: [] }
     ],
     periods: [
       { id: 1, subjectId: 1, blockId: 2, startDate: null, endDate: null },

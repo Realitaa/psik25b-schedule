@@ -1,4 +1,4 @@
-export * from './academic-year.service'
+export * from './semester.service'
 export * from './auth.service'
 export * from './event.service'
 export * from './event-preset.service'

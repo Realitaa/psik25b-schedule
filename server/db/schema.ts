@@ -12,16 +12,12 @@ export const users = sqliteTable('users', {
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 
-export const academicYears = sqliteTable('academic_years', {
+export const semesters = sqliteTable('semesters', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  yearStart: integer('year_start').notNull(),
-  yearEnd: integer('year_end').notNull(),
-  semester: text('semester', { enum: ['ganjil', 'genap'] }).notNull(),
-  isCurrentActiveYear: integer('is_current_active_year', { mode: 'boolean' }).notNull().default(false),
+  number: integer('number').notNull().unique(), // semester ke berapa bagi kelas ini
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
-}, table => [
-  uniqueIndex('academic_years_unique_idx').on(table.yearStart, table.yearEnd, table.semester)
-])
+})
 
 export const lecturers = sqliteTable('lecturers', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -35,7 +31,7 @@ export const lecturers = sqliteTable('lecturers', {
 
 export const subjects = sqliteTable('subjects', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  academicYearId: integer('academic_year_id').references(() => academicYears.id, { onDelete: 'cascade' }),
+  semesterId: integer('semester_id').references(() => semesters.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
@@ -49,7 +45,7 @@ export const subjectLecturers = sqliteTable('subject_lecturers', {
 
 export const blocks = sqliteTable('blocks', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  academicYearId: integer('academic_year_id').notNull().references(() => academicYears.id, { onDelete: 'cascade' }),
+  semesterId: integer('semester_id').notNull().references(() => semesters.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   startDate: text('start_date'), // YYYY-MM-DD
   endDate: text('end_date'), // YYYY-MM-DD
@@ -197,7 +193,7 @@ export const pushDeliveries = sqliteTable('push_deliveries', {
 export type UserSelect = typeof users.$inferSelect
 export type UserInsert = typeof users.$inferInsert
 
-export type AcademicYearInsert = typeof academicYears.$inferInsert
+export type SemesterInsert = typeof semesters.$inferInsert
 
 export type LecturerInsert = typeof lecturers.$inferInsert
 

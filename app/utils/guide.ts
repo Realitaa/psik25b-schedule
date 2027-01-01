@@ -67,14 +67,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         title: 'Menyiapkan semester baru',
         text: 'Kerjakan berurutan, karena setiap langkah memakai data dari langkah sebelumnya.',
         steps: [
-          'Di **Blok**, tekan **Tambah tahun ajaran**, lalu pilih semester itu di **Tahun ajaran aktif**.',
+          'Di **Blok**, tekan **Tambah semester**, isi nomornya, lalu centang **Jadikan semester aktif**.',
           'Masih di **Blok**, isi nama dan tanggal tiap blok, lalu tekan **Simpan blok**. Tekan **Tambah blok** untuk blok berikutnya.',
           'Di **Dosen**, pastikan semua dosen semester ini sudah ada.',
           'Di **Mata kuliah dan tugas**, tekan **Tambah mata kuliah**, lalu pilih dosennya.',
           'Di halaman mata kuliah itu, tekan **Tambah ke blok**, lalu isi hari, jam, dan ruangnya.'
         ],
         image: { name: 'blocks', width: 1600, height: 1588, alt: 'Halaman Blok dengan dua blok dan mata kuliah di linimasa semester' },
-        note: 'Beranda hanya menampilkan tahun ajaran yang aktif. Data semester lama tetap tersimpan.'
+        note: 'Beranda hanya menampilkan semester yang aktif. Data semester lama tetap tersimpan.'
       }
     ]
   },

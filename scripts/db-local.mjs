@@ -82,7 +82,7 @@ try {
     return await response.json()
   }
 
-  const migrated = await platform.env.DB.prepare('SELECT name FROM sqlite_master WHERE type = \'table\' AND name = \'push_deliveries\'').first()
+  const migrated = await platform.env.DB.prepare('SELECT name FROM sqlite_master WHERE type = \'table\' AND name = \'semesters\'').first()
   if (!migrated) throw new UserError('Database lokal belum dimigrasi. Jalankan dulu: pnpm db:migrate:local')
 
   await commands[command]({

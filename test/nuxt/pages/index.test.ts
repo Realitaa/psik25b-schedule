@@ -9,27 +9,7 @@ describe('IndexPage (Public Portal)', () => {
     registerEndpoint('/api/public/schedule-bundle', () => ({
       version: '2026-08-26T00:00:00.000Z',
       cachedAt: '2026-08-26T00:00:00.000Z',
-      activeYear: {
-        id: 1,
-        yearStart: 2026,
-        yearEnd: 2027,
-        semester: 'ganjil' as const,
-        isCurrentActiveYear: true,
-        createdAt: '2026-01-01'
-      },
-      academicYearsData: {
-        years: [
-          {
-            id: 1,
-            yearStart: 2026,
-            yearEnd: 2027,
-            semester: 'ganjil' as const,
-            isCurrentActiveYear: true,
-            createdAt: '2026-01-01'
-          }
-        ],
-        activeYearId: 1
-      },
+      activeSemester: { id: 1, number: 3, isActive: true, createdAt: '2026-01-01' },
       lecturers: [
         {
           id: 1,
@@ -47,7 +27,7 @@ describe('IndexPage (Public Portal)', () => {
         blocks: [],
         subjects: [{
           id: 1,
-          academicYearId: 1,
+          semesterId: 1,
           name: 'Pemrograman Web Lanjut',
           createdAt: null,
           lecturers: [{ id: 1, name: 'Dr. Budi Santoso', shortname: 'BS', nip: '198501012010121001', phone: '081234567890', simpegUrl: null, createdAt: null }]
@@ -63,7 +43,7 @@ describe('IndexPage (Public Portal)', () => {
 
     // Assertions
     expect(wrapper.text()).toContain('Minggu ini')
-    expect(wrapper.text()).toContain('Semester ganjil 2026/2027')
+    expect(wrapper.text()).toContain('Semester 3')
     expect(wrapper.text()).toContain('Senin 08.00–10.30, Lab 1, Gedung A, lantai 3')
     expect(wrapper.text()).toContain('Pemrograman Web Lanjut')
     expect(wrapper.text()).toContain('NIP 198501012010121001')
@@ -72,7 +52,7 @@ describe('IndexPage (Public Portal)', () => {
     expect(wrapper.text()).toContain('081234567890')
 
     // Cadangan saat koneksi putus harus bisa dibaca lagi
-    const saved = JSON.parse(localStorage.getItem('classtime_public_schedule_bundle_v4')!)
+    const saved = JSON.parse(localStorage.getItem('classtime_public_schedule_bundle_v5')!)
     expect(saved.lecturers[0].name).toBe('Dr. Budi Santoso')
   })
 })

@@ -63,8 +63,8 @@ describe('blocks', () => {
   it('numbers every week, also gaps and meetings after the last block', () => {
     const timetable = makeTimetable({
       blocks: [
-        { id: 1, academicYearId: 1, name: 'Blok 1', startDate: '2026-09-09', endDate: '2026-09-18' },
-        { id: 2, academicYearId: 1, name: 'Blok 2', startDate: '2026-09-28', endDate: '2026-10-02' }
+        { id: 1, semesterId: 1, name: 'Blok 1', startDate: '2026-09-09', endDate: '2026-09-18' },
+        { id: 2, semesterId: 1, name: 'Blok 2', startDate: '2026-09-28', endDate: '2026-10-02' }
       ],
       periods: [{ id: 1, subjectId: 1, blockId: 2, startDate: null, endDate: '2026-10-06' }]
     })

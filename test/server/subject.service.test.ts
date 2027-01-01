@@ -18,20 +18,20 @@ describe('SubjectService Feature Tests', () => {
     ])
     const createSpy = vi.spyOn(subjectRepository, 'create').mockResolvedValue({
       id: 10,
-      academicYearId: 1,
+      semesterId: 1,
       name: 'Pemrograman Web Lanjut',
       createdAt: null,
       lecturers: [{ id: 2, name: 'Dr. John', shortname: 'JD', nip: null, phone: null, simpegUrl: null, createdAt: null }]
     })
 
     const result = await service.createSubject({
-      academicYearId: 1,
+      semesterId: 1,
       name: 'Pemrograman Web Lanjut',
       lecturerShortnames: ['JD']
     })
 
     expect(createSpy).toHaveBeenCalledWith({
-      academicYearId: 1,
+      semesterId: 1,
       name: 'Pemrograman Web Lanjut'
     }, [2])
     expect(result.name).toBe('Pemrograman Web Lanjut')

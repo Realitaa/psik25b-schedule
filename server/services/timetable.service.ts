@@ -25,7 +25,7 @@ import {
   isInRange,
   planPermanentMove
 } from '#shared/utils/week'
-import { academicYearRepository, type AcademicYearRepository } from '../repositories/academic-year.repository'
+import { semesterRepository, type SemesterRepository } from '../repositories/semester.repository'
 import { subjectRepository, type SubjectRepository } from '../repositories/subject.repository'
 import { timetableRepository, type TimetableRepository } from '../repositories/timetable.repository'
 import { ConflictException, NotFoundException, ValidationException } from '../utils/exceptions'
@@ -45,25 +45,25 @@ export class TimetableService {
   constructor(
     private readonly repo: TimetableRepository = timetableRepository,
     private readonly subjectRepo: SubjectRepository = subjectRepository,
-    private readonly yearRepo: AcademicYearRepository = academicYearRepository
+    private readonly semesterRepo: SemesterRepository = semesterRepository
   ) {}
 
-  async getTimetable(academicYearId: number | null | undefined): Promise<Timetable> {
-    if (!academicYearId) return { blocks: [], subjects: [], periods: [], classTimes: [], changes: [] }
+  async getTimetable(semesterId: number | null | undefined): Promise<Timetable> {
+    if (!semesterId) return { blocks: [], subjects: [], periods: [], classTimes: [], changes: [] }
     const [blocks, subjects, periods, classTimes, changes] = await Promise.all([
-      this.repo.findBlocks(academicYearId),
-      this.subjectRepo.findAll(academicYearId),
-      this.repo.findPeriods(academicYearId),
-      this.repo.findClassTimes(academicYearId),
-      this.repo.findChanges(academicYearId)
+      this.repo.findBlocks(semesterId),
+      this.subjectRepo.findAll(semesterId),
+      this.repo.findPeriods(semesterId),
+      this.repo.findClassTimes(semesterId),
+      this.repo.findChanges(semesterId)
     ])
     return { blocks, subjects, periods, classTimes, changes }
   }
 
   // Blok
   async createBlock(dto: CreateBlockDTO): Promise<BlockSelect> {
-    if (!await this.yearRepo.findById(dto.academicYearId)) throw new NotFoundException('Tahun ajaran tidak ditemukan')
-    await this.assertBlockDates(dto.academicYearId, dto)
+    if (!await this.semesterRepo.findById(dto.semesterId)) throw new NotFoundException('Semester tidak ditemukan')
+    await this.assertBlockDates(dto.semesterId, dto)
     const [created] = await this.repo.createBlocks([dto])
     return created!
   }
@@ -71,8 +71,8 @@ export class TimetableService {
   async updateBlock(id: number, dto: SaveBlockDTO): Promise<BlockSelect> {
     const block = await this.repo.findBlockById(id)
     if (!block) throw new NotFoundException('Blok tidak ditemukan')
-    await this.assertBlockDates(block.academicYearId, dto, id)
-    await this.assertNoCollisions(block.academicYearId, timetable => ({
+    await this.assertBlockDates(block.semesterId, dto, id)
+    await this.assertNoCollisions(block.semesterId, timetable => ({
       ...timetable,
       blocks: timetable.blocks.map(b => b.id === id ? { ...b, ...dto } : b)
     }))
@@ -87,9 +87,9 @@ export class TimetableService {
     await this.repo.deleteBlock(id)
   }
 
-  private async assertBlockDates(academicYearId: number, dto: SaveBlockDTO, ignoreId?: number): Promise<void> {
+  private async assertBlockDates(semesterId: number, dto: SaveBlockDTO, ignoreId?: number): Promise<void> {
     if (dto.startDate > dto.endDate) throw new ValidationException('Tanggal selesai blok harus setelah tanggal mulai')
-    const other = (await this.repo.findBlocks(academicYearId)).find(b =>
+    const other = (await this.repo.findBlocks(semesterId)).find(b =>
       b.id !== ignoreId && b.startDate && b.endDate && b.startDate <= dto.endDate && b.endDate >= dto.startDate
     )
     if (other) throw new ConflictException(`Tanggalnya bertumpuk dengan ${other.name}`)
@@ -103,11 +103,11 @@ export class TimetableService {
     const existing = await this.repo.findPeriodsBySubject(dto.subjectId)
     const blockIds = [...new Set(dto.blockIds)]
     for (const blockId of blockIds) {
-      await this.assertBlockUsable(blockId, subject.academicYearId, existing)
+      await this.assertBlockUsable(blockId, subject.semesterId, existing)
     }
 
     const times = dto.times.map(cleanTime)
-    await this.assertNoCollisions(subject.academicYearId, timetable => ({
+    await this.assertNoCollisions(subject.semesterId, timetable => ({
       ...timetable,
       periods: [...timetable.periods, ...blockIds.map((blockId, i) => ({ id: -1 - i, subjectId: dto.subjectId, blockId, startDate: null, endDate: null }))],
       classTimes: [...timetable.classTimes, ...blockIds.flatMap((_, i) => times.map((time, j) => ({
@@ -130,14 +130,14 @@ export class TimetableService {
     const subject = await this.subjectRepo.findById(period.subjectId)
     if (dto.blockId !== period.blockId) {
       const others = (await this.repo.findPeriodsBySubject(period.subjectId)).filter(p => p.id !== id)
-      await this.assertBlockUsable(dto.blockId, subject?.academicYearId ?? null, others)
+      await this.assertBlockUsable(dto.blockId, subject?.semesterId ?? null, others)
     }
 
     const block = dto.blockId ? await this.repo.findBlockById(dto.blockId) : undefined
     const start = dto.startDate ?? block?.startDate
     const end = dto.endDate ?? block?.endDate
     if (start && end && start > end) throw new ValidationException('Tanggal selesai harus setelah tanggal mulai')
-    await this.assertNoCollisions(subject?.academicYearId, timetable => ({
+    await this.assertNoCollisions(subject?.semesterId, timetable => ({
       ...timetable,
       periods: timetable.periods.map(p => p.id === id ? { ...p, ...dto } : p)
     }))
@@ -149,9 +149,9 @@ export class TimetableService {
     await this.repo.deletePeriod(id)
   }
 
-  private async assertBlockUsable(blockId: number | null, academicYearId: number | null, existing: SubjectPeriodSelect[]): Promise<void> {
+  private async assertBlockUsable(blockId: number | null, semesterId: number | null, existing: SubjectPeriodSelect[]): Promise<void> {
     const block = blockId === null ? null : await this.repo.findBlockById(blockId)
-    if (block === undefined || (block && block.academicYearId !== academicYearId)) throw new NotFoundException('Blok tidak ditemukan')
+    if (block === undefined || (block && block.semesterId !== semesterId)) throw new NotFoundException('Blok tidak ditemukan')
     if (block && (!block.startDate || !block.endDate)) throw new ValidationException(`Isi dulu tanggal ${block.name}`)
     if (existing.some(p => p.blockId === blockId)) {
       throw new ConflictException(`Mata kuliah ini sudah ada ${block ? `di ${block.name}` : 'sepanjang semester'}`)
@@ -163,7 +163,7 @@ export class TimetableService {
     const period = await this.repo.findPeriodById(periodId)
     if (!period) throw new NotFoundException('Masa kuliah tidak ditemukan')
     const time = cleanTime(dto)
-    await this.assertNoCollisions(await this.getYearId(period.subjectId), timetable => ({
+    await this.assertNoCollisions(await this.getSemesterId(period.subjectId), timetable => ({
       ...timetable,
       classTimes: [...timetable.classTimes, { ...time, id: -1, subjectId: period.subjectId, periodId, validFrom: null, validUntil: null }]
     }))
@@ -178,7 +178,7 @@ export class TimetableService {
       throw new ConflictException('Hari tidak bisa dibetulkan karena ada pertemuan yang dipindah atau ditiadakan. Pakai "Pindah seterusnya"')
     }
     const time = cleanTime(dto)
-    await this.assertNoCollisions(await this.getYearId(classTime.subjectId), timetable => ({
+    await this.assertNoCollisions(await this.getSemesterId(classTime.subjectId), timetable => ({
       ...timetable,
       classTimes: timetable.classTimes.map(c => c.id === id ? { ...c, ...time } : c)
     }))
@@ -195,7 +195,7 @@ export class TimetableService {
     const { from, ...time } = dto
     const plan = planPermanentMove(classTime, await this.getRangeContext(classTime), from, cleanTime(time))
     if (!plan) throw new ValidationException('Masa kuliahnya sudah selesai di minggu itu')
-    await this.assertNoCollisions(await this.getYearId(classTime.subjectId), timetable => applyPermanentMove(timetable, classTime, from, cleanTime(time)))
+    await this.assertNoCollisions(await this.getSemesterId(classTime.subjectId), timetable => applyPermanentMove(timetable, classTime, from, cleanTime(time)))
 
     const changes = await this.repo.findChangesByClassTime(id)
     await this.repo.savePermanentMove(plan.updated, plan.history, {
@@ -207,7 +207,7 @@ export class TimetableService {
   // Perubahan per pertemuan
   async saveChange(dto: SaveChangeDTO): Promise<ScheduleChangeSelect> {
     const change = await this.toChange(dto)
-    await this.assertNoCollisions(await this.getYearId(change.subjectId), timetable => applyChange(timetable, change))
+    await this.assertNoCollisions(await this.getSemesterId(change.subjectId), timetable => applyChange(timetable, change))
     return await this.repo.saveChange(change)
   }
 
@@ -215,7 +215,7 @@ export class TimetableService {
     const change = await this.repo.findChangeById(id)
     if (!change) throw new NotFoundException('Perubahan tidak ditemukan')
     // Waktu aslinya bisa saja sudah dipakai kuliah lain
-    await this.assertNoCollisions(await this.getYearId(change.subjectId), timetable => ({
+    await this.assertNoCollisions(await this.getSemesterId(change.subjectId), timetable => ({
       ...timetable,
       changes: timetable.changes.filter(c => c.id !== id)
     }))
@@ -247,8 +247,8 @@ export class TimetableService {
   }
 
   /** Dua kuliah tidak boleh di waktu yang sama. Tabrakan lama tidak menghalangi, supaya masih bisa dibereskan. */
-  private async assertNoCollisions(academicYearId: number | null | undefined, apply: (timetable: Timetable) => Timetable): Promise<void> {
-    const timetable = await this.getTimetable(academicYearId)
+  private async assertNoCollisions(semesterId: number | null | undefined, apply: (timetable: Timetable) => Timetable): Promise<void> {
+    const timetable = await this.getTimetable(semesterId)
     const collisions = findNewCollisions(timetable, apply(timetable))
     const [first] = collisions
     if (!first) return
@@ -260,8 +260,8 @@ export class TimetableService {
     )
   }
 
-  private async getYearId(subjectId: number): Promise<number | null | undefined> {
-    return (await this.subjectRepo.findById(subjectId))?.academicYearId
+  private async getSemesterId(subjectId: number): Promise<number | null | undefined> {
+    return (await this.subjectRepo.findById(subjectId))?.semesterId
   }
 
   private async getClassTime(id: number): Promise<ClassTimeSelect> {

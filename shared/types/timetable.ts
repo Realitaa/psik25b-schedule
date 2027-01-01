@@ -2,7 +2,7 @@ import type { SubjectWithLecturers } from './subject'
 
 export interface BlockSelect {
   id: number
-  academicYearId: number
+  semesterId: number
   name: string
   startDate: string | null // YYYY-MM-DD
   endDate: string | null // YYYY-MM-DD
@@ -15,7 +15,7 @@ export interface SaveBlockDTO {
 }
 
 export interface CreateBlockDTO extends SaveBlockDTO {
-  academicYearId: number
+  semesterId: number
 }
 
 /** Jam dan tempat sebuah pertemuan */

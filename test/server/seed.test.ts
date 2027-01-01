@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { Client } from '@libsql/client'
 import { countData, resetData } from '../../server/seed/reset'
 import { seedSampleData } from '../../server/seed/sample-data'
-import { academicYearService } from '../../server/services/academic-year.service'
+import { semesterService } from '../../server/services/semester.service'
 import { eventPresetService } from '../../server/services/event-preset.service'
 import { eventService } from '../../server/services/event.service'
 import { holidayService } from '../../server/services/holiday.service'
@@ -40,9 +40,9 @@ describe('local seeder', () => {
       const today = new Date(y!, m! - 1, d!, 7, 0)
       expect((await seedSampleData(today, 1)).warnings).toEqual([])
 
-      const year = (await academicYearService.getActiveAcademicYear())!
-      const timetable = await timetableService.getTimetable(year.id)
-      const events = await eventService.getEvents(year.id)
+      const semester = (await semesterService.getActiveSemester())!
+      const timetable = await timetableService.getTimetable(semester.id)
+      const events = await eventService.getEvents(semester.id)
       const current = getMonday(today.getDay() % 6 === 0 ? addDays(today, 2) : today)
       const week = (offset: number) => buildWeek(timetable, addDays(current, offset * 7), events)
       const states = (offset: number) => new Set(week(offset).map(s => s.state))

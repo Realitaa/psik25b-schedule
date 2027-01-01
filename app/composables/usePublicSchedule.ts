@@ -1,7 +1,7 @@
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import type { PublicScheduleBundle } from '#shared/types'
 
-const LOCAL_STORAGE_KEY = 'classtime_public_schedule_bundle_v4'
+const LOCAL_STORAGE_KEY = 'classtime_public_schedule_bundle_v5'
 
 export async function usePublicSchedule() {
   const localCachedBundle = useLocalStorage<PublicScheduleBundle | null>(

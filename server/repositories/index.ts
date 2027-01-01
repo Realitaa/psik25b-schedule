@@ -1,4 +1,4 @@
-export * from './academic-year.repository'
+export * from './semester.repository'
 export * from './event.repository'
 export * from './event-preset.repository'
 export * from './lecturer.repository'

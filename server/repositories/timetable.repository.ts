@@ -34,8 +34,8 @@ const classTimeColumns = {
 
 export class TimetableRepository {
   // Blok
-  async findBlocks(academicYearId: number): Promise<BlockSelect[]> {
-    return await db.select().from(blocks).where(eq(blocks.academicYearId, academicYearId)).orderBy(blocks.startDate, blocks.id).all()
+  async findBlocks(semesterId: number): Promise<BlockSelect[]> {
+    return await db.select().from(blocks).where(eq(blocks.semesterId, semesterId)).orderBy(blocks.startDate, blocks.id).all()
   }
 
   async findBlockById(id: number): Promise<BlockSelect | undefined> {
@@ -59,10 +59,10 @@ export class TimetableRepository {
   }
 
   // Masa kuliah
-  async findPeriods(academicYearId: number): Promise<SubjectPeriodSelect[]> {
+  async findPeriods(semesterId: number): Promise<SubjectPeriodSelect[]> {
     return await db.select(getTableColumns(subjectPeriods)).from(subjectPeriods)
       .innerJoin(subjects, eq(subjectPeriods.subjectId, subjects.id))
-      .where(eq(subjects.academicYearId, academicYearId)).all()
+      .where(eq(subjects.semesterId, semesterId)).all()
   }
 
   async findPeriodsBySubject(subjectId: number): Promise<SubjectPeriodSelect[]> {
@@ -86,10 +86,10 @@ export class TimetableRepository {
   }
 
   // Waktu kuliah
-  async findClassTimes(academicYearId: number): Promise<ClassTimeSelect[]> {
+  async findClassTimes(semesterId: number): Promise<ClassTimeSelect[]> {
     return await db.select(classTimeColumns).from(schedules)
       .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
-      .where(eq(subjects.academicYearId, academicYearId)).all()
+      .where(eq(subjects.semesterId, semesterId)).all()
   }
 
   async findClassTimeById(id: number): Promise<ClassTimeSelect | undefined> {
@@ -130,10 +130,10 @@ export class TimetableRepository {
   }
 
   // Perubahan per pertemuan
-  async findChanges(academicYearId: number): Promise<ScheduleChangeSelect[]> {
+  async findChanges(semesterId: number): Promise<ScheduleChangeSelect[]> {
     return await db.select(getTableColumns(scheduleChanges)).from(scheduleChanges)
       .innerJoin(subjects, eq(scheduleChanges.subjectId, subjects.id))
-      .where(eq(subjects.academicYearId, academicYearId)).all()
+      .where(eq(subjects.semesterId, semesterId)).all()
   }
 
   async findChangesByClassTime(scheduleId: number): Promise<ScheduleChangeSelect[]> {

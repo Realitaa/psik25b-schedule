@@ -1,7 +1,7 @@
 import type { ClassTimeInput, CreateEventDTO, TimeAndPlace } from '#shared/types'
 import { formatYMDDate } from '#shared/utils/date'
 import { addDays, getMonday, shiftYMD } from '#shared/utils/week'
-import { academicYearService } from '../services/academic-year.service'
+import { semesterService } from '../services/semester.service'
 import { eventPresetService } from '../services/event-preset.service'
 import { eventService } from '../services/event.service'
 import { HOLIDAY_SOURCE, holidayService } from '../services/holiday.service'
@@ -34,18 +34,11 @@ export async function seedSampleData(today: Date, authorId: number | null): Prom
 
   // Semester ganjil berjalan Agustus sampai Januari
   const month = today.getMonth() + 1
-  const isOdd = month >= 8 || month === 1
-  const yearStart = month >= 8 ? today.getFullYear() : today.getFullYear() - 1
-  const year = await academicYearService.createAcademicYear({
-    yearStart,
-    yearEnd: yearStart + 1,
-    semester: isOdd ? 'ganjil' : 'genap',
-    isCurrentActiveYear: true
-  })
+  const semester = await semesterService.createSemester({ number: month >= 8 || month === 1 ? 3 : 4, isActive: true })
 
   const block1 = { name: 'Blok 1', startDate: inWeek(-9), endDate: inWeek(-2, 4) }
   const block2 = { name: 'Blok 2', startDate: inWeek(-1), endDate: inWeek(7, 4) }
-  const [first, second] = (await timetableService.getTimetable(year.id)).blocks
+  const [first, second] = (await timetableService.getTimetable(semester.id)).blocks
   await timetableService.updateBlock(first!.id, block1)
   await timetableService.updateBlock(second!.id, block2)
 
@@ -60,7 +53,7 @@ export async function seedSampleData(today: Date, authorId: number | null): Prom
   }
 
   async function addSubject(name: string, lecturers: string[], blockIds: Array<number | null>, times: ClassTimeInput[]) {
-    const subject = await subjectService.createSubject({ academicYearId: year.id, name, lecturerShortnames: lecturers })
+    const subject = await subjectService.createSubject({ semesterId: semester.id, name, lecturerShortnames: lecturers })
     const periods = await timetableService.createPeriods({ subjectId: subject.id, blockIds, times })
     return { id: subject.id, periods }
   }
@@ -101,7 +94,7 @@ export async function seedSampleData(today: Date, authorId: number | null): Prom
   // Sepanjang semester, daring
   await addSubject('Etika Profesi', [], [null], [weekly('Rabu', at('13:00', '14:40'))])
 
-  const { classTimes } = await timetableService.getTimetable(year.id)
+  const { classTimes } = await timetableService.getTimetable(semester.id)
   const classTimeId = (subjectId: number, day: string) => classTimes.find(c => c.subjectId === subjectId && c.day === day)!.id
 
   // Minggu ini: pindah ke hari lain

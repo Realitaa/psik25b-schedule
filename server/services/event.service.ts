@@ -22,8 +22,8 @@ export class EventService {
     private readonly subjectRepo: SubjectRepository = subjectRepository
   ) {}
 
-  async getEvents(academicYearId?: number): Promise<EventSelect[]> {
-    return await this.eventRepo.findAll(academicYearId)
+  async getEvents(semesterId?: number): Promise<EventSelect[]> {
+    return await this.eventRepo.findAll(semesterId)
   }
 
   async getEventById(id: number): Promise<EventSelect> {

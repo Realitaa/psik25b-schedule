@@ -27,9 +27,9 @@ describe('PushService', () => {
   beforeEach(async () => {
     client = await useTestDatabase()
     await client.executeMultiple(`
-      INSERT INTO academic_years (id, year_start, year_end, semester, is_current_active_year) VALUES (1, 2026, 2027, 'ganjil', 1);
-      INSERT INTO subjects (id, academic_year_id, name) VALUES (1, 1, 'Basis Data');
-      INSERT INTO blocks (id, academic_year_id, name, start_date, end_date) VALUES (1, 1, 'Blok 2', '2026-11-02', '2026-12-25');
+      INSERT INTO semesters (id, number, is_active) VALUES (1, 3, 1);
+      INSERT INTO subjects (id, semester_id, name) VALUES (1, 1, 'Basis Data');
+      INSERT INTO blocks (id, semester_id, name, start_date, end_date) VALUES (1, 1, 'Blok 2', '2026-11-02', '2026-12-25');
       INSERT INTO subject_periods (id, subject_id, block_id) VALUES (1, 1, 1);
       INSERT INTO schedules (id, subject_id, period_id, day, time_start, time_end, room) VALUES (1, 1, 1, 'Selasa', '08:00', '10:30', '2.1');
     `)

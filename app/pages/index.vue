@@ -13,22 +13,19 @@ function openEventModal(event: EventSelect) {
   isEventModalOpen.value = true
 }
 
-const activeYear = computed(() => bundle.value?.activeYear || null)
-const semester = computed(() => activeYear.value
-  ? `Semester ${activeYear.value.semester} ${activeYear.value.yearStart}/${activeYear.value.yearEnd}`
-  : undefined)
+const activeSemester = computed(() => bundle.value?.activeSemester || null)
 
 const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects || []))
 </script>
 
 <template>
   <UContainer class="pt-8 pb-20 sm:pt-12">
-    <div v-if="!bundle || !activeYear">
+    <div v-if="!bundle || !activeSemester">
       <h1 class="font-display text-4xl/tight font-semibold text-highlighted">
-        {{ bundle ? 'Belum ada tahun ajaran aktif' : 'Jadwal belum bisa dimuat' }}
+        {{ bundle ? 'Belum ada semester aktif' : 'Jadwal belum bisa dimuat' }}
       </h1>
       <p class="mt-3 text-lg text-muted">
-        {{ bundle ? 'Jadwal tampil setelah pengurus kelas memilih tahun ajaran aktif.' : 'Periksa koneksi internet, lalu coba lagi.' }}
+        {{ bundle ? 'Jadwal tampil setelah pengurus kelas memilih semester aktif.' : 'Periksa koneksi internet, lalu coba lagi.' }}
       </p>
       <UButton
         v-if="!bundle"
@@ -61,7 +58,7 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
           :timetable="bundle.timetable"
           :tapes="tapes"
           :now="now"
-          :semester="semester"
+          :semester="`Semester ${activeSemester.number}`"
         />
         <ScheduleEventList
           :events="bundle.events"

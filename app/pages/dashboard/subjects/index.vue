@@ -27,7 +27,7 @@ const subjects = computed(() => timetable.value.subjects.map((subject) => {
 async function add(form: CreateSubjectDTO) {
   const created = await save(() => $fetch('/api/subjects', {
     method: 'POST',
-    body: { ...form, academicYearId: data.value!.activeYear!.id }
+    body: { ...form, semesterId: data.value!.activeSemester!.id }
   }), 'Mata kuliah ditambahkan')
   if (!created) return
   open.value = false
@@ -42,7 +42,7 @@ async function add(form: CreateSubjectDTO) {
       description="Buka mata kuliah untuk mengatur blok dan waktu kuliahnya."
     >
       <UButton
-        v-if="data!.activeYear"
+        v-if="data!.activeSemester"
         label="Tambah mata kuliah"
         size="xl"
         @click="open = true"
@@ -77,7 +77,7 @@ async function add(form: CreateSubjectDTO) {
       v-if="subjects.length === 0"
       class="text-muted"
     >
-      {{ data!.activeYear ? 'Belum ada mata kuliah di semester ini.' : 'Pilih tahun ajaran aktif di halaman Blok.' }}
+      {{ data!.activeSemester ? 'Belum ada mata kuliah di semester ini.' : 'Pilih semester aktif di halaman Blok.' }}
     </p>
     <DashboardEventManager
       v-if="subjects.length"

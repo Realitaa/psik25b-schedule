@@ -19,8 +19,8 @@ export class SubjectService {
     private readonly lecturerRepo: LecturerRepository = lecturerRepository
   ) {}
 
-  async getSubjects(academicYearId?: number): Promise<SubjectWithLecturers[]> {
-    return await this.subjectRepo.findAll(academicYearId)
+  async getSubjects(semesterId?: number): Promise<SubjectWithLecturers[]> {
+    return await this.subjectRepo.findAll(semesterId)
   }
 
   async getSubjectById(id: number): Promise<SubjectWithLecturers> {
@@ -37,7 +37,7 @@ export class SubjectService {
     }
 
     return await this.subjectRepo.create({
-      academicYearId: dto.academicYearId || null,
+      semesterId: dto.semesterId || null,
       name: dto.name
     }, lecturerIds)
   }
@@ -57,7 +57,7 @@ export class SubjectService {
     }
 
     const updated = await this.subjectRepo.update(id, {
-      ...(dto.academicYearId !== undefined && { academicYearId: dto.academicYearId }),
+      ...(dto.semesterId !== undefined && { semesterId: dto.semesterId }),
       ...(dto.name !== undefined && { name: dto.name })
     }, lecturerIds)
 

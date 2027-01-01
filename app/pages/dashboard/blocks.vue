@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CreateAcademicYearDTO } from '#shared/types'
+import type { CreateSemesterDTO } from '#shared/types'
 import { formatYMDDate } from '#shared/utils/date'
 import { formatShortDate, getPeriodRange, getSemesterWeeks, getSubjectTapes, shiftYMD } from '#shared/utils/week'
 
@@ -10,20 +10,22 @@ const weeks = computed(() => getSemesterWeeks(timetable.value))
 const tapes = computed(() => getSubjectTapes(timetable.value.subjects))
 const today = formatYMDDate(new Date())
 
-// Tahun ajaran
-const showYear = ref(false)
-const yearItems = computed(() => [
-  { label: 'Tidak ada (libur semester)', value: 0 },
-  ...data.value!.years.map(y => ({ label: `${y.semester === 'ganjil' ? 'Ganjil' : 'Genap'} ${y.yearStart}/${y.yearEnd}`, value: y.id }))
+// Semester
+const showSemester = ref(false)
+const semesterItems = computed(() => [
+  ...data.value!.semesters.map(s => ({ label: `Semester ${s.number}`, value: s.id })),
+  { label: 'Tidak ada (libur semester)', value: 0 }
 ])
 
-async function setYear(id: number) {
-  await save(() => $fetch('/api/academic-years/active', { method: 'PUT', body: { id: id || null } }), 'Tahun ajaran aktif diganti')
+async function setSemester(id: number) {
+  await save(() => $fetch('/api/semesters/active', { method: 'PUT', body: { id: id || null } }), 'Semester aktif diganti')
   selectedId.value = blocks.value[0]?.id ?? null
 }
 
-async function addYear(form: CreateAcademicYearDTO) {
-  if (await save(() => $fetch('/api/academic-years', { method: 'POST', body: form }), 'Tahun ajaran ditambahkan')) showYear.value = false
+async function addSemester(form: CreateSemesterDTO) {
+  if (!await save(() => $fetch('/api/semesters', { method: 'POST', body: form }), 'Semester ditambahkan')) return
+  showSemester.value = false
+  if (form.isActive) selectedId.value = blocks.value[0]?.id ?? null
 }
 
 // Form blok. id null berarti blok baru
@@ -42,7 +44,7 @@ async function submit() {
   const id = selectedId.value
   const saved = id
     ? await save(() => $fetch(`/api/blocks/${id}`, { method: 'PUT', body: { ...form } }), 'Blok disimpan')
-    : await save(() => $fetch('/api/blocks', { method: 'POST', body: { ...form, academicYearId: data.value!.activeYear!.id } }), 'Blok ditambahkan')
+    : await save(() => $fetch('/api/blocks', { method: 'POST', body: { ...form, semesterId: data.value!.activeSemester!.id } }), 'Blok ditambahkan')
   if (saved) selectedId.value = saved.id
 }
 
@@ -91,28 +93,28 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
 
     <div class="mb-10 flex flex-wrap items-end gap-3">
       <UFormField
-        label="Tahun ajaran aktif"
+        label="Semester aktif"
         class="w-full sm:w-72"
       >
         <USelect
-          :model-value="data!.activeYear?.id ?? 0"
-          :items="yearItems"
+          :model-value="data!.activeSemester?.id ?? 0"
+          :items="semesterItems"
           :loading="saving"
           size="xl"
           class="w-full"
-          @update:model-value="setYear(Number($event))"
+          @update:model-value="setSemester(Number($event))"
         />
       </UFormField>
       <UButton
-        label="Tambah tahun ajaran"
+        label="Tambah semester"
         color="neutral"
         variant="soft"
         size="xl"
-        @click="showYear = true"
+        @click="showSemester = true"
       />
     </div>
 
-    <template v-if="data!.activeYear">
+    <template v-if="data!.activeSemester">
       <div
         :class="['flex flex-wrap gap-1', { 'md:grid md:gap-0.5': aligned }]"
         :style="aligned ? track : undefined"
@@ -261,10 +263,11 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
       </form>
     </template>
 
-    <DashboardAcademicYearModal
-      v-model:open="showYear"
+    <DashboardSemesterModal
+      v-model:open="showSemester"
+      :semesters="data!.semesters"
       :loading="saving"
-      @submit="addYear"
+      @submit="addSemester"
     />
   </div>
 </template>

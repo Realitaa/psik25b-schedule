@@ -11,9 +11,9 @@ import type {
 } from '#shared/types'
 
 export class SubjectRepository {
-  async findAll(academicYearId?: number): Promise<SubjectWithLecturers[]> {
-    const query = academicYearId
-      ? db.select().from(subjects).where(eq(subjects.academicYearId, academicYearId))
+  async findAll(semesterId?: number): Promise<SubjectWithLecturers[]> {
+    const query = semesterId
+      ? db.select().from(subjects).where(eq(subjects.semesterId, semesterId))
       : db.select().from(subjects)
 
     const allSubjects = await query.all()

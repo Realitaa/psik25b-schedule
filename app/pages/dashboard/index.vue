@@ -57,11 +57,11 @@ async function undo(slot: WeekSlot) {
       />
     </DashboardPageTitle>
 
-    <p v-if="!data!.activeYear">
-      Belum ada tahun ajaran aktif. <NuxtLink
+    <p v-if="!data!.activeSemester">
+      Belum ada semester aktif. <NuxtLink
         to="/dashboard/blocks"
         class="font-semibold text-primary underline"
-      >Pilih tahun ajaran</NuxtLink>
+      >Pilih semester</NuxtLink>
     </p>
 
     <template v-else>

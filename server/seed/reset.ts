@@ -1,6 +1,6 @@
 import { count } from 'drizzle-orm'
 import {
-  academicYears,
+  semesters,
   blocks,
   eventPresets,
   events,
@@ -29,7 +29,7 @@ const TABLES = [
   ['dosen pengampu', subjectLecturers],
   ['mata kuliah', subjects],
   ['dosen', lecturers],
-  ['tahun ajaran', academicYears],
+  ['semester', semesters],
   ['hari libur', holidays],
   ['catatan sinkronisasi', holidaySyncs],
   ['jenis tugas dan event', eventPresets]
