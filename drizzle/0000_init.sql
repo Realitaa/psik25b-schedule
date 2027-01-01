@@ -185,6 +185,8 @@ CREATE TABLE `users` (
 	`username` text NOT NULL,
 	`password` text NOT NULL,
 	`name` text,
+	`role` text DEFAULT 'admin' NOT NULL,
+	`session_version` integer DEFAULT 0 NOT NULL,
 	`created_at` text DEFAULT CURRENT_TIMESTAMP
 );
 --> statement-breakpoint

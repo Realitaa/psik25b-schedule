@@ -5,16 +5,21 @@ definePageMeta({
 
 const route = useRoute()
 const { data, loadError, load } = useAdminData()
+const { user } = useUserSession()
 
-const links = [
+interface Link { label: string, to: string, matches?: string[] }
+
+const links = computed<Link[]>(() => [
   { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/ubah'] },
   { label: 'Blok', to: '/dashboard/blok' },
   { label: 'Mata kuliah dan tugas', to: '/dashboard/matkul' },
   { label: 'Dosen', to: '/dashboard/dosen' },
-  { label: 'Hari libur', to: '/dashboard/libur' }
-]
+  { label: 'Hari libur', to: '/dashboard/libur' },
+  ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admin' }] : []),
+  { label: 'Akun saya', to: '/dashboard/akun' }
+])
 
-function isActive(link: typeof links[number]) {
+function isActive(link: Link) {
   const path = route.path.replace(/\/$/, '')
   return link.matches ? link.matches.includes(path) : path.startsWith(link.to)
 }
@@ -26,7 +31,7 @@ function showActiveLink() {
 }
 watch(() => route.path, showActiveLink, { flush: 'post' })
 
-const items = computed(() => links.map(link => ({ label: link.label, to: link.to, active: isActive(link) })))
+const items = computed(() => links.value.map(link => ({ label: link.label, to: link.to, active: isActive(link) })))
 const menus = [
   { orientation: 'horizontal' as const, class: '-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden' },
   { orientation: 'vertical' as const, class: 'hidden lg:block' }

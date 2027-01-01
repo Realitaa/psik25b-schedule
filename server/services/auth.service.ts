@@ -1,4 +1,5 @@
-import type { LoginDTO, UserSessionPayload } from '#shared/types'
+import type { LoginDTO } from '#shared/types'
+import type { UserSelect } from '../db/schema'
 import { verifyPassword } from '../lib/password'
 import { userRepository, type UserRepository } from '../repositories/user.repository'
 import { UnauthorizedException } from '../utils/exceptions'
@@ -10,7 +11,7 @@ export class AuthService {
     private rateLimiter: RateLimiter = loginRateLimiter
   ) {}
 
-  async authenticate(data: LoginDTO): Promise<UserSessionPayload> {
+  async authenticate(data: LoginDTO): Promise<UserSelect> {
     // Check rate limit per username to prevent brute-force attacks
     this.rateLimiter.check(data.username, 5, 60 * 1000)
 
@@ -27,11 +28,7 @@ export class AuthService {
     // Successful login resets rate limit counter for this username
     this.rateLimiter.reset(data.username)
 
-    return {
-      id: user.id,
-      username: user.username,
-      name: user.name
-    }
+    return user
   }
 }
 

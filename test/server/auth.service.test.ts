@@ -28,6 +28,8 @@ describe('AuthService Feature Tests', () => {
       username: 'admin',
       password: hashedPassword,
       name: 'Administrator',
+      role: 'superadmin',
+      sessionVersion: 0,
       createdAt: '2026-01-01'
     })
 
@@ -36,10 +38,11 @@ describe('AuthService Feature Tests', () => {
       password: rawPassword
     })
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       id: 1,
       username: 'admin',
-      name: 'Administrator'
+      name: 'Administrator',
+      role: 'superadmin'
     })
   })
 
@@ -60,6 +63,8 @@ describe('AuthService Feature Tests', () => {
       username: 'admin',
       password: hashedPassword,
       name: 'Administrator',
+      role: 'superadmin',
+      sessionVersion: 0,
       createdAt: '2026-01-01'
     })
 

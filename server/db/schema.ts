@@ -7,6 +7,8 @@ export const users = sqliteTable('users', {
   username: text('username').notNull().unique(),
   password: text('password').notNull(),
   name: text('name'),
+  role: text('role', { enum: ['superadmin', 'admin'] }).notNull().default('admin'),
+  sessionVersion: integer('session_version').notNull().default(0), // naik saat password diganti, supaya sesi lama tidak berlaku
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 

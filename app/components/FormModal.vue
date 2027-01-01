@@ -6,6 +6,7 @@ const props = defineProps<{
   loading?: boolean
   disabled?: boolean
   submitLabel?: string
+  submitColor?: 'primary' | 'error'
 }>()
 
 const emit = defineEmits<{
@@ -49,7 +50,7 @@ const isOpen = computed({
           type="submit"
           form="modal-form"
           :label="submitLabel || 'Simpan'"
-          color="primary"
+          :color="submitColor || 'primary'"
           size="xl"
           :loading="loading"
           :disabled="disabled"

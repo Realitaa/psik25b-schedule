@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7dcb50ed-cdac-45e8-84f1-340a6dc0182e",
+  "id": "d8a9afa6-63f9-4266-b0b9-41810d38ef94",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "academic_years": {
@@ -1286,6 +1286,22 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'admin'"
+        },
+        "session_version": {
+          "name": "session_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
         },
         "created_at": {
           "name": "created_at",

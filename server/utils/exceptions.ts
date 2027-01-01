@@ -22,6 +22,13 @@ export class UnauthorizedException extends AppException {
   }
 }
 
+export class ForbiddenException extends AppException {
+  constructor(message: string = 'Anda tidak punya akses untuk ini') {
+    super(message, 403)
+    this.name = 'ForbiddenException'
+  }
+}
+
 export class NotFoundException extends AppException {
   constructor(message: string = 'Data tidak ditemukan') {
     super(message, 404)

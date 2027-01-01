@@ -57,6 +57,18 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 - **Set up blocks** and see the whole semester on one timeline.
 - **Sync public holidays** from an API, then choose which changes to apply.
 - **Manage subjects, tasks, events, and lecturers.**
+- **Manage their own account:** change their name and password, or delete the account.
+
+### Roles
+
+| | Admin | Superadmin |
+| :--- | :---: | :---: |
+| Manage the timetable, tasks, holidays, and lecturers | ✓ | ✓ |
+| Change their own name and password | ✓ | ✓ |
+| Delete their own account | ✓ | – |
+| Add, rename, reset the password of, or delete admins | – | ✓ |
+
+There is one superadmin: the first account from the environment variables. It cannot be deleted, so the site always has someone who can manage admins.
 
 ![Timeline of the blocks in one semester](docs/blok.webp)
 
@@ -69,6 +81,8 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 **Overlaps are checked on the server.** The form warns early, but the server decides. Only new overlaps are refused, so existing data that already overlaps can still be fixed.
 
 **External data is not trusted blindly.** The holiday API used earlier turned out to return wrong dates for 2027. Holidays are now stored in the database, and an admin reviews every sync before it is applied.
+
+**Access is checked against the database on every change.** A login cookie can outlive the account behind it, so the server looks the account up each time instead of trusting the cookie. Deleting an admin takes effect right away, and changing a password signs out every other device.
 
 **Notifications go through a queue.** FCM takes one request per device, and Workers limits the requests in one run. Messages are stored in D1 first: the first 40 devices are notified right away, and a job that runs every minute sends the rest, retries failures, and prepares reminders.
 
@@ -114,6 +128,12 @@ pnpm db:seed:local
 ```
 
 Both commands only touch the database on your computer. Admin accounts are kept.
+
+### Admin accounts
+
+The first time the site runs with an empty `users` table, it creates accounts from the environment variables. `USER0_*` becomes the superadmin, and `USER1_*` and later become regular admins. After that the variables are ignored, so a deleted admin does not come back. The superadmin adds new admins from the **Admin** page in the dashboard.
+
+Change the superadmin's password on the **Akun saya** (My account) page after the first login.
 
 ### Start the development server
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { authService } from '../../services/auth.service'
+import { saveSession, toSessionUser } from '../../utils/auth'
 import { defineApiHandler } from '../../utils/handler'
 import { validateBody } from '../../utils/request'
 
@@ -10,14 +11,10 @@ const loginSchema = z.object({
 
 export default defineApiHandler(async (event) => {
   const credentials = await validateBody(event, loginSchema)
-  const userSessionData = await authService.authenticate(credentials)
+  const user = await authService.authenticate(credentials)
 
-  await setUserSession(event, {
-    user: userSessionData,
-    loggedInAt: new Date()
-  })
+  await saveSession(event, user)
+  await setUserSession(event, { loggedInAt: new Date() })
 
-  return {
-    user: userSessionData
-  }
+  return { user: toSessionUser(user) }
 })

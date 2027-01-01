@@ -8,6 +8,11 @@ declare module '#auth-utils' {
     user?: User
     loggedInAt?: Date | string
   }
+
+  /** Tidak pernah dikirim ke browser */
+  interface SecureSessionData {
+    sessionVersion: number
+  }
 }
 
 export {}
