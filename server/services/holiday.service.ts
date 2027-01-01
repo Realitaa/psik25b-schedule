@@ -48,13 +48,13 @@ export class HolidayService {
     return { source: HOLIDAY_SOURCE, holidays, lastSync }
   }
 
-  async createHoliday(dto: HolidayItem, authorId: number): Promise<void> {
+  async createHoliday(dto: HolidayItem, authorId: number | null): Promise<void> {
     await this.assertDateFree(dto.date)
     await this.repo.create({ ...dto, source: null, authorId })
   }
 
   /** Setelah diubah, hari libur ini menjadi milik pengurus, bukan lagi dari sumber */
-  async updateHoliday(id: number, dto: HolidayItem, authorId: number): Promise<void> {
+  async updateHoliday(id: number, dto: HolidayItem, authorId: number | null): Promise<void> {
     await this.assertExists(id)
     await this.assertDateFree(dto.date, id)
     await this.repo.update(id, { ...dto, source: null, authorId })
@@ -66,14 +66,14 @@ export class HolidayService {
   }
 
   /** Membandingkan saja. Bila tidak ada bedanya, tercatat sebagai sudah sinkron. */
-  async previewSync(year: number, authorId: number): Promise<HolidayDifference[]> {
+  async previewSync(year: number, authorId: number | null): Promise<HolidayDifference[]> {
     const differences = await this.compare(year)
     if (differences.length === 0) await this.saveSync(year, [], authorId)
     return differences
   }
 
   /** Menerapkan hanya tanggal yang dipilih. Isinya diambil ulang dari sumber, bukan dari browser. */
-  async applySync(year: number, dates: string[], authorId: number): Promise<number> {
+  async applySync(year: number, dates: string[], authorId: number | null): Promise<number> {
     const selected = (await this.compare(year)).filter(d => dates.includes(d.date))
     await this.saveSync(year, selected, authorId)
     return selected.length
@@ -97,7 +97,7 @@ export class HolidayService {
     return differences.sort((a, b) => a.date.localeCompare(b.date))
   }
 
-  private async saveSync(year: number, differences: HolidayDifference[], authorId: number): Promise<void> {
+  private async saveSync(year: number, differences: HolidayDifference[], authorId: number | null): Promise<void> {
     await this.repo.applySync(differences, {
       year,
       source: HOLIDAY_SOURCE.name,

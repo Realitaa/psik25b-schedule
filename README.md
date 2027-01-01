@@ -56,7 +56,20 @@ pnpm install
 npx nuxi prepare
 ```
 
-### 4. Menjalankan Server Pengembangan
+### 4. Menyiapkan Database Lokal
+Salin `.env.example` menjadi `.env` lalu isi, kemudian:
+```bash
+pnpm db:migrate:local
+pnpm db:seed:local
+```
+Seeder mengisi data contoh yang tanggalnya dihitung dari hari ini: minggu ini selalu berada di awal Blok 2, lengkap dengan kuliah yang dipindah, ditiadakan, dan berlanjut dari Blok 1. Hari libur diambil dari API. Untuk mengulang dari awal, misalnya setelah beberapa minggu:
+```bash
+pnpm db:reset:local
+pnpm db:seed:local
+```
+Keduanya hanya menyentuh database di komputer Anda. Akun pengurus tidak ikut dihapus.
+
+### 5. Menjalankan Server Pengembangan
 ```bash
 pnpm dev
 ```
@@ -73,6 +86,9 @@ Akses aplikasi di browser pada alamat `http://localhost:3000`.
 | `pnpm preview` | Menjalankan preview lokal hasil build produksi |
 | `pnpm typecheck` | Menjalankan pemeriksaan tipe TypeScript via `vue-tsc` |
 | `pnpm lint` | Menjalankan pemeriksaan linter ESLint |
+| `pnpm db:migrate:local` | Menjalankan migrasi di database lokal |
+| `pnpm db:seed:local` | Mengisi data contoh, hanya bila database lokal masih kosong |
+| `pnpm db:reset:local` | Mengosongkan database lokal dengan konfirmasi (`--yes` untuk melewati) |
 | `pnpm postinstall` | Generasi otomatis tipe `.nuxt` (`nuxi prepare`) |
 
 ---
