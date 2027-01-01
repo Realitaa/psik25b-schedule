@@ -1,9 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { loginKeySchema } from '../../shared/utils/account'
 import { createLoginKey } from '../../app/utils/login-key'
 import { createVerifier, isSameSecret, verifyLoginKey } from '../../server/lib/login-key'
-
-vi.mock('../../app/utils/argon2', () => import('../helpers/argon2'))
 
 describe('login key', () => {
   it('never changes for the same username and password', async () => {

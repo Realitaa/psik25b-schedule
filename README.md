@@ -102,7 +102,7 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 | App | [Nuxt 4](https://nuxt.com), Vue, TypeScript |
 | Interface | [Nuxt UI 4](https://ui.nuxt.com), [Tailwind CSS 4](https://tailwindcss.com) |
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
-| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id in the browser (WebAssembly) |
+| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id in the browser with [hash-wasm](https://github.com/Daninet/hash-wasm) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
 | Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |

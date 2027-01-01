@@ -21,8 +21,8 @@ function toBase64Url(bytes: Uint8Array): string {
 export async function createLoginKey(username: string, password: string): Promise<string> {
   if (!globalThis.crypto?.subtle) throw new Error('Buka situs ini lewat HTTPS untuk masuk')
 
-  const { loadArgon2id } = await import('./argon2')
-  const argon2id = await loadArgon2id()
+  // Baru diunduh saat dipakai, karena hanya admin yang membutuhkannya
+  const { argon2id } = await import('hash-wasm')
   const salt = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT_PREFIX + username.trim().toLowerCase()))
   // Huruf beraksen yang sama bisa ditulis dengan kode berbeda, tergantung perangkatnya
   const key = await argon2id({ ...ARGON2_OPTIONS, password: password.normalize('NFKC'), salt: new Uint8Array(salt), outputType: 'binary' })
