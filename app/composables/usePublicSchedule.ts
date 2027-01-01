@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@vueuse/core'
 import type { PublicScheduleBundle } from '#shared/types'
 
-const LOCAL_STORAGE_KEY = 'psik25b_public_schedule_bundle_v2'
+const LOCAL_STORAGE_KEY = 'psik25b_public_schedule_bundle_v3'
 
 export async function usePublicSchedule() {
   const localCachedBundle = useLocalStorage<PublicScheduleBundle | null>(

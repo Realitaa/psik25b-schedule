@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { DayStatusResult, EventSelect, Timetable } from '#shared/types'
+import type { EventSelect, HolidayItem, Timetable } from '#shared/types'
 import { formatIndonesianDate, formatYMDDate, timeToMinutes } from '#shared/utils/date'
+import { formatHolidayName } from '#shared/utils/holiday'
 import {
   addDays,
   buildWeek,
@@ -17,7 +18,7 @@ import {
 const props = defineProps<{
   timetable: Timetable
   events: EventSelect[]
-  dayStatus: DayStatusResult
+  holidays: HolidayItem[]
   now: Date
 }>()
 
@@ -30,7 +31,8 @@ const upcomingToday = computed(() => upcoming.value.filter(s => s.date === today
 
 const dateLine = computed(() => {
   const date = formatIndonesianDate(props.now)
-  return props.dayStatus.status === 'Holiday' ? `${date}, ${props.dayStatus.description}` : date
+  const holiday = props.holidays.find(h => h.date === today.value)
+  return holiday ? `${date}, ${formatHolidayName(holiday)}` : date
 })
 
 const headline = computed(() => {

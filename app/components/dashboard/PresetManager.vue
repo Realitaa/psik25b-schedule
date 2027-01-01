@@ -22,20 +22,7 @@ const remove = (id: number) => save<unknown>(() => $fetch(`/api/event-presets/${
 
 <template>
   <div>
-    <DashboardPageTitle
-      title="Tugas dan event"
-      description="Dari semua mata kuliah semester ini."
-    />
-    <p
-      v-if="data!.timetable.subjects.length === 0"
-      class="mb-10 text-muted"
-    >
-      Tambahkan mata kuliah dulu, baru tugas dan event-nya.
-    </p>
-    <DashboardEventManager />
-
     <section
-      class="mt-14"
       aria-labelledby="jenis"
     >
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">

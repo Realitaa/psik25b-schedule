@@ -3,7 +3,6 @@ import type { EventSelect } from '#shared/types'
 import { getSubjectTapes } from '#shared/utils/week'
 
 const { bundle, refresh } = await usePublicSchedule()
-const { dayStatus } = useDayStatus()
 const { now } = useDateTime()
 
 const selectedEvent = ref<EventSelect | null>(null)
@@ -44,7 +43,7 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
       <ScheduleNowHeadline
         :timetable="bundle.timetable"
         :events="bundle.events"
-        :day-status="dayStatus"
+        :holidays="bundle.holidays"
         :now="now"
       />
 

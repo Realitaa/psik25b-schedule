@@ -44,3 +44,11 @@ export const eventSchema = z.object({
   timeEnd: timeSchema.nullable().optional(),
   place: z.string().nullable().optional()
 })
+
+export const holidaySchema = z.object({
+  date: dateSchema,
+  name: z.string('Nama hari libur wajib diisi').trim().min(1, 'Nama hari libur wajib diisi'),
+  type: z.enum(['holiday', 'leave'])
+})
+
+export const holidayYearSchema = z.number('Tahun tidak valid').int().min(2020, 'Tahun tidak valid').max(2100, 'Tahun tidak valid')

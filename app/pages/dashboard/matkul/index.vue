@@ -38,8 +38,8 @@ async function add(form: CreateSubjectDTO) {
 <template>
   <div>
     <DashboardPageTitle
-      title="Mata kuliah"
-      description="Buka mata kuliah untuk mengatur blok, waktu kuliah, tugas, dan event."
+      title="Mata kuliah, tugas, dan event"
+      description="Buka mata kuliah untuk mengatur blok dan waktu kuliahnya."
     >
       <UButton
         v-if="data!.activeYear"
@@ -79,6 +79,12 @@ async function add(form: CreateSubjectDTO) {
     >
       {{ data!.activeYear ? 'Belum ada mata kuliah di semester ini.' : 'Pilih tahun ajaran aktif di halaman Blok.' }}
     </p>
+    <DashboardEventManager
+      v-if="subjects.length"
+      class="mt-14"
+    />
+    <DashboardPresetManager class="mt-14" />
+
     <DashboardSubjectModal
       v-model:open="open"
       :lecturer-shortnames-list="data!.lecturers.map(l => `${l.shortname} - ${l.name}`)"

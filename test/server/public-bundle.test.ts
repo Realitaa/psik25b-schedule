@@ -16,6 +16,7 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
     const { academicYearService } = await import('../../server/services/academic-year.service')
     const { lecturerService } = await import('../../server/services/lecturer.service')
     const { timetableService } = await import('../../server/services/timetable.service')
+    const { holidayService } = await import('../../server/services/holiday.service')
     const { eventService } = await import('../../server/services/event.service')
     const { default: handler } = await import('../../server/api/public/schedule-bundle.get')
 
@@ -51,6 +52,7 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
     ])
 
     const timetableSpy = vi.spyOn(timetableService, 'getTimetable').mockResolvedValue(makeTimetable())
+    vi.spyOn(holidayService, 'getHolidays').mockResolvedValue([{ date: '2027-01-01', name: 'Tahun Baru', type: 'holiday' }])
     vi.spyOn(eventService, 'getEvents').mockResolvedValue([makeEvent({})])
 
     const mockEvent = {} as H3Event
@@ -62,6 +64,7 @@ describe('Public Schedule Bundle Endpoint (/api/public/schedule-bundle)', () => 
     expect(timetableSpy).toHaveBeenCalledWith(1)
     expect(result.timetable.classTimes.length).toBe(1)
     expect(result.events.length).toBe(1)
+    expect(result.holidays.length).toBe(1)
     expect(result.version).toBeDefined()
     expect(result.cachedAt).toBeDefined()
   })

@@ -22,9 +22,9 @@ Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas P
 ### 🔐 Halaman kelola (`/dashboard`)
 * **Jadwal**: pindahkan satu pertemuan (boleh lebih awal atau ke minggu lain), pindahkan seterusnya, tiadakan, atau tambah kuliah sekali. Hasilnya terlihat sebelum disimpan.
 * **Blok**: tahun ajaran aktif, tanggal tiap blok, dan linimasa semester. Semester baru langsung punya dua blok.
-* **Mata kuliah**: satu mata kuliah bisa ada di beberapa blok, dengan beberapa waktu kuliah per minggu, dan boleh selesai sebelum atau sesudah bloknya berakhir.
-* **Tugas dan event**: daftar tugas, event (ujian, presentasi), dan info per mata kuliah.
+* **Mata kuliah dan tugas**: satu mata kuliah bisa ada di beberapa blok, dengan beberapa waktu kuliah per minggu, dan boleh selesai sebelum atau sesudah bloknya berakhir. Daftar tugas, event (ujian, presentasi), dan info ada di halaman yang sama.
 * **Dosen**: tambah, ubah, dan hapus.
+* **Hari libur**: disimpan di database. Sinkronisasi membandingkan dulu dengan tanggalmerah.upset.dev, lalu hanya menerapkan perubahan yang dipilih. Pengurus juga bisa menambah dan mengubah sendiri.
 
 Semua API yang mengubah data membutuhkan login (`server/middleware/require-login.ts`). Logika jadwal ada di `shared/utils/week.ts` dan dipakai bersama oleh server dan tampilan.
 

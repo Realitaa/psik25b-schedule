@@ -41,6 +41,7 @@ describe('IndexPage (Public Portal)', () => {
         }
       ],
       events: [],
+      holidays: [],
       timetable: {
         blocks: [],
         subjects: [{
@@ -55,8 +56,6 @@ describe('IndexPage (Public Portal)', () => {
         changes: []
       }
     }))
-
-    registerEndpoint('/api/holidays', () => [])
 
     // Mount the index page suspended inside Nuxt runtime
     const wrapper = await mountSuspended(IndexPage)

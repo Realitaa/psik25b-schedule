@@ -4,6 +4,7 @@ const props = defineProps<{
   title: string
   description?: string
   loading?: boolean
+  disabled?: boolean
   submitLabel?: string
 }>()
 
@@ -23,6 +24,7 @@ const isOpen = computed({
     v-model:open="isOpen"
     :title="title"
     :description="description"
+    :ui="{ header: 'shrink-0', footer: 'shrink-0' }"
   >
     <template #body>
       <form
@@ -50,6 +52,7 @@ const isOpen = computed({
           color="primary"
           size="xl"
           :loading="loading"
+          :disabled="disabled"
         />
       </div>
     </template>

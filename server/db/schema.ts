@@ -136,6 +136,27 @@ export const events = sqliteTable('events', {
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 
+export const holidays = sqliteTable('holidays', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  date: text('date').notNull(), // YYYY-MM-DD
+  name: text('name').notNull(),
+  type: text('type', { enum: ['holiday', 'leave'] }).notNull().default('holiday'),
+  source: text('source'), // kosong bila ditambahkan atau diubah pengurus
+  authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
+}, table => [
+  uniqueIndex('holidays_date_idx').on(table.date)
+])
+
+export const holidaySyncs = sqliteTable('holiday_syncs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  year: integer('year').notNull(),
+  source: text('source').notNull(),
+  changes: integer('changes').notNull().default(0),
+  authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
+  syncedAt: text('synced_at').notNull() // ISO timestamp
+})
+
 // Database Inferred Types
 export type UserSelect = typeof users.$inferSelect
 export type UserInsert = typeof users.$inferInsert
@@ -158,3 +179,7 @@ export type ScheduleChangeInsert = typeof scheduleChanges.$inferInsert
 export type EventPresetInsert = typeof eventPresets.$inferInsert
 
 export type EventInsert = typeof events.$inferInsert
+
+export type HolidayInsert = typeof holidays.$inferInsert
+
+export type HolidaySyncInsert = typeof holidaySyncs.$inferInsert

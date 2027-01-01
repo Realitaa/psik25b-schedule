@@ -1,15 +1,17 @@
 import type { AcademicYearsResponse, PublicScheduleBundle } from '#shared/types'
 import { eventService } from '../../services/event.service'
 import { academicYearService } from '../../services/academic-year.service'
+import { holidayService } from '../../services/holiday.service'
 import { lecturerService } from '../../services/lecturer.service'
 import { timetableService } from '../../services/timetable.service'
 import { defineApiHandler } from '../../utils/handler'
 
 export default defineApiHandler(async (): Promise<PublicScheduleBundle> => {
-  const [years, activeYear, lecturers] = await Promise.all([
+  const [years, activeYear, lecturers, holidays] = await Promise.all([
     academicYearService.getAcademicYears(),
     academicYearService.getActiveAcademicYear(),
-    lecturerService.getLecturers()
+    lecturerService.getLecturers(),
+    holidayService.getHolidays()
   ])
   const [timetable, events] = await Promise.all([
     timetableService.getTimetable(activeYear?.id),
@@ -30,6 +32,7 @@ export default defineApiHandler(async (): Promise<PublicScheduleBundle> => {
     lecturers,
     timetable,
     events,
+    holidays,
     cachedAt: nowIso
   }
 })

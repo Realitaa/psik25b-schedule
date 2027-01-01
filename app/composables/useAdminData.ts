@@ -3,6 +3,7 @@ import type {
   AcademicYearsResponse,
   EventPresetSelect,
   EventSelect,
+  HolidayOverview,
   LecturerSelect,
   Timetable
 } from '#shared/types'
@@ -15,6 +16,7 @@ interface AdminData {
   timetable: Timetable
   events: EventSelect[]
   presets: EventPresetSelect[]
+  holidays: HolidayOverview
 }
 
 /** Data halaman kelola, dipakai bersama oleh semua subhalaman */
@@ -26,12 +28,13 @@ export function useAdminData() {
 
   async function load() {
     try {
-      const [years, lecturers, timetable, events, presets] = await Promise.all([
+      const [years, lecturers, timetable, events, presets, holidays] = await Promise.all([
         $fetch<AcademicYearsResponse>('/api/academic-years'),
         $fetch<LecturerSelect[]>('/api/lecturers'),
         $fetch<Timetable>('/api/timetable'),
         $fetch<EventSelect[]>('/api/events'),
-        $fetch<EventPresetSelect[]>('/api/event-presets')
+        $fetch<EventPresetSelect[]>('/api/event-presets'),
+        $fetch<HolidayOverview>('/api/holidays')
       ])
       const subjectIds = new Set(timetable.subjects.map(s => s.id))
       data.value = {
@@ -40,7 +43,8 @@ export function useAdminData() {
         lecturers,
         timetable,
         events: events.filter(e => subjectIds.has(e.subjectId)),
-        presets
+        presets,
+        holidays
       }
       loadError.value = ''
     } catch (err: unknown) {
