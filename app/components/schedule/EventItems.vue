@@ -30,6 +30,7 @@ const emit = defineEmits<{
           color="neutral"
           variant="link"
           class="p-0 text-lg/snug font-semibold text-highlighted underline underline-offset-4 whitespace-normal text-left"
+          :ui="{ label: 'whitespace-normal wrap-anywhere' }"
           @click="emit('openEvent', event)"
         />
         <p class="mt-0.5 text-muted">

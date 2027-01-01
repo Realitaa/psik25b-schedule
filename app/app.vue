@@ -66,7 +66,7 @@ const accountMenu = computed(() => [
       <template #left>
         <NuxtLink
           to="/"
-          class="flex min-w-0 items-center gap-2.5 font-display text-2xl font-bold text-highlighted"
+          class="flex min-w-0 items-center gap-2.5 font-display text-2xl font-bold text-highlighted max-[359px]:text-lg"
         >
           <img
             src="/favicon.svg"

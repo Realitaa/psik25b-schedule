@@ -53,7 +53,7 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
         :now="now"
       />
 
-      <div class="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
+      <div class="mt-16 grid grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2">
         <ScheduleSubjectList
           :timetable="bundle.timetable"
           :tapes="tapes"
