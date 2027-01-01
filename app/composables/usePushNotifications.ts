@@ -94,7 +94,7 @@ export function usePushNotifications() {
     await saveDevice(fid, state.value.topics)
     state.value = { ...state.value, fid, syncedAt: Date.now() }
     if (previous && previous !== fid) {
-      await $fetch('/api/push/device', { method: 'DELETE', body: { fid: previous } }).catch(() => {})
+      await $fetch('/api/push/unregister', { method: 'POST', body: { fid: previous } }).catch(() => {})
     }
   }
 
@@ -119,7 +119,7 @@ export function usePushNotifications() {
     try {
       await pendingSave
       const results = await Promise.allSettled([
-        $fetch('/api/push/device', { method: 'DELETE', body: { fid } }),
+        $fetch('/api/push/unregister', { method: 'POST', body: { fid } }),
         withTimeout((async () => {
           const [messaging, { unregister }] = await Promise.all([getMessaging(), import('firebase/messaging')])
           await unregister(messaging)

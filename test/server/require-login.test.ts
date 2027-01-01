@@ -23,7 +23,7 @@ describe('require-login middleware', () => {
     expect(await needsLogin(method, path)).toBe(true)
   })
 
-  it.each([['GET', '/api/public/schedule-bundle'], ['POST', '/api/auth/login'], ['GET', '/'], ['PUT', '/api/push/device'], ['DELETE', '/api/push/device']])('leaves %s %s open', async (method, path) => {
+  it.each([['GET', '/api/public/schedule-bundle'], ['POST', '/api/auth/login'], ['GET', '/'], ['PUT', '/api/push/device'], ['POST', '/api/push/unregister']])('leaves %s %s open', async (method, path) => {
     expect(await needsLogin(method, path)).toBe(false)
   })
 })
