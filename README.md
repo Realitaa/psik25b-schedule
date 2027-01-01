@@ -164,10 +164,10 @@ Optional. Without these settings the site works as usual and the Notifications s
 3. In **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair. Put the public key in `NUXT_PUBLIC_FIREBASE_VAPID_KEY`.
 4. In **Project settings → Service accounts**, generate a private key. Put the whole JSON file on one line, inside single quotes, in `NUXT_FCM_SERVICE_ACCOUNT`. This one is a secret: never commit it.
 
-To deploy, set the five public values as repository variables, next to `NUXT_APP_NAME`. Store the secret in Cloudflare, and paste the JSON when asked:
+To deploy, set the five public values as repository variables, next to `NUXT_APP_NAME`. Store the secret in Cloudflare straight from the JSON file. The single quotes are only for `.env`, so leave them out here:
 
 ```bash
-pnpm wrangler secret put NUXT_FCM_SERVICE_ACCOUNT
+pnpm wrangler secret put NUXT_FCM_SERVICE_ACCOUNT < service-account.json
 ```
 
 The service worker is only built for production, so test notifications with `pnpm build` and `pnpm preview`, not `pnpm dev`. On iPhone and iPad, notifications only work after the site is added to the Home Screen.
