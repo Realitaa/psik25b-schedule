@@ -17,6 +17,8 @@ export default defineNitroPlugin((nitroApp) => {
       await seedUsers(readEnvUsers(event.context.cloudflare.env as unknown as Record<string, string | undefined>))
     } catch (err) {
       console.error('[Seeder Error]', err)
+      // Dicoba lagi di request berikutnya, misalnya setelah database selesai dimigrasi
+      globalThis.__db_initialized = false
     }
   })
 })

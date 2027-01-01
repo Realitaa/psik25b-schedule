@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev",
+    "dev": "pnpm run db:migrate:local && nuxt dev",
     "preview": "wrangler dev .output/server/index.mjs --assets .output/public",
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate",

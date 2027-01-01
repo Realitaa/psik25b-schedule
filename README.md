@@ -227,7 +227,7 @@ GitHub Actions still runs the linter and type checker on every push, but Cloudfl
 
 | Command | Description |
 | :--- | :--- |
-| `pnpm dev` | Start the development server on port 3000 |
+| `pnpm dev` | Apply local migrations, then start the development server on port 3000 |
 | `pnpm build` | Build the app for production |
 | `pnpm preview` | Preview the production build locally |
 | `pnpm typecheck` | Check types with `vue-tsc` |
