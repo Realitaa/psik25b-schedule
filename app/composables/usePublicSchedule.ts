@@ -1,7 +1,7 @@
-import { useLocalStorage } from '@vueuse/core'
+import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import type { PublicScheduleBundle } from '#shared/types'
 
-const LOCAL_STORAGE_KEY = 'classtime_public_schedule_bundle_v3'
+const LOCAL_STORAGE_KEY = 'classtime_public_schedule_bundle_v4'
 
 export async function usePublicSchedule() {
   const localCachedBundle = useLocalStorage<PublicScheduleBundle | null>(
@@ -9,7 +9,9 @@ export async function usePublicSchedule() {
     null,
     {
       listenToStorageChanges: true,
-      writeDefaults: false
+      writeDefaults: false,
+      // Nilai awalnya null, jadi VueUse tidak bisa menebak bahwa isinya objek
+      serializer: StorageSerializers.object
     }
   )
 

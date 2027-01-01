@@ -70,5 +70,9 @@ describe('IndexPage (Public Portal)', () => {
     expect(wrapper.text()).toContain('Dr. Budi Santoso')
     expect(wrapper.text()).toContain('BS')
     expect(wrapper.text()).toContain('081234567890')
+
+    // Cadangan saat koneksi putus harus bisa dibaca lagi
+    const saved = JSON.parse(localStorage.getItem('classtime_public_schedule_bundle_v4')!)
+    expect(saved.lecturers[0].name).toBe('Dr. Budi Santoso')
   })
 })
