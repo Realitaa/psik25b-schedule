@@ -25,3 +25,6 @@ logs
 
 server/db/migrations/sqlite/*
 .wrangler/
+
+# Dibuat oleh pnpm run deploy, berisi ID database produksi
+wrangler.deploy.jsonc

@@ -101,7 +101,7 @@ There is one superadmin: the first account from the environment variables. It ca
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
 | Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |
-| Deployment | Cloudflare Workers through GitHub Actions |
+| Deployment | Cloudflare Workers Builds |
 
 ## Running it locally
 
@@ -151,7 +151,7 @@ The default name is ClassTime. To use another one, set it in `.env`:
 NUXT_APP_NAME=OurClass
 ```
 
-The name appears in the navigation, tab title, link previews, and the installed app (PWA). It is read at build time, so rebuild or redeploy after changing it. When deploying through GitHub Actions, set it as a repository variable named `NUXT_APP_NAME` (Settings → Secrets and variables → Actions → Variables).
+The name appears in the navigation, tab title, link previews, and the installed app (PWA). It is read at build time, so rebuild or redeploy after changing it.
 
 The app icons contain no name. They are generated with `python3 scripts/generate_pwa_icons.py`.
 
@@ -164,13 +164,61 @@ Optional. Without these settings the site works as usual and the Notifications s
 3. In **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair. Put the public key in `NUXT_PUBLIC_FIREBASE_VAPID_KEY`.
 4. In **Project settings → Service accounts**, generate a private key. Put the whole JSON file on one line, inside single quotes, in `NUXT_FCM_SERVICE_ACCOUNT`. This one is a secret: never commit it.
 
-To deploy, set the five public values as repository variables, next to `NUXT_APP_NAME`. Store the secret in Cloudflare straight from the JSON file. The single quotes are only for `.env`, so leave them out here:
-
-```bash
-pnpm wrangler secret put NUXT_FCM_SERVICE_ACCOUNT < service-account.json
-```
+For the live site, set the same values in Cloudflare as described in [Deploying](#deploying).
 
 The service worker is only built for production, so test notifications with `pnpm build` and `pnpm preview`, not `pnpm dev`. On iPhone and iPad, notifications only work after the site is added to the Home Screen.
+
+## Deploying
+
+The site is deployed by [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/): Cloudflare builds and deploys every push to `main`. Nothing about the live site is stored in this repository.
+
+### 1. Create the database
+
+In the [Cloudflare dashboard](https://dash.cloudflare.com/), create an empty D1 database named `psik25b-db` and copy its ID.
+
+### 2. Connect the repository
+
+Create a Worker from this repository. Its name must match `name` in `wrangler.jsonc`, which is `psik25b-schedule`.
+
+| Setting | Value |
+| :--- | :--- |
+| Production branch | `main` |
+| Build command | `pnpm build` |
+| Deploy command | `pnpm run deploy` |
+| Preview builds | Off, so test versions never use the live database |
+
+Write `pnpm run deploy`, not `pnpm deploy`: the short form is a different, built-in pnpm command.
+
+The API token that Workers Builds creates cannot change D1 databases, so migrations would fail. Open **My Profile → API Tokens**, edit that token, and add **Account → D1 → Edit**.
+
+The first build fails until the next step is done. That is expected.
+
+### 3. Add the build variables
+
+In **Settings → Build → Build variables and secrets**. These are read while building, so redeploy after changing one.
+
+| Variable | Needed | Value |
+| :--- | :--- | :--- |
+| `DEPLOY_D1_DATABASE_ID` | Yes | The ID from step 1 |
+| `NUXT_APP_NAME` | No | The app name |
+| `NUXT_PUBLIC_FIREBASE_*` | For notifications | The five public Firebase values |
+| `DEPLOY_D1_DATABASE_NAME` | No | The database name, if it is not `psik25b-db` |
+| `DEPLOY_WORKER_NAME` | No | The Worker name, if it is not `psik25b-schedule` |
+
+### 4. Add the secrets
+
+In **Settings → Variables and Secrets**, with the type **Secret**. Then run the build again. Plain text variables added there are removed by the next deploy. Enter the values without quotes.
+
+| Secret | Needed | Value |
+| :--- | :--- | :--- |
+| `NUXT_APP_SECRET` | Yes | At least 32 random characters, from `openssl rand -base64 32` |
+| `USER0_USERNAME`, `USER0_PASSWORD` | Yes | The superadmin account |
+| `USER0_NAME` | No | The superadmin's name |
+| `NUXT_FCM_SERVICE_ACCOUNT` | For notifications | The whole service account JSON |
+
+Each deploy applies new database migrations first, then publishes the site. Once the site is up, sign in as the superadmin and change the password.
+
+GitHub Actions still runs the linter and type checker on every push, but Cloudflare does not wait for them.
 
 ## Commands
 
@@ -185,6 +233,7 @@ The service worker is only built for production, so test notifications with `pnp
 | `pnpm db:migrate:local` | Apply migrations to the local database |
 | `pnpm db:seed:local` | Add sample data, only if the local database is empty |
 | `pnpm db:reset:local` | Empty the local database after confirmation (`--yes` to skip it) |
+| `pnpm run deploy` | Migrate the live database, then deploy the last build |
 | `pnpm postinstall` | Generate the `.nuxt` types (`nuxt prepare`) |
 
 ## License

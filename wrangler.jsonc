@@ -20,7 +20,8 @@
     {
       "binding": "DB",
       "database_name": "psik25b-db",
-      "database_id": "25f3a683-c151-4d52-a297-1e2a4e02cd68",
+      // Hanya untuk lokal. Produksi memakai DEPLOY_D1_DATABASE_ID, lihat scripts/deploy-config.mjs
+      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "drizzle"
     }
   ]
