@@ -41,6 +41,16 @@ async function handleLogout() {
   })
   await router.push('/login')
 }
+// Di ponsel, tombol selain Kelola masuk ke menu ini supaya nama aplikasi muat
+const accountMenu = computed(() => [
+  [
+    { label: 'Panduan', icon: 'i-lucide-circle-help', to: '/guide' },
+    colorMode.value === 'dark'
+      ? { label: 'Mode terang', icon: 'i-lucide-sun', onSelect: () => { colorMode.preference = 'light' } }
+      : { label: 'Mode gelap', icon: 'i-lucide-moon', onSelect: () => { colorMode.preference = 'dark' } }
+  ],
+  [{ label: 'Keluar', icon: 'i-lucide-log-out', onSelect: handleLogout }]
+])
 </script>
 
 <template>
@@ -85,9 +95,12 @@ async function handleLogout() {
           color="neutral"
           variant="ghost"
           size="lg"
-          class="lg:hidden"
+          :class="['lg:hidden', { 'max-sm:hidden': loggedIn }]"
         />
-        <UColorModeButton size="lg" />
+        <UColorModeButton
+          size="lg"
+          :class="{ 'max-sm:hidden': loggedIn }"
+        />
 
         <template v-if="loggedIn">
           <UButton
@@ -103,11 +116,24 @@ async function handleLogout() {
             color="neutral"
             variant="ghost"
             size="lg"
-            aria-label="Keluar"
             :title="user?.name || user?.username"
-            :ui="{ label: 'hidden sm:inline' }"
+            class="max-sm:hidden"
             @click="handleLogout"
           />
+          <UDropdownMenu
+            :items="accountMenu"
+            :content="{ align: 'end' }"
+            size="xl"
+          >
+            <UButton
+              icon="i-lucide-ellipsis-vertical"
+              aria-label="Menu lainnya"
+              color="neutral"
+              variant="ghost"
+              size="lg"
+              class="sm:hidden"
+            />
+          </UDropdownMenu>
         </template>
         <UButton
           v-else
