@@ -16,9 +16,10 @@ import { DAYS_LIST, formatIndonesianDate, formatYMDDate, timeToMinutes } from '.
  * - extra: kuliah tambahan satu kali
  * - away: pertemuan rutin yang dipindah ke waktu lain
  * - skipped: pertemuan rutin yang ditiadakan
+ * - adjusted: waktunya tetap atau hanya bergeser sedikit, misalnya jadi daring
  * - event: ujian, presentasi, dan sejenisnya yang punya jam
  */
-export type WeekSlotState = 'normal' | 'moved' | 'extra' | 'away' | 'skipped' | 'event'
+export type WeekSlotState = 'normal' | 'moved' | 'extra' | 'away' | 'skipped' | 'adjusted' | 'event'
 
 export interface WeekSlot extends TimeAndPlace {
   key: string
@@ -31,6 +32,8 @@ export interface WeekSlot extends TimeAndPlace {
   change?: ScheduleChangeSelect
   /** Untuk `away`: waktu penggantinya. Untuk `moved`: waktu asalnya. */
   related?: { date: string, timeStart: string }
+  /** Untuk `adjusted`: apa yang berbeda dari jadwal biasanya */
+  adjustment?: string
   /** Nama blok asal bila pertemuan ini berlangsung setelah bloknya selesai */
   carriedFrom?: string
   event?: EventSelect
@@ -110,6 +113,28 @@ export function isLiveSlot(slot: WeekSlot): boolean {
   return slot.state !== 'away' && slot.state !== 'skipped'
 }
 
+/** Dipindah di hari yang sama dan jamnya masih beririsan, jadi bukan dua pertemuan */
+function isAdjustment(change: ScheduleChangeSelect, origin: ClassTimeSelect): boolean {
+  return change.kind === 'moved'
+    && change.newDate === change.originalDate
+    && overlaps({ timeStart: change.timeStart || origin.timeStart, timeEnd: change.timeEnd || origin.timeEnd }, origin)
+}
+
+function describeAdjustment(change: ScheduleChangeSelect, origin: ClassTimeSelect): string {
+  const place = change.isOnline !== origin.isOnline
+    ? change.isOnline ? 'Jadi daring' : 'Jadi tatap muka'
+    : formatPlace(change) !== formatPlace(origin) ? 'Ganti ruang' : ''
+  const time = change.timeStart !== origin.timeStart || change.timeEnd !== origin.timeEnd
+    ? `semula ${formatClockRange(origin)}`
+    : ''
+  const label = [place, time].filter(Boolean).join(', ')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function overlaps(a: { timeStart: string, timeEnd: string }, b: { timeStart: string, timeEnd: string }): boolean {
+  return timeToMinutes(a.timeStart) < timeToMinutes(b.timeEnd) && timeToMinutes(a.timeEnd) > timeToMinutes(b.timeStart)
+}
+
 export function buildWeek(timetable: Timetable, monday: Date, events: EventSelect[] = []): WeekSlot[] {
   const dates = DAYS_LIST.map((_, i) => formatYMDDate(addDays(monday, i)))
   const names = new Map(timetable.subjects.map(s => [s.id, s.name]))
@@ -129,6 +154,8 @@ export function buildWeek(timetable: Timetable, monday: Date, events: EventSelec
     if (!date || !isInRange(date, getClassTimeRange(classTime, timetable))) continue
 
     const change = timetable.changes.find(c => c.scheduleId === classTime.id && c.originalDate === date)
+    if (change && isAdjustment(change, classTime)) continue // ditampilkan sekali saja, di bawah
+
     slots.push({
       ...pickTimeAndPlace(classTime),
       key: `${classTime.id}-${date}`,
@@ -163,7 +190,8 @@ export function buildWeek(timetable: Timetable, monday: Date, events: EventSelec
       floor: change.floor,
       room: change.room,
       key: `change-${change.id}`,
-      state: change.kind,
+      state: origin && isAdjustment(change, origin) ? 'adjusted' : change.kind,
+      adjustment: origin && describeAdjustment(change, origin),
       subjectId: change.subjectId,
       name: nameOf(change.subjectId),
       date,
@@ -251,19 +279,73 @@ export function getSemesterWeeks(timetable: Timetable): SemesterWeek[] {
   return weeks
 }
 
-/** Pertemuan lain yang jamnya bertabrakan di tanggal itu */
-export function findOverlaps(
-  timetable: Timetable,
-  target: { date: string, timeStart: string, timeEnd: string },
-  ignore: (slot: WeekSlot) => boolean = () => false
-): WeekSlot[] {
-  return buildWeek(timetable, getMonday(parseYMD(target.date))).filter(slot =>
-    slot.date === target.date
-    && isLiveSlot(slot)
-    && !ignore(slot)
-    && timeToMinutes(slot.timeStart) < timeToMinutes(target.timeEnd)
-    && timeToMinutes(slot.timeEnd) > timeToMinutes(target.timeStart)
-  )
+export interface Collision {
+  key: string
+  date: string
+  slots: [WeekSlot, WeekSlot]
+}
+
+/** Semua pasangan kuliah yang jamnya bertabrakan sepanjang semester. Event tidak dihitung. */
+export function findCollisions(timetable: Timetable): Collision[] {
+  const dates = [
+    ...timetable.blocks.flatMap(b => [b.startDate, b.endDate]),
+    ...timetable.periods.flatMap(p => [p.startDate, p.endDate]),
+    ...timetable.classTimes.flatMap(c => [c.validFrom, c.validUntil]),
+    ...timetable.changes.flatMap(c => [c.originalDate, c.newDate])
+  ].filter((date): date is string => Boolean(date)).sort()
+
+  // Jadwal tanpa batas tanggal sama setiap minggu, jadi cukup satu minggu lebih di kedua ujungnya
+  const first = formatYMDDate(addDays(getMonday(parseYMD(dates[0] || '2026-01-05')), -7))
+  const last = shiftYMD(dates.at(-1) || '2026-01-05', 7)
+
+  const result: Collision[] = []
+  let monday = first
+  for (let i = 0; monday <= last && i < 80; i++) {
+    const slots = buildWeek(timetable, parseYMD(monday)).filter(isLiveSlot)
+    for (const [index, slot] of slots.entries()) {
+      for (const other of slots.slice(index + 1)) {
+        if (slot.date !== other.date || !overlaps(slot, other)) continue
+        const describe = (s: WeekSlot) => `${s.key}@${s.timeStart}-${s.timeEnd}`
+        result.push({ key: [describe(slot), describe(other)].sort().join('|'), date: slot.date, slots: [slot, other] })
+      }
+    }
+    monday = shiftYMD(monday, 7)
+  }
+  return result
+}
+
+/** Tabrakan yang baru muncul karena sebuah perubahan. Yang sudah ada sebelumnya tidak menghalangi. */
+export function findNewCollisions(before: Timetable, after: Timetable): Collision[] {
+  const known = new Set(findCollisions(before).map(c => c.key))
+  return findCollisions(after).filter(c => !known.has(c.key))
+}
+
+/** Jadwal seandainya perubahan satu pertemuan ini disimpan */
+export function applyChange(timetable: Timetable, change: Omit<ScheduleChangeSelect, 'id'>): Timetable {
+  return {
+    ...timetable,
+    changes: [
+      ...timetable.changes.filter(c => !change.scheduleId || c.scheduleId !== change.scheduleId || c.originalDate !== change.originalDate),
+      { ...change, id: -1 }
+    ]
+  }
+}
+
+/** Jadwal seandainya pindah permanen ini disimpan. Riwayatnya memakai id negatif. */
+export function applyPermanentMove(timetable: Timetable, classTime: ClassTimeSelect, from: string, next: ClassTimeInput): Timetable {
+  const plan = planPermanentMove(classTime, timetable, from, next)
+  if (!plan) return timetable
+  return {
+    ...timetable,
+    classTimes: [
+      ...timetable.classTimes.filter(c => c.id !== classTime.id),
+      plan.updated,
+      ...(plan.history ? [{ ...plan.history, id: -classTime.id }] : [])
+    ],
+    changes: timetable.changes
+      .filter(c => c.scheduleId !== classTime.id || c.originalDate! < plan.monday)
+      .map(c => c.scheduleId === classTime.id && plan.history ? { ...c, scheduleId: -classTime.id } : c)
+  }
 }
 
 /**
@@ -375,6 +457,7 @@ export function getSlotLabel(slot: WeekSlot): string {
     case 'extra': return 'Hanya sekali'
     case 'skipped': return 'Ditiadakan'
     case 'event': return event?.type || 'Event'
+    case 'adjusted': return slot.adjustment || 'Diubah'
     default: return carriedFrom ? `Lanjutan ${carriedFrom}` : ''
   }
 }

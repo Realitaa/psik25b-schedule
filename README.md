@@ -20,7 +20,7 @@ Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas P
 * **Mode terang dan gelap**: warna dan font diatur di `app/assets/css/main.css`.
 
 ### 🔐 Halaman kelola (`/dashboard`)
-* **Jadwal**: pindahkan satu pertemuan (boleh lebih awal atau ke minggu lain), pindahkan seterusnya, tiadakan, atau tambah kuliah sekali. Hasilnya terlihat sebelum disimpan.
+* **Jadwal**: pindahkan satu pertemuan (boleh lebih awal atau ke minggu lain), pindahkan seterusnya, tiadakan, atau tambah kuliah sekali. Hasilnya terlihat sebelum disimpan. Dua kuliah tidak bisa disimpan di waktu yang sama, tetapi pertemuan yang sama boleh berubah jadi daring atau ganti ruang.
 * **Blok**: tahun ajaran aktif, tanggal tiap blok, dan linimasa semester. Semester baru langsung punya dua blok.
 * **Mata kuliah dan tugas**: satu mata kuliah bisa ada di beberapa blok, dengan beberapa waktu kuliah per minggu, dan boleh selesai sebelum atau sesudah bloknya berakhir. Daftar tugas, event (ujian, presentasi), dan info ada di halaman yang sama.
 * **Dosen**: tambah, ubah, dan hapus.

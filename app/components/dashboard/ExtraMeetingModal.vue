@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TimeAndPlace, Timetable } from '#shared/types'
-import { findOverlaps } from '#shared/utils/week'
+import { applyChange, findNewCollisions } from '#shared/utils/week'
 
 const props = defineProps<{
   timetable: Timetable
@@ -21,8 +21,11 @@ watch(open, (isOpen) => {
   time.value = emptyTime()
 })
 
-const overlaps = computed(() => newDate.value
-  ? findOverlaps(props.timetable, { date: newDate.value, ...time.value }).map(s => s.name)
+const collisions = computed(() => newDate.value
+  && subjectId.value && time.value.timeStart < time.value.timeEnd
+  ? findNewCollisions(props.timetable, applyChange(props.timetable, {
+      ...time.value, kind: 'extra', subjectId: subjectId.value, scheduleId: null, originalDate: null, newDate: newDate.value
+    }))
   : [])
 
 async function submit() {
@@ -40,6 +43,7 @@ async function submit() {
     title="Tambah kuliah sekali"
     description="Untuk kuliah pengganti atau sisa pertemuan yang harinya tidak tetap."
     :loading="saving"
+    :disabled="collisions.length > 0"
     @submit="submit"
   >
     <div class="flex flex-col gap-4">
@@ -67,7 +71,10 @@ async function submit() {
         />
       </UFormField>
       <DashboardTimePlaceFields v-model="time" />
-      <DashboardOverlapNotice :names="overlaps" />
+      <DashboardOverlapNotice
+        :collisions="collisions"
+        :subject-id="subjectId"
+      />
     </div>
   </FormModal>
 </template>

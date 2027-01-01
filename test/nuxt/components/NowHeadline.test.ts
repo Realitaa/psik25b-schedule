@@ -47,4 +47,15 @@ describe('NowHeadline', () => {
     expect(wrapper.text()).toContain('Basis Data pindah ke minggu ini')
     expect(wrapper.text()).toContain('Dari Rabu 25 Nov 09.00 ke Jumat 13.00 di Lab 2.')
   })
+
+  it.each([
+    ['only goes online', { timeStart: '09:00', timeEnd: '11:30' }, 'Basis Data jadi daring minggu depan', 'Rabu 09.00 daring.'],
+    ['also shifts', { timeStart: '10:00', timeEnd: '11:30' }, 'Basis Data jadi daring minggu depan', 'Rabu 10.00 daring, semula 09.00–11.30.'],
+    ['only shifts', { timeStart: '10:00', timeEnd: '11:30', isOnline: false, room: 'Lab 1' }, 'Basis Data ganti jam minggu depan', 'Rabu 10.00 di Lab 1, semula 09.00–11.30.']
+  ])('explains a class that %s', async (_, change, title, detail) => {
+    const data = timetable({}, { changes: [makeChange({ originalDate: '2026-11-25', newDate: '2026-11-25', isOnline: true, room: null, ...change })] })
+    const wrapper = await render(data, new Date(2026, 10, 18, 12, 0))
+    expect(wrapper.text()).toContain(title)
+    expect(wrapper.text()).toContain(detail)
+  })
 })

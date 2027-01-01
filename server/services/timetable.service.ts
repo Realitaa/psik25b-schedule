@@ -13,7 +13,18 @@ import type {
   Timetable,
   UpdatePeriodDTO
 } from '#shared/types'
-import { formatShortDate, getClassTimeRange, getDayName, isInRange, planPermanentMove } from '#shared/utils/week'
+import {
+  applyChange,
+  applyPermanentMove,
+  findNewCollisions,
+  formatClock,
+  formatPlace,
+  formatShortDate,
+  getClassTimeRange,
+  getDayName,
+  isInRange,
+  planPermanentMove
+} from '#shared/utils/week'
 import { academicYearRepository, type AcademicYearRepository } from '../repositories/academic-year.repository'
 import { subjectRepository, type SubjectRepository } from '../repositories/subject.repository'
 import { timetableRepository, type TimetableRepository } from '../repositories/timetable.repository'
@@ -61,6 +72,10 @@ export class TimetableService {
     const block = await this.repo.findBlockById(id)
     if (!block) throw new NotFoundException('Blok tidak ditemukan')
     await this.assertBlockDates(block.academicYearId, dto, id)
+    await this.assertNoCollisions(block.academicYearId, timetable => ({
+      ...timetable,
+      blocks: timetable.blocks.map(b => b.id === id ? { ...b, ...dto } : b)
+    }))
     return await this.repo.updateBlock(id, dto)
   }
 
@@ -92,6 +107,13 @@ export class TimetableService {
     }
 
     const times = dto.times.map(cleanTime)
+    await this.assertNoCollisions(subject.academicYearId, timetable => ({
+      ...timetable,
+      periods: [...timetable.periods, ...blockIds.map((blockId, i) => ({ id: -1 - i, subjectId: dto.subjectId, blockId, startDate: null, endDate: null }))],
+      classTimes: [...timetable.classTimes, ...blockIds.flatMap((_, i) => times.map((time, j) => ({
+        ...time, id: -1 - i * 1000 - j, subjectId: dto.subjectId, periodId: -1 - i, validFrom: null, validUntil: null
+      })))]
+    }))
     const created: SubjectPeriodSelect[] = []
     for (const blockId of blockIds) {
       const period = await this.repo.createPeriod({ subjectId: dto.subjectId, blockId })
@@ -105,8 +127,8 @@ export class TimetableService {
     const period = await this.repo.findPeriodById(id)
     if (!period) throw new NotFoundException('Masa kuliah tidak ditemukan')
 
+    const subject = await this.subjectRepo.findById(period.subjectId)
     if (dto.blockId !== period.blockId) {
-      const subject = await this.subjectRepo.findById(period.subjectId)
       const others = (await this.repo.findPeriodsBySubject(period.subjectId)).filter(p => p.id !== id)
       await this.assertBlockUsable(dto.blockId, subject?.academicYearId ?? null, others)
     }
@@ -115,6 +137,10 @@ export class TimetableService {
     const start = dto.startDate ?? block?.startDate
     const end = dto.endDate ?? block?.endDate
     if (start && end && start > end) throw new ValidationException('Tanggal selesai harus setelah tanggal mulai')
+    await this.assertNoCollisions(subject?.academicYearId, timetable => ({
+      ...timetable,
+      periods: timetable.periods.map(p => p.id === id ? { ...p, ...dto } : p)
+    }))
     return await this.repo.updatePeriod(id, dto)
   }
 
@@ -136,7 +162,12 @@ export class TimetableService {
   async createClassTime(periodId: number, dto: ClassTimeInput): Promise<ClassTimeSelect> {
     const period = await this.repo.findPeriodById(periodId)
     if (!period) throw new NotFoundException('Masa kuliah tidak ditemukan')
-    const [created] = await this.repo.createClassTimes(period, [cleanTime(dto)])
+    const time = cleanTime(dto)
+    await this.assertNoCollisions(await this.getYearId(period.subjectId), timetable => ({
+      ...timetable,
+      classTimes: [...timetable.classTimes, { ...time, id: -1, subjectId: period.subjectId, periodId, validFrom: null, validUntil: null }]
+    }))
+    const [created] = await this.repo.createClassTimes(period, [time])
     return created!
   }
 
@@ -146,7 +177,12 @@ export class TimetableService {
     if (dto.day !== classTime.day && (await this.repo.findChangesByClassTime(id)).length > 0) {
       throw new ConflictException('Hari tidak bisa dibetulkan karena ada pertemuan yang dipindah atau ditiadakan. Pakai "Pindah seterusnya"')
     }
-    return await this.repo.updateClassTime(id, cleanTime(dto))
+    const time = cleanTime(dto)
+    await this.assertNoCollisions(await this.getYearId(classTime.subjectId), timetable => ({
+      ...timetable,
+      classTimes: timetable.classTimes.map(c => c.id === id ? { ...c, ...time } : c)
+    }))
+    return await this.repo.updateClassTime(id, time)
   }
 
   async deleteClassTime(id: number): Promise<void> {
@@ -159,6 +195,7 @@ export class TimetableService {
     const { from, ...time } = dto
     const plan = planPermanentMove(classTime, await this.getRangeContext(classTime), from, cleanTime(time))
     if (!plan) throw new ValidationException('Masa kuliahnya sudah selesai di minggu itu')
+    await this.assertNoCollisions(await this.getYearId(classTime.subjectId), timetable => applyPermanentMove(timetable, classTime, from, cleanTime(time)))
 
     const changes = await this.repo.findChangesByClassTime(id)
     await this.repo.savePermanentMove(plan.updated, plan.history, {
@@ -169,9 +206,26 @@ export class TimetableService {
 
   // Perubahan per pertemuan
   async saveChange(dto: SaveChangeDTO): Promise<ScheduleChangeSelect> {
+    const change = await this.toChange(dto)
+    await this.assertNoCollisions(await this.getYearId(change.subjectId), timetable => applyChange(timetable, change))
+    return await this.repo.saveChange(change)
+  }
+
+  async deleteChange(id: number): Promise<void> {
+    const change = await this.repo.findChangeById(id)
+    if (!change) throw new NotFoundException('Perubahan tidak ditemukan')
+    // Waktu aslinya bisa saja sudah dipakai kuliah lain
+    await this.assertNoCollisions(await this.getYearId(change.subjectId), timetable => ({
+      ...timetable,
+      changes: timetable.changes.filter(c => c.id !== id)
+    }))
+    await this.repo.deleteChange(id)
+  }
+
+  private async toChange(dto: SaveChangeDTO): Promise<Omit<ScheduleChangeSelect, 'id'>> {
     if (dto.kind === 'extra') {
       if (!await this.subjectRepo.findById(dto.subjectId)) throw new NotFoundException('Mata kuliah tidak ditemukan')
-      return await this.repo.saveChange({ ...cleanTime(dto), scheduleId: null, originalDate: null })
+      return { ...cleanTime(dto), scheduleId: null, originalDate: null }
     }
 
     const classTime = await this.getClassTime(dto.scheduleId)
@@ -179,25 +233,35 @@ export class TimetableService {
     if (getDayName(dto.originalDate) !== classTime.day || !isInRange(dto.originalDate, range)) {
       throw new ValidationException(`Tidak ada pertemuan pada ${formatShortDate(dto.originalDate)}`)
     }
+    if (dto.kind === 'cancelled') {
+      const empty = { newDate: null, timeStart: null, timeEnd: null, isOnline: false, building: null, floor: null, room: null }
+      return { ...dto, ...empty, subjectId: classTime.subjectId }
+    }
 
-    return await this.repo.saveChange(dto.kind === 'moved'
-      ? { ...cleanTime(dto), subjectId: classTime.subjectId }
-      : {
-          ...dto,
-          subjectId: classTime.subjectId,
-          newDate: null,
-          timeStart: null,
-          timeEnd: null,
-          isOnline: false,
-          building: null,
-          floor: null,
-          room: null
-        })
+    const time = cleanTime(dto)
+    if (time.newDate === time.originalDate && time.timeStart === classTime.timeStart && time.timeEnd === classTime.timeEnd
+      && time.isOnline === classTime.isOnline && formatPlace(time) === formatPlace(classTime)) {
+      throw new ValidationException('Belum ada yang berubah dari jadwal biasanya')
+    }
+    return { ...time, subjectId: classTime.subjectId }
   }
 
-  async deleteChange(id: number): Promise<void> {
-    if (!await this.repo.findChangeById(id)) throw new NotFoundException('Perubahan tidak ditemukan')
-    await this.repo.deleteChange(id)
+  /** Dua kuliah tidak boleh di waktu yang sama. Tabrakan lama tidak menghalangi, supaya masih bisa dibereskan. */
+  private async assertNoCollisions(academicYearId: number | null | undefined, apply: (timetable: Timetable) => Timetable): Promise<void> {
+    const timetable = await this.getTimetable(academicYearId)
+    const collisions = findNewCollisions(timetable, apply(timetable))
+    const [first] = collisions
+    if (!first) return
+    const [a, b] = first.slots
+    const more = collisions.length > 1 ? `, dan ${collisions.length - 1} pertemuan lain` : ''
+    // Pesan status HTTP hanya boleh ASCII, jadi memakai tanda hubung biasa
+    throw new ConflictException(
+      `Bertabrakan: ${a.name} ${formatClock(a.timeStart)}-${formatClock(a.timeEnd)} dan ${b.name} ${formatClock(b.timeStart)}-${formatClock(b.timeEnd)} pada ${getDayName(first.date)}, ${formatShortDate(first.date)}${more}`
+    )
+  }
+
+  private async getYearId(subjectId: number): Promise<number | null | undefined> {
+    return (await this.subjectRepo.findById(subjectId))?.academicYearId
   }
 
   private async getClassTime(id: number): Promise<ClassTimeSelect> {

@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
+  applyChange,
+  applyPermanentMove,
   assignLanes,
   buildWeek,
-  findOverlaps,
+  findCollisions,
+  findNewCollisions,
   formatPlace,
   formatShortPlace,
   getMonday,
@@ -173,13 +176,56 @@ describe('getUpcomingSlots', () => {
   })
 })
 
-describe('findOverlaps', () => {
-  it('finds classes at the same time and ignores those that only touch', () => {
-    const timetable = makeTimetable()
-    const at = (timeStart: string, timeEnd: string) => findOverlaps(timetable, { date: '2026-11-17', timeStart, timeEnd }).length
-    expect(at('10:00', '12:00')).toBe(1)
-    expect(at('10:30', '12:00')).toBe(0)
-    expect(findOverlaps(timetable, { date: '2026-11-17', timeStart: '08:00', timeEnd: '09:00' }, s => s.classTimeId === 1)).toEqual([])
+describe('a change at the same time', () => {
+  const online = { originalDate: '2026-11-17', newDate: '2026-11-17', timeStart: '08:00', timeEnd: '10:30', isOnline: true, room: null }
+
+  it.each([
+    ['only becomes online', online, 'Jadi daring'],
+    ['only changes room', { ...online, isOnline: false, room: 'Lab 2' }, 'Ganti ruang'],
+    ['shifts a little', { ...online, isOnline: false, room: '2.1', timeStart: '09:00' }, 'Semula 08.00–10.30'],
+    ['shifts and becomes online', { ...online, timeEnd: '10:00' }, 'Jadi daring, semula 08.00–10.30']
+  ])('shows one box when it %s', (_, change, label) => {
+    const slots = buildWeek(makeTimetable({ changes: [makeChange(change)] }), monday)
+    expect(slots.map(s => [s.state, getSlotLabel(s)])).toEqual([['adjusted', label]])
+  })
+
+  it('still shows both when it moves to a separate time that day', () => {
+    const change = makeChange({ ...online, timeStart: '13:00', timeEnd: '15:00' })
+    expect(buildWeek(makeTimetable({ changes: [change] }), monday).map(s => s.state)).toEqual(['away', 'moved'])
+  })
+})
+
+describe('findNewCollisions', () => {
+  const other = makeClassTime({ id: 2, subjectId: 2, day: 'Kamis', timeStart: '13:00', timeEnd: '15:00' })
+  const before = makeTimetable({ classTimes: [makeClassTime({}), other] })
+  const moved = (overrides = {}) => findNewCollisions(before, applyChange(before, makeChange(overrides)))
+
+  it('finds another class at the same time, but not one that only touches it', () => {
+    expect(moved().map(c => [c.date, c.slots.map(s => s.name).sort()])).toEqual([['2026-11-19', ['Algoritma', 'Basis Data']]])
+    expect(moved({ timeStart: '15:00', timeEnd: '17:00' })).toEqual([])
+  })
+
+  it('never counts a class against itself, a cancelled class or a class that moved away', () => {
+    expect(moved({ newDate: '2026-11-17', timeStart: '08:00', timeEnd: '10:30', isOnline: true })).toEqual([])
+    const cancelled = { ...before, changes: [makeChange({ id: 5, scheduleId: 2, subjectId: 2, kind: 'cancelled', originalDate: '2026-11-19', newDate: null })] }
+    expect(findNewCollisions(cancelled, applyChange(cancelled, makeChange({})))).toEqual([])
+  })
+
+  it('checks every week of a permanent move', () => {
+    const after = applyPermanentMove(before, before.classTimes[0]!, '2026-12-08', { ...other })
+    // Algoritma ikut periode yang sama, jadi bertabrakan pada 10, 17, dan 24 Desember
+    expect(findNewCollisions(before, after).map(c => c.date)).toEqual(['2026-12-10', '2026-12-17', '2026-12-24'])
+  })
+
+  it('ignores collisions that already existed', () => {
+    const messy = makeTimetable({ classTimes: [makeClassTime({}), makeClassTime({ id: 2, subjectId: 2 })] })
+    expect(findCollisions(messy).length).toBeGreaterThan(0)
+    expect(findNewCollisions(messy, messy)).toEqual([])
+  })
+
+  it('also compares classes without any dates', () => {
+    const undated = makeTimetable({ blocks: [], periods: [], classTimes: [makeClassTime({}), makeClassTime({ id: 2, subjectId: 2 })] })
+    expect(findCollisions(undated).length).toBeGreaterThan(0)
   })
 })
 

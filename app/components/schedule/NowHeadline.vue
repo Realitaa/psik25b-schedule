@@ -10,6 +10,7 @@ import {
   formatTimeAndPlace,
   getDayName,
   getMonday,
+  getSlotLabel,
   getUpcomingSlots,
   isLiveSlot,
   type WeekSlot
@@ -68,7 +69,7 @@ const headline = computed(() => {
 const notices = computed(() => {
   const monday = getMonday(props.now)
   return [...buildWeek(props.timetable, monday), ...buildWeek(props.timetable, addDays(monday, 7))]
-    .filter(s => s.date >= today.value && ['moved', 'extra', 'skipped'].includes(s.state))
+    .filter(s => s.date >= today.value && ['moved', 'extra', 'skipped', 'adjusted'].includes(s.state))
     .map(toNotice)
 })
 
@@ -83,6 +84,13 @@ function toNotice(slot: WeekSlot) {
   }
   if (slot.state === 'extra') {
     return { key: slot.key, title: `${name} ada kuliah tambahan ${week}`, detail: `${when}, hanya sekali.` }
+  }
+  if (slot.state === 'adjusted') {
+    // "Jadi daring, semula 08.00–10.30": bagian pertama untuk judul, sisanya untuk rincian
+    const label = getSlotLabel(slot)
+    const original = label.match(/semula .*/i)?.[0].toLowerCase()
+    const what = label.startsWith('Semula') ? 'ganti jam' : label.split(',')[0]!.toLowerCase()
+    return { key: slot.key, title: `${name} ${what} ${week}`, detail: `${[when, original].filter(Boolean).join(', ')}.` }
   }
   return {
     key: slot.key,

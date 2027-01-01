@@ -108,10 +108,63 @@ describe('TimetableService', () => {
     await expect(service.moveClassTimePermanently(1, { ...thursday, from: '2027-01-05' })).rejects.toThrow('sudah selesai')
   })
 
+  it('turns one meeting online at its own time, but refuses a change that changes nothing', async () => {
+    await setBlockDates()
+    await service.createPeriods({ subjectId: 1, blockIds: [2], times: [tuesday] })
+    const same = { kind: 'moved' as const, scheduleId: 1, originalDate: '2026-11-17', newDate: '2026-11-17', timeStart: '08:00', timeEnd: '10:30' }
+    await expect(service.saveChange({ ...same, ...lab })).rejects.toThrow('Belum ada yang berubah')
+    await service.saveChange({ ...same, ...lab, isOnline: true })
+    expect(await week('2026-11-16')).toEqual(['2026-11-17 adjusted'])
+  })
+
+  it('refuses every way to put two classes at the same time', async () => {
+    await setBlockDates()
+    await client.execute('INSERT INTO subjects (id, academic_year_id, name) VALUES (2, 1, \'Algoritma\')')
+    await service.createPeriods({ subjectId: 1, blockIds: [2], times: [tuesday] }) // waktu kuliah 1
+    const [algorithms] = await service.createPeriods({ subjectId: 2, blockIds: [1], times: [tuesday, thursday] }) // 2 dan 3
+    const before = await service.getTimetable(1)
+    const at = (time: typeof tuesday) => ({ timeStart: time.timeStart, timeEnd: time.timeEnd, ...lab })
+    const message = /^Bertabrakan: /
+
+    // Tambah ke blok, tambah waktu, betulkan, dan perpanjang masa kuliah
+    await expect(service.createPeriods({ subjectId: 2, blockIds: [2], times: [tuesday] })).rejects.toThrow(message)
+    await expect(service.createPeriods({ subjectId: 2, blockIds: [2], times: [thursday, thursday] })).rejects.toThrow(message)
+    await expect(service.createClassTime(1, { ...tuesday, timeStart: '10:00', timeEnd: '12:00' })).rejects.toThrow(message)
+    await expect(service.updateClassTime(2, thursday)).rejects.toThrow(message)
+    await expect(service.updatePeriod(algorithms!.id, { blockId: 1, startDate: null, endDate: '2026-11-10' })).rejects.toThrow(
+      'Bertabrakan: Basis Data 08.00-10.30 dan Algoritma 08.00-10.30 pada Selasa, 3 Nov, dan 1 pertemuan lain'
+    )
+    expect(await service.getTimetable(1)).toEqual(before)
+
+    // Masa kuliah yang hanya bentrok di Kamis tetap boleh, lalu pindah sekali dan seterusnya ditolak
+    await service.deleteClassTime(2)
+    await service.updatePeriod(algorithms!.id, { blockId: 1, startDate: null, endDate: '2026-11-12' })
+    await expect(service.saveChange({ kind: 'moved', scheduleId: 1, originalDate: '2026-11-10', newDate: '2026-11-12', ...at(thursday) })).rejects.toThrow(message)
+    await expect(service.saveChange({ kind: 'extra', subjectId: 1, newDate: '2026-11-05', ...at(thursday) })).rejects.toThrow(message)
+    await expect(service.moveClassTimePermanently(1, { ...thursday, from: '2026-11-03' })).rejects.toThrow(message)
+    await service.moveClassTimePermanently(1, { ...thursday, from: '2026-11-17' })
+  })
+
+  it('swaps two classes by cancelling one first, and protects the original time afterwards', async () => {
+    await setBlockDates()
+    await client.execute('INSERT INTO subjects (id, academic_year_id, name) VALUES (2, 1, \'Algoritma\')')
+    await service.createPeriods({ subjectId: 1, blockIds: [2], times: [tuesday] })
+    await service.createPeriods({ subjectId: 2, blockIds: [2], times: [thursday] })
+    const toThursday = { kind: 'moved' as const, scheduleId: 1, originalDate: '2026-11-17', newDate: '2026-11-19', ...lab, timeStart: '13:00', timeEnd: '15:30' }
+
+    await service.saveChange({ kind: 'cancelled', scheduleId: 2, originalDate: '2026-11-19' })
+    const moved = await service.saveChange(toThursday)
+    const swapped = await service.saveChange({ kind: 'moved', scheduleId: 2, originalDate: '2026-11-19', newDate: '2026-11-17', ...lab, timeStart: '08:00', timeEnd: '10:30' })
+
+    await expect(service.deleteChange(swapped.id)).rejects.toThrow('Bertabrakan')
+    await expect(service.deleteChange(moved.id)).rejects.toThrow('Bertabrakan')
+  })
+
   it('adds a one-time meeting and checks the time', async () => {
     const extra = { kind: 'extra' as const, subjectId: 1, newDate: '2026-12-29', ...lab, timeStart: '08:00', timeEnd: '10:00' }
     await service.saveChange(extra)
-    await service.saveChange(extra)
+    await service.saveChange({ ...extra, timeStart: '10:00', timeEnd: '12:00' })
+    await expect(service.saveChange(extra)).rejects.toThrow('Bertabrakan')
     expect(await week('2026-12-28')).toEqual(['2026-12-29 extra', '2026-12-29 extra'])
     await expect(service.saveChange({ ...extra, timeEnd: '08:00' })).rejects.toThrow('Jam selesai')
   })

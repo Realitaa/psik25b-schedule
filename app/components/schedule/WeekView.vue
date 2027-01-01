@@ -104,7 +104,7 @@ const heading = computed(() => {
 })
 
 function isChange(slot: WeekSlot) {
-  return ['moved', 'extra', 'away', 'skipped'].includes(slot.state)
+  return ['moved', 'extra', 'away', 'skipped', 'adjusted'].includes(slot.state)
 }
 
 // Pindah di dalam minggu yang sama cukup disebut sekali, lewat pertemuan asalnya
@@ -116,6 +116,7 @@ function describe(slot: WeekSlot) {
   if (slot.state === 'skipped') return `${slot.name} ${getDayName(slot.date)} ditiadakan`
   if (slot.state === 'extra') return `${slot.name} ada kuliah tambahan ${getDayName(slot.date)}`
   const label = getSlotLabel(slot)
+  if (slot.state === 'adjusted') return `${slot.name} ${getDayName(slot.date)} ${label.charAt(0).toLowerCase()}${label.slice(1)}`
   return slot.state === 'away' ? `${slot.name} ${label.replace('Pindah', 'pindah')}` : `${slot.name} ${getDayName(slot.date)} pindahan d${label.slice(1)}`
 }
 

@@ -11,6 +11,7 @@ const props = defineProps<{
 const isMedium = computed(() => duration.value < 140)
 const live = computed(() => isLiveSlot(props.slotData))
 const label = computed(() => getSlotLabel(props.slotData))
+const isTight = computed(() => isMedium.value && Boolean(label.value))
 const time = computed(() => formatClockRange(props.slotData))
 const duration = computed(() => Math.max(timeToMinutes(props.slotData.timeEnd) - timeToMinutes(props.slotData.timeStart), 45))
 </script>
@@ -19,12 +20,12 @@ const duration = computed(() => Math.max(timeToMinutes(props.slotData.timeEnd) -
   <article
     :class="[
       'h-full overflow-hidden rounded-sm border-2',
-      duration < 100 ? 'px-3 py-1 md:max-lg:px-2' : isMedium ? 'px-3 py-2 md:max-lg:px-2 lg:px-3.5' : 'p-3 md:max-lg:p-2 lg:p-3.5',
+      duration < 100 ? 'px-3 py-1 md:max-lg:px-2' : isTight ? 'px-3 py-1 md:max-lg:px-2 lg:px-3.5' : isMedium ? 'px-3 py-2 md:max-lg:px-2 lg:px-3.5' : 'p-3 md:max-lg:p-2 lg:p-3.5',
       live ? 'border-transparent text-tape-ink' : 'border-dashed border-ink-500 bg-default text-muted'
     ]"
     :style="live ? { backgroundColor: tape } : undefined"
   >
-    <h4 :class="['font-display text-lg/tight font-semibold wrap-break-word md:max-lg:text-base/tight', { 'line-through': !live, 'truncate': duration < 100 }]">
+    <h4 :class="['font-display font-semibold wrap-break-word', isTight ? 'text-base/tight' : 'text-lg/tight md:max-lg:text-base/tight', { 'line-through': !live, 'truncate': duration < 100 }]">
       {{ slotData.name }}
     </h4>
     <p
@@ -34,9 +35,9 @@ const duration = computed(() => Math.max(timeToMinutes(props.slotData.timeEnd) -
       {{ label || `${time}, ${formatShortPlace(slotData)}` }}
     </p>
     <template v-else>
-      <p class="mt-1 text-[0.9375rem]/snug">
+      <p :class="['text-[0.9375rem]/snug', isTight ? 'mt-0.5' : 'mt-1']">
         <span
-          v-if="isMedium && label"
+          v-if="isTight"
           class="block truncate"
         >{{ time }}, {{ formatShortPlace(slotData) }}</span>
         <template v-else>
@@ -46,7 +47,7 @@ const duration = computed(() => Math.max(timeToMinutes(props.slotData.timeEnd) -
       </p>
       <p
         v-if="label"
-        :class="['rounded-xs bg-change-soft px-2 py-0.5 text-sm font-bold text-change-text', isMedium ? 'mt-1.5 w-fit max-w-full truncate' : 'mt-2 inline-block']"
+        :class="['rounded-xs bg-change-soft px-2 py-0.5 text-sm font-bold text-change-text', isTight ? 'mt-1 w-fit max-w-full truncate' : 'mt-2 inline-block']"
       >
         {{ label }}
       </p>

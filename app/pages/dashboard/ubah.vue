@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { ClassTimeInput, ScheduleChangeSelect, Timetable } from '#shared/types'
+import type { ClassTimeInput, Timetable } from '#shared/types'
 import { DAYS_LIST, formatYMDDate } from '#shared/utils/date'
 import {
+  applyChange,
+  applyPermanentMove,
   buildWeek,
-  findOverlaps,
+  findNewCollisions,
   formatClock,
   formatClockRange,
   formatShortDate,
@@ -18,7 +20,6 @@ import {
   isLiveSlot,
   parseYMD,
   pickTimeAndPlace,
-  planPermanentMove,
   shiftYMD
 } from '#shared/utils/week'
 
@@ -70,7 +71,7 @@ watch([originalDate, classTime], () => {
 }, { immediate: true })
 
 const modes = computed(() => [
-  { value: 'once' as const, title: 'Pindah sekali', text: 'Hanya pertemuan ini. Boleh lebih awal, atau di minggu lain.' },
+  { value: 'once' as const, title: 'Ubah sekali', text: 'Hanya pertemuan ini. Boleh pindah hari, lebih awal, ganti ruang, atau jadi daring.' },
   { value: 'always' as const, title: 'Pindah seterusnya', text: `Mulai minggu itu${range.value.end ? ` sampai ${formatShortDate(range.value.end)}` : ''}. Minggu sebelumnya tidak berubah.` },
   { value: 'cancel' as const, title: 'Tiadakan', text: 'Tidak ada kuliah dan tidak ada pengganti.' }
 ])
@@ -83,32 +84,15 @@ const draft = computed<Timetable>(() => {
   const current = classTime.value
   if (!current || !originalDate.value) return base
 
-  if (mode.value === 'always') {
-    const plan = planPermanentMove(current, base, originalDate.value, input.value)
-    if (!plan) return base
-    const history = plan.history ? [{ ...plan.history, id: -current.id }] : []
-    return {
-      ...base,
-      classTimes: [...base.classTimes.filter(c => c.id !== current.id), plan.updated, ...history],
-      changes: base.changes
-        .filter(c => c.scheduleId !== current.id || c.originalDate! < plan.monday)
-        .map(c => c.scheduleId === current.id && plan.history ? { ...c, scheduleId: -current.id } : c)
-    }
-  }
-
-  const change: ScheduleChangeSelect = {
+  if (mode.value === 'always') return applyPermanentMove(base, current, originalDate.value, input.value)
+  return applyChange(base, {
     ...time.value,
-    id: -1,
     subjectId: current.subjectId,
     scheduleId: current.id,
     kind: mode.value === 'once' ? 'moved' : 'cancelled',
     originalDate: originalDate.value,
     newDate: mode.value === 'once' ? newDate.value : null
-  }
-  return {
-    ...base,
-    changes: [...base.changes.filter(c => c.scheduleId !== current.id || c.originalDate !== originalDate.value), change]
-  }
+  })
 })
 
 const isMine = (id?: number) => Math.abs(id || 0) === classTime.value?.id
@@ -137,17 +121,9 @@ const preview = computed(() => {
   })
 })
 
-const overlaps = computed(() => {
-  if (!originalDate.value || mode.value === 'cancel') return []
-  const own = (s: { classTimeId?: number }) => isMine(s.classTimeId)
-  if (mode.value === 'once') {
-    return newDate.value ? findOverlaps(draft.value, { date: newDate.value, ...time.value }, own).map(s => s.name) : []
-  }
-  const first = shiftYMD(formatYMDDate(getMonday(parseYMD(originalDate.value))), DAYS_LIST.indexOf(day.value))
-  return Array.from({ length: 30 }, (_, i) => shiftYMD(first, i * 7))
-    .filter(date => isInRange(date, range.value))
-    .flatMap(date => findOverlaps(draft.value, { date, ...time.value }, own).map(s => s.name))
-})
+const collisions = computed(() => time.value.timeStart < time.value.timeEnd
+  ? findNewCollisions(timetable.value, draft.value)
+  : [])
 
 const droppedChanges = computed(() => mode.value === 'always' && originalDate.value
   ? timetable.value.changes.filter(c => c.scheduleId === classTime.value?.id && c.originalDate! >= formatYMDDate(getMonday(parseYMD(originalDate.value)))).length
@@ -264,7 +240,10 @@ async function submit() {
           <DashboardTimePlaceFields v-model="time" />
         </fieldset>
 
-        <DashboardOverlapNotice :names="overlaps" />
+        <DashboardOverlapNotice
+          :collisions="collisions"
+          :subject-id="subject.id"
+        />
         <p
           v-if="droppedChanges"
           class="text-toned"
@@ -278,6 +257,7 @@ async function submit() {
             label="Simpan perubahan"
             size="xl"
             :loading="saving"
+            :disabled="collisions.length > 0"
           />
           <UButton
             to="/dashboard"
