@@ -7,7 +7,7 @@ const route = useRoute()
 const { data, loadError, load } = useAdminData()
 const { user } = useUserSession()
 
-interface Link { label: string, to: string, matches?: string[] }
+interface Link { label: string, to: string, matches?: string[], target?: '_blank' }
 
 const links = computed<Link[]>(() => [
   { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/change'] },
@@ -16,7 +16,9 @@ const links = computed<Link[]>(() => [
   { label: 'Dosen', to: '/dashboard/lecturers' },
   { label: 'Hari libur', to: '/dashboard/holidays' },
   ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admins' }] : []),
-  { label: 'Akun saya', to: '/dashboard/account' }
+  { label: 'Akun saya', to: '/dashboard/account' },
+  // Tab baru, supaya formulir yang sedang diisi tidak hilang
+  { label: 'Panduan', to: '/guide', target: '_blank' }
 ])
 
 function isActive(link: Link) {
@@ -31,7 +33,7 @@ function showActiveLink() {
 }
 watch(() => route.path, showActiveLink, { flush: 'post' })
 
-const items = computed(() => links.value.map(link => ({ label: link.label, to: link.to, active: isActive(link) })))
+const items = computed(() => links.value.map(link => ({ label: link.label, to: link.to, target: link.target, active: isActive(link) })))
 const menus = [
   { orientation: 'horizontal' as const, class: '-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden' },
   { orientation: 'vertical' as const, class: 'hidden lg:block' }

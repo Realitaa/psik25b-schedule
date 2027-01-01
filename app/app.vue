@@ -28,7 +28,8 @@ const navLinks = [
   { label: 'Mata kuliah', to: '/#subjects' },
   { label: 'Tugas dan event', to: '/#tasks' },
   { label: 'Dosen', to: '/#lecturers' },
-  ...(isPushConfigured(firebase) ? [{ label: 'Notifikasi', to: '/#notifications' }] : [])
+  ...(isPushConfigured(firebase) ? [{ label: 'Notifikasi', to: '/#notifications' }] : []),
+  { label: 'Panduan', to: '/guide' }
 ]
 
 async function handleLogout() {
@@ -76,6 +77,16 @@ async function handleLogout() {
       />
 
       <template #right>
+        <!-- Di layar kecil menu di tengah tidak tampil -->
+        <UButton
+          to="/guide"
+          icon="i-lucide-circle-help"
+          aria-label="Panduan"
+          color="neutral"
+          variant="ghost"
+          size="lg"
+          class="lg:hidden"
+        />
         <UColorModeButton size="lg" />
 
         <template v-if="loggedIn">

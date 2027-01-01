@@ -58,6 +58,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 - **Sync public holidays** from an API, then choose which changes to apply.
 - **Manage subjects, tasks, events, and lecturers.**
 - **Manage their own account:** change their name and password, or delete the account.
+- **Read the guide** at `/guide`, linked from the navigation and the dashboard. It is public and has a section for students too.
 
 ### Roles
 
@@ -85,6 +86,8 @@ There is one superadmin: the first account from the environment variables. It ca
 **Access is checked against the database on every change.** A login cookie can outlive the account behind it, so the server looks the account up each time instead of trusting the cookie. Deleting an admin takes effect right away, and changing a password signs out every other device.
 
 **Notifications go through a queue.** FCM takes one request per device, and Workers limits the requests in one run. Messages are stored in D1 first: the first 40 devices are notified right away, and a job that runs every minute sends the rest, retries failures, and prepares reminders.
+
+**Only the guide is rendered at build time.** Its content never changes between builds, so it is served as plain HTML. Every other page shows live data and renders in the browser.
 
 **Sample data follows today's date.** The seeder calculates its dates from the day it runs, so development always happens in the middle of a semester.
 

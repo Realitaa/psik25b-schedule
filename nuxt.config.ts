@@ -22,7 +22,6 @@ export default defineNuxtConfig({
     'nuxt-auth-utils',
     '@vite-pwa/nuxt'
   ],
-  ssr: false,
 
   devtools: {
     enabled: true
@@ -56,7 +55,15 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { prerender: true }
+    // Hampir semua halaman dirender di browser. Panduan isinya tetap, jadi HTML-nya dibuat saat build.
+    '/**': { ssr: false },
+    '/': { prerender: true },
+    '/guide': { ssr: true, prerender: true }
+  },
+
+  experimental: {
+    // Panduan tidak memuat data, jadi tidak perlu berkas _payload.json terpisah
+    payloadExtraction: false
   },
 
   compatibilityDate: '2026-06-30',
