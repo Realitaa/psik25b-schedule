@@ -17,16 +17,7 @@ useHead({
   }
 })
 
-const title = 'Jadwal Perkuliahan PSIK25B'
-const description = 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B.'
-
-useSeoMeta({
-  title,
-  description,
-  ogTitle: title,
-  ogDescription: description,
-  twitterCard: 'summary_large_image'
-})
+const { appName } = useRuntimeConfig().public
 
 const { user, loggedIn, clear } = useUserSession()
 const router = useRouter()
@@ -58,14 +49,21 @@ async function handleLogout() {
 
     <UHeader
       :toggle="false"
-      :ui="{ root: 'border-b-0', center: 'hidden lg:flex gap-7' }"
+      :ui="{ root: 'border-b-0', left: 'min-w-0', center: 'hidden lg:flex gap-7', right: 'shrink-0' }"
     >
       <template #left>
         <NuxtLink
           to="/"
-          class="font-display text-2xl font-bold text-highlighted"
+          class="flex min-w-0 items-center gap-2.5 font-display text-2xl font-bold text-highlighted"
         >
-          PSIK25B
+          <img
+            src="/favicon.svg"
+            alt=""
+            width="32"
+            height="32"
+            class="size-8 shrink-0"
+          >
+          <span class="truncate">{{ appName }}</span>
         </NuxtLink>
       </template>
 
@@ -93,7 +91,9 @@ async function handleLogout() {
             color="neutral"
             variant="ghost"
             size="lg"
+            aria-label="Keluar"
             :title="user?.name || user?.username"
+            :ui="{ label: 'hidden sm:inline' }"
             @click="handleLogout"
           />
         </template>

@@ -29,6 +29,8 @@ jobs:
         run: pnpm run build
         env:
           NODE_ENV: production
+          # Variabel repositori, opsional. Kosong berarti ClassTime.
+          NUXT_APP_NAME: ${{ vars.NUXT_APP_NAME }}
 
       - name: Apply Cloudflare D1 Migrations
         uses: cloudflare/wrangler-action@v3

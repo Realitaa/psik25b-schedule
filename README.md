@@ -1,11 +1,11 @@
-# PSIK25B Schedule & Class Management System
+# ClassTime
 
 [![Nuxt 4](https://img.shields.io/badge/Nuxt-4.5-00DC82?logo=nuxt&labelColor=020420)](https://nuxt.com)
 [![Nuxt UI](https://img.shields.io/badge/Nuxt%20UI-v4-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&labelColor=020420)](https://www.typescriptlang.org/)
 [![NuxtHub](https://img.shields.io/badge/NuxtHub-Cloudflare%20D1-000000?logo=cloudflare&labelColor=020420)](https://hub.nuxt.com)
 
-Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas PSIK25B. Dibangun menggunakan **Nuxt 4**, **Nuxt UI v4**, dan **NuxtHub (Cloudflare D1 / SQLite)**.
+Jadwal kuliah, tugas, dan kontak dosen untuk satu kelas, lengkap dengan halaman kelola untuk pengurusnya. Dibangun menggunakan **Nuxt 4**, **Nuxt UI v4**, dan **NuxtHub (Cloudflare D1 / SQLite)**.
 
 ---
 
@@ -74,6 +74,15 @@ Keduanya hanya menyentuh database di komputer Anda. Akun pengurus tidak ikut dih
 pnpm dev
 ```
 Akses aplikasi di browser pada alamat `http://localhost:3000`.
+
+### 6. Mengganti Nama Aplikasi
+Nama bawaannya ClassTime. Untuk memakai nama lain, isi di `.env`:
+```bash
+NUXT_APP_NAME=OurClass
+```
+Nama ini dipakai di navigasi, judul tab, pratinjau tautan, dan aplikasi terpasang (PWA). Nilainya dibaca saat build, jadi build atau deploy ulang setelah mengubahnya. Untuk deploy lewat GitHub Actions, isi sebagai variabel repositori `NUXT_APP_NAME` (Settings → Secrets and variables → Actions → Variables).
+
+Ikon aplikasi tidak memuat nama, dan dibuat dengan `python3 scripts/generate_pwa_icons.py`.
 
 ---
 

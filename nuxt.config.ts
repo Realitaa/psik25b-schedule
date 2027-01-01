@@ -1,3 +1,8 @@
+// Dibaca saat build, karena beranda dan manifest PWA sudah jadi sebelum server berjalan.
+const appName = process.env.NUXT_APP_NAME?.trim() || 'ClassTime'
+const title = `${appName} | Jadwal kuliah`
+const description = 'Jadwal kuliah, tugas, dan kontak dosen untuk satu kelas.'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 
@@ -15,9 +20,14 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Jadwal Perkuliahan PSIK25B',
+      title,
       meta: [
-        { name: 'description', content: 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B' }
+        { name: 'description', content: description },
+        { name: 'apple-mobile-web-app-title', content: appName },
+        { name: 'twitter:card', content: 'summary' },
+        { property: 'og:site_name', content: appName },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: description }
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -27,6 +37,12 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+
+  runtimeConfig: {
+    public: {
+      appName
+    }
+  },
 
   routeRules: {
     '/': { prerender: true }
@@ -69,9 +85,10 @@ export default defineNuxtConfig({
   pwa: {
     registerType: 'autoUpdate',
     manifest: {
-      name: 'Jadwal Perkuliahan PSIK25B',
-      short_name: 'PSIK25B',
-      description: 'Portal Informasi dan Jadwal Perkuliahan Mahasiswa PSIK 2025 B',
+      name: appName,
+      short_name: appName,
+      lang: 'id',
+      description,
       theme_color: '#12142e',
       background_color: '#12142e',
       display: 'standalone',
@@ -105,7 +122,7 @@ export default defineNuxtConfig({
           urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
           handler: 'NetworkFirst',
           options: {
-            cacheName: 'psik25b-api-cache',
+            cacheName: 'classtime-api-cache',
             networkTimeoutSeconds: 3,
             expiration: {
               maxEntries: 50,
