@@ -9,7 +9,7 @@ const { formatWhatsAppLink } = useWhatsApp()
 </script>
 
 <template>
-  <section id="dosen">
+  <section id="lecturers">
     <h2 class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight">
       Dosen
     </h2>

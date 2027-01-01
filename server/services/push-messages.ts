@@ -83,7 +83,7 @@ export function buildChangeMessage(change: ScheduleChangeSelect, name: string, o
   return {
     topic: 'schedule',
     ...describeChange(change, name, origin),
-    url: '/#jadwal',
+    url: '/#schedule',
     dedupeKey: `${getChangeKey(change.id)}${now.getTime()}`,
     expiresAt: limitAge(end, now)
   }
@@ -100,7 +100,7 @@ export function buildUndoMessage(change: ScheduleChangeSelect, name: string, ori
     ...(origin && change.originalDate
       ? { title: `${name} kembali ke jadwal biasa`, body: `${formatDay(change.originalDate)} ${formatTimeAndPlace(origin)}.` }
       : { title: `Kuliah tambahan ${name} batal`, body: next ? `Tidak ada kuliah ${formatDay(next.date)} ${formatClock(next.timeStart)}.` : '' }),
-    url: '/#jadwal',
+    url: '/#schedule',
     dedupeKey: `undo:${change.id}:${now.getTime()}`,
     expiresAt: limitAge(end, now)
   }
@@ -111,7 +111,7 @@ export function buildPermanentMoveMessage(classTimeId: number, name: string, { f
     topic: 'schedule',
     title: `${name} pindah jadwal seterusnya`,
     body: `Mulai minggu ${formatShortDate(from)}: setiap ${time.day} ${formatClockRange(time)}, ${formatPlace(time)}.`,
-    url: '/#jadwal',
+    url: '/#schedule',
     dedupeKey: `move:${classTimeId}:${now.getTime()}`,
     expiresAt: now.getTime() + MAX_AGE_MS
   }
@@ -127,7 +127,7 @@ export function buildEventMessage(event: EventSelect, action: 'created' | 'updat
     topic: event.kind,
     title: `${label} ${action === 'created' ? 'baru' : 'diubah'}: ${event.title}`,
     body: [event.subject?.name, formatEventTime(event)].filter(Boolean).join('. '),
-    url: '/#tugas',
+    url: '/#tasks',
     dedupeKey: `event:${event.id}:${now.getTime()}`,
     expiresAt: limitAge(end, now)
   }
@@ -151,7 +151,7 @@ export function buildClassReminders(timetable: Timetable, holidays: HolidayItem[
         topic: 'class',
         title: `${slot.name} mulai ${formatClock(slot.timeStart)}`,
         body: `${formatPlace(slot)}.${label ? ` ${label}.` : ''}`,
-        url: '/#jadwal',
+        url: '/#schedule',
         dedupeKey: `class:${slot.key}:${slot.date}:${slot.timeStart}`,
         expiresAt: wibToTime(slot.date, slot.timeStart)
       }
@@ -171,7 +171,7 @@ export function buildDeadlineReminders(events: EventSelect[], now: Date): PushMe
     topic: 'deadline',
     title: `Besok: ${event.title}`,
     body: [event.subject?.name, formatEventTime(event)].filter(Boolean).join('. '),
-    url: '/#tugas',
+    url: '/#tasks',
     dedupeKey: `deadline:${event.id}:${tomorrow}`,
     expiresAt: now.getTime() + 12 * 60 * 60 * 1000
   }))

@@ -59,7 +59,7 @@ async function undo(slot: WeekSlot) {
 
     <p v-if="!data!.activeYear">
       Belum ada tahun ajaran aktif. <NuxtLink
-        to="/dashboard/blok"
+        to="/dashboard/blocks"
         class="font-semibold text-primary underline"
       >Pilih tahun ajaran</NuxtLink>
     </p>
@@ -166,7 +166,7 @@ async function undo(slot: WeekSlot) {
                 variant="ghost"
                 size="xl"
                 :aria-label="`Ubah ${slot.name}, ${day.name}`"
-                :to="{ path: '/dashboard/ubah', query: { id: slot.classTimeId, date: slot.change?.originalDate || slot.date } }"
+                :to="{ path: '/dashboard/change', query: { id: slot.classTimeId, date: slot.change?.originalDate || slot.date } }"
               />
             </div>
           </li>

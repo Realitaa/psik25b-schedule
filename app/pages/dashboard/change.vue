@@ -161,7 +161,7 @@ async function submit() {
 
     <p v-if="meetings.length === 0">
       Masa kuliahnya sudah selesai. <NuxtLink
-        :to="`/dashboard/matkul/${subject.id}`"
+        :to="`/dashboard/subjects/${subject.id}`"
         class="font-semibold text-primary underline"
       >Atur masa kuliah</NuxtLink>
     </p>

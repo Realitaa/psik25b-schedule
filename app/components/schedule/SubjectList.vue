@@ -42,7 +42,7 @@ const subjects = computed(() => props.timetable.subjects.map((subject) => {
 </script>
 
 <template>
-  <section id="matkul">
+  <section id="subjects">
     <h2 class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight">
       Mata kuliah
     </h2>

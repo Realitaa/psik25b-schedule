@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import type { UserRole } from '#shared/types'
-import AccountPage from '~/pages/dashboard/akun.vue'
+import AccountPage from '~/pages/dashboard/account.vue'
 
 const { session } = vi.hoisted(() => ({ session: { role: 'admin' as string } }))
 mockNuxtImport('useUserSession', () => () => ({

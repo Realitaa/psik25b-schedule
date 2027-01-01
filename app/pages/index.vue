@@ -48,7 +48,7 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
       />
 
       <ScheduleWeekView
-        id="jadwal"
+        id="schedule"
         class="mt-14 sm:mt-16"
         :timetable="bundle.timetable"
         :events="bundle.events"

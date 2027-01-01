@@ -31,7 +31,7 @@ async function add(form: CreateSubjectDTO) {
   }), 'Mata kuliah ditambahkan')
   if (!created) return
   open.value = false
-  await navigateTo(`/dashboard/matkul/${created.id}`)
+  await navigateTo(`/dashboard/subjects/${created.id}`)
 }
 </script>
 
@@ -54,7 +54,7 @@ async function add(form: CreateSubjectDTO) {
         :key="subject.id"
       >
         <NuxtLink
-          :to="`/dashboard/matkul/${subject.id}`"
+          :to="`/dashboard/subjects/${subject.id}`"
           class="flex items-center gap-4 rounded-sm bg-elevated px-4 py-3 hover:bg-accented"
         >
           <span

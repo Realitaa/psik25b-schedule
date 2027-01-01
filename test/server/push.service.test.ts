@@ -69,7 +69,7 @@ describe('PushService', () => {
     await register(3, ['task', 'schedule'])
     await service.announceEvent(task(), 'created', at('07:00'))
     expect(sent.map(s => s.fid).sort()).toEqual([fid(1), fid(3)])
-    expect(sent[0]!.data).toMatchObject({ title: 'Tugas baru: Laporan', url: '/#tugas' })
+    expect(sent[0]!.data).toMatchObject({ title: 'Tugas baru: Laporan', url: '/#tasks' })
     expect(sent[0]!.data.body).toContain('Basis Data. Kumpul sebelum')
     expect(await count('push_deliveries')).toBe(0)
 

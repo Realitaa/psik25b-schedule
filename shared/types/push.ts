@@ -11,7 +11,7 @@ export interface SavePushDeviceDTO {
 export interface PushPayload {
   title: string
   body: string
-  /** Alamat di situs ini, misalnya "/#tugas" */
+  /** Alamat di situs ini, misalnya "/#tasks" */
   url: string
   /** Notifikasi dengan tag yang sama saling menggantikan */
   tag: string

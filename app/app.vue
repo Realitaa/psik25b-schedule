@@ -24,11 +24,11 @@ const router = useRouter()
 const toast = useToast()
 
 const navLinks = [
-  { label: 'Jadwal', to: '/#jadwal' },
-  { label: 'Mata kuliah', to: '/#matkul' },
-  { label: 'Tugas dan event', to: '/#tugas' },
-  { label: 'Dosen', to: '/#dosen' },
-  ...(isPushConfigured(firebase) ? [{ label: 'Notifikasi', to: '/#notifikasi' }] : [])
+  { label: 'Jadwal', to: '/#schedule' },
+  { label: 'Mata kuliah', to: '/#subjects' },
+  { label: 'Tugas dan event', to: '/#tasks' },
+  { label: 'Dosen', to: '/#lecturers' },
+  ...(isPushConfigured(firebase) ? [{ label: 'Notifikasi', to: '/#notifications' }] : [])
 ]
 
 async function handleLogout() {

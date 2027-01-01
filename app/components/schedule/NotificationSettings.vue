@@ -47,7 +47,7 @@ const choose = (values: PushTopic[]) => attempt(
 <template>
   <section
     v-if="status !== 'unconfigured'"
-    id="notifikasi"
+    id="notifications"
   >
     <h2 class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight">
       Notifikasi

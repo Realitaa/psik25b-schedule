@@ -69,7 +69,7 @@ async function saveSubject(form: CreateSubjectDTO) {
 
 async function removeSubject() {
   const id = subject.value!.id
-  if (await save(() => $fetch<unknown>(`/api/subjects/${id}`, { method: 'DELETE' }), 'Mata kuliah dihapus')) await navigateTo('/dashboard/matkul')
+  if (await save(() => $fetch<unknown>(`/api/subjects/${id}`, { method: 'DELETE' }), 'Mata kuliah dihapus')) await navigateTo('/dashboard/subjects')
 }
 
 const removePeriod = (id: number) => save(() => $fetch<unknown>(`/api/periods/${id}`, { method: 'DELETE' }), 'Mata kuliah dikeluarkan dari blok')
@@ -80,7 +80,7 @@ const removeTime = (id: number) => save(() => $fetch<unknown>(`/api/class-times/
   <div v-if="!subject">
     <DashboardPageTitle title="Mata kuliah tidak ditemukan" />
     <UButton
-      to="/dashboard/matkul"
+      to="/dashboard/subjects"
       label="Lihat semua mata kuliah"
       size="xl"
     />
@@ -185,7 +185,7 @@ const removeTime = (id: number) => save(() => $fetch<unknown>(`/api/class-times/
                   color="neutral"
                   variant="ghost"
                   size="xl"
-                  :to="{ path: '/dashboard/ubah', query: { id: time.id } }"
+                  :to="{ path: '/dashboard/change', query: { id: time.id } }"
                 />
                 <UButton
                   label="Betulkan"

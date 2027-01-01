@@ -158,7 +158,7 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
           <NuxtLink
             v-for="bar in row.bars"
             :key="bar.id"
-            :to="`/dashboard/matkul/${row.subject.id}`"
+            :to="`/dashboard/subjects/${row.subject.id}`"
             class="row-start-1 flex min-h-12 min-w-0 flex-wrap items-center gap-x-2 rounded-sm px-3.5 py-2 text-tape-ink"
             :style="{ ...bar.style, backgroundColor: tapes.get(row.subject.id) }"
           >
@@ -177,7 +177,7 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
           :key="row.subject.id"
         >
           <NuxtLink
-            :to="`/dashboard/matkul/${row.subject.id}`"
+            :to="`/dashboard/subjects/${row.subject.id}`"
             class="block rounded-sm px-3.5 py-2.5 text-tape-ink"
             :style="{ backgroundColor: tapes.get(row.subject.id) }"
           >

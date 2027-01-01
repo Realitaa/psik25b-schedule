@@ -10,13 +10,13 @@ const { user } = useUserSession()
 interface Link { label: string, to: string, matches?: string[] }
 
 const links = computed<Link[]>(() => [
-  { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/ubah'] },
-  { label: 'Blok', to: '/dashboard/blok' },
-  { label: 'Mata kuliah dan tugas', to: '/dashboard/matkul' },
-  { label: 'Dosen', to: '/dashboard/dosen' },
-  { label: 'Hari libur', to: '/dashboard/libur' },
-  ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admin' }] : []),
-  { label: 'Akun saya', to: '/dashboard/akun' }
+  { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/change'] },
+  { label: 'Blok', to: '/dashboard/blocks' },
+  { label: 'Mata kuliah dan tugas', to: '/dashboard/subjects' },
+  { label: 'Dosen', to: '/dashboard/lecturers' },
+  { label: 'Hari libur', to: '/dashboard/holidays' },
+  ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admins' }] : []),
+  { label: 'Akun saya', to: '/dashboard/account' }
 ])
 
 function isActive(link: Link) {
