@@ -1,4 +1,3 @@
-import type { ScheduleWithSubject } from './schedule'
 import type { EventPresetSelect } from './event-preset'
 
 export interface EventAuthor {
@@ -30,11 +29,12 @@ export interface EventSelect {
   createdAt: string | null
   author?: EventAuthor | null
   preset?: EventPresetSelect | null
-  schedule?: ScheduleWithSubject | null
+  subject?: { id: number, name: string } | null
 }
 
 export interface CreateEventDTO {
-  scheduleId: number
+  subjectId: number
+  kind: EventKind
   presetId?: number | null
   title: string
   description?: string | null
@@ -42,16 +42,11 @@ export interface CreateEventDTO {
   color?: string | null
   icon?: string | null
   endDate?: string | null
+  eventDate?: string | null
+  timeStart?: string | null
+  timeEnd?: string | null
+  place?: string | null
   authorId?: number | null
 }
 
-export interface UpdateEventDTO {
-  scheduleId?: number
-  presetId?: number | null
-  title?: string
-  description?: string | null
-  type?: string | null
-  color?: string | null
-  icon?: string | null
-  endDate?: string | null
-}
+export type UpdateEventDTO = Partial<Omit<CreateEventDTO, 'authorId'>>

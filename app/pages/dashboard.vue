@@ -346,7 +346,7 @@ function openPreviewEventModal(ev: EventSelect) {
 }
 
 async function submitEventForm(payload: CreateEventDTO, editingId: number | null) {
-  if (!payload.scheduleId) {
+  if (!payload.subjectId) {
     toast.add({ title: 'Pilih Jadwal Kuliah', description: 'Jadwal kuliah wajib dipilih', color: 'error' })
     return
   }

@@ -12,8 +12,8 @@ const props = defineProps<{
 const lanes = computed(() => assignLanes(props.slots))
 
 function position(slot: WeekSlot) {
-  const start = timeToMinutes(slot.schedule.timeStart)
-  const length = Math.max(timeToMinutes(slot.schedule.timeEnd) - start, 45)
+  const start = timeToMinutes(slot.timeStart)
+  const length = Math.max(timeToMinutes(slot.timeEnd) - start, 45)
   const { lane, lanes: count } = lanes.value.get(slot.key) || { lane: 0, lanes: 1 }
   return {
     top: `${(start - props.startHour * 60) / 60 * 4}rem`,
@@ -37,7 +37,7 @@ function position(slot: WeekSlot) {
     >
       <ScheduleSlotBlock
         :slot-data="slot"
-        :tape="tapes.get(slot.schedule.subjectId)"
+        :tape="tapes.get(slot.subjectId)"
       />
     </li>
   </ul>

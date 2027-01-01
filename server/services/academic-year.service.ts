@@ -6,10 +6,14 @@ import {
   academicYearRepository,
   type AcademicYearRepository
 } from '../repositories/academic-year.repository'
+import { timetableRepository, type TimetableRepository } from '../repositories/timetable.repository'
 import { ConflictException, NotFoundException } from '../utils/exceptions'
 
 export class AcademicYearService {
-  constructor(private readonly yearRepo: AcademicYearRepository = academicYearRepository) {}
+  constructor(
+    private readonly yearRepo: AcademicYearRepository = academicYearRepository,
+    private readonly timetableRepo: TimetableRepository = timetableRepository
+  ) {}
 
   async getAcademicYears(): Promise<AcademicYearSelect[]> {
     return await this.yearRepo.findAll()
@@ -31,6 +35,12 @@ export class AcademicYearService {
       semester: dto.semester,
       isCurrentActiveYear: dto.isCurrentActiveYear || false
     })
+
+    // Satu semester terdiri dari dua blok, tanggalnya diisi pengurus
+    await this.timetableRepo.createBlocks([
+      { academicYearId: created.id, name: 'Blok 1' },
+      { academicYearId: created.id, name: 'Blok 2' }
+    ])
 
     if (dto.isCurrentActiveYear) {
       await this.yearRepo.setActiveYear(created.id)

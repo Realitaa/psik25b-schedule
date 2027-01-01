@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import type { EventSelect, ScheduleWithSubject } from '#shared/types'
+import type { EventSelect } from '#shared/types'
 import { getSubjectTapes } from '#shared/utils/week'
 
 const { bundle, refresh } = await usePublicSchedule()
 const { dayStatus } = useDayStatus()
 const { now } = useDateTime()
 
-const selectedEvent = ref<{ event: EventSelect, schedule: ScheduleWithSubject } | null>(null)
+const selectedEvent = ref<EventSelect | null>(null)
 const isEventModalOpen = ref(false)
 
-function openEventModal(event: EventSelect, schedule: ScheduleWithSubject) {
-  selectedEvent.value = { event, schedule }
+function openEventModal(event: EventSelect) {
+  selectedEvent.value = event
   isEventModalOpen.value = true
 }
 
@@ -19,10 +19,7 @@ const semester = computed(() => activeYear.value
   ? `Semester ${activeYear.value.semester} ${activeYear.value.yearStart}/${activeYear.value.yearEnd}`
   : undefined)
 
-const schedules = computed(() => activeYear.value
-  ? (bundle.value?.schedules || []).filter(s => s.subject?.academicYearId === activeYear.value?.id)
-  : [])
-const tapes = computed(() => getSubjectTapes(schedules.value))
+const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects || []))
 </script>
 
 <template>
@@ -45,7 +42,8 @@ const tapes = computed(() => getSubjectTapes(schedules.value))
 
     <template v-else>
       <ScheduleNowHeadline
-        :schedules="schedules"
+        :timetable="bundle.timetable"
+        :events="bundle.events"
         :day-status="dayStatus"
         :now="now"
       />
@@ -53,19 +51,22 @@ const tapes = computed(() => getSubjectTapes(schedules.value))
       <ScheduleWeekView
         id="jadwal"
         class="mt-14 sm:mt-16"
-        :schedules="schedules"
+        :timetable="bundle.timetable"
+        :events="bundle.events"
         :tapes="tapes"
         :now="now"
       />
 
       <div class="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
         <ScheduleSubjectList
-          :schedules="schedules"
+          :timetable="bundle.timetable"
           :tapes="tapes"
+          :now="now"
           :semester="semester"
         />
         <ScheduleEventList
-          :schedules="schedules"
+          :events="bundle.events"
+          :now="now"
           @open-event="openEventModal"
         />
       </div>
@@ -79,7 +80,7 @@ const tapes = computed(() => getSubjectTapes(schedules.value))
 
     <EventDetailModal
       v-model:open="isEventModalOpen"
-      :event="selectedEvent ? { ...selectedEvent.event, schedule: selectedEvent.schedule } : null"
+      :event="selectedEvent"
     />
   </UContainer>
 </template>

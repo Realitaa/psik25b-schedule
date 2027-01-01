@@ -51,13 +51,7 @@ const eventColumns = [
     >
       <template #subject-cell="{ row }">
         <div class="text-sm font-semibold text-highlighted">
-          {{ row.original.schedule?.subject?.name || '-' }}
-          <span
-            v-if="row.original.schedule"
-            class="text-xs text-muted block font-normal"
-          >
-            {{ row.original.schedule.day }} ({{ row.original.schedule.timeStart }}-{{ row.original.schedule.timeEnd }})
-          </span>
+          {{ row.original.subject?.name || '-' }}
         </div>
       </template>
 

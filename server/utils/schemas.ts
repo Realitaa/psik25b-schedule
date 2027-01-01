@@ -1,0 +1,46 @@
+import { z } from 'zod'
+import { DAYS_LIST } from '#shared/utils/date'
+
+export const dateSchema = z.iso.date('Tanggal tidak valid')
+export const timeSchema = z.string('Jam wajib diisi').regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam harus berformat 08:00')
+
+export const timeAndPlaceSchema = z.object({
+  timeStart: timeSchema,
+  timeEnd: timeSchema,
+  isOnline: z.boolean(),
+  building: z.string().nullable(),
+  floor: z.string().nullable(),
+  room: z.string().nullable()
+})
+
+export const classTimeSchema = timeAndPlaceSchema.extend({
+  day: z.string().refine(day => DAYS_LIST.includes(day), 'Hari tidak valid')
+})
+
+export const blockSchema = z.object({
+  name: z.string('Nama blok wajib diisi').trim().min(1, 'Nama blok wajib diisi'),
+  startDate: dateSchema,
+  endDate: dateSchema
+})
+
+export const changeSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('cancelled'), scheduleId: z.number().int(), originalDate: dateSchema }),
+  timeAndPlaceSchema.extend({ kind: z.literal('moved'), scheduleId: z.number().int(), originalDate: dateSchema, newDate: dateSchema }),
+  timeAndPlaceSchema.extend({ kind: z.literal('extra'), subjectId: z.number('Mata kuliah wajib dipilih').int(), newDate: dateSchema })
+])
+
+export const eventSchema = z.object({
+  subjectId: z.number('Mata kuliah wajib dipilih').int(),
+  kind: z.enum(['task', 'event', 'info']),
+  presetId: z.number().int().nullable().optional(),
+  title: z.string('Judul wajib diisi').trim().min(1, 'Judul wajib diisi'),
+  description: z.string().nullable().optional(),
+  type: z.string().nullable().optional(),
+  color: z.string().nullable().optional(),
+  icon: z.string().nullable().optional(),
+  endDate: z.iso.datetime('Batas waktu tidak valid').nullable().optional(),
+  eventDate: dateSchema.nullable().optional(),
+  timeStart: timeSchema.nullable().optional(),
+  timeEnd: timeSchema.nullable().optional(),
+  place: z.string().nullable().optional()
+})

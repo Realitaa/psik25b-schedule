@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import type { EventSelect, ScheduleWithSubject } from '#shared/types'
-import { formatEventEndDate } from '#shared/utils/date'
+import type { EventSelect } from '#shared/types'
+import { formatEventTime, isEventPast, sortEvents } from '#shared/utils/event'
 
 const props = defineProps<{
-  schedules: ScheduleWithSubject[]
+  events: EventSelect[]
+  now: Date
 }>()
 
 const emit = defineEmits<{
-  (e: 'openEvent', event: EventSelect, schedule: ScheduleWithSubject): void
+  (e: 'openEvent', event: EventSelect): void
 }>()
 
-const items = computed(() => props.schedules
-  .flatMap(schedule => (schedule.events || []).map(event => ({ event, schedule })))
-  .sort((a, b) => (a.event.endDate || '9999').localeCompare(b.event.endDate || '9999')))
+const items = computed(() => sortEvents(props.events.filter(event => !isEventPast(event, props.now))))
 </script>
 
 <template>
@@ -25,7 +24,7 @@ const items = computed(() => props.schedules
       class="mt-6 flex flex-col gap-5"
     >
       <li
-        v-for="{ event, schedule } in items"
+        v-for="event in items"
         :key="event.id"
         class="flex gap-3"
       >
@@ -38,12 +37,12 @@ const items = computed(() => props.schedules
           <button
             type="button"
             class="cursor-pointer text-left text-lg/snug font-semibold text-highlighted underline underline-offset-4 hover:text-primary"
-            @click="emit('openEvent', event, schedule)"
+            @click="emit('openEvent', event)"
           >
             {{ event.title }}
           </button>
           <p class="mt-0.5 text-muted">
-            {{ event.endDate ? `${schedule.subject?.name}, sampai ${formatEventEndDate(event.endDate)}` : schedule.subject?.name }}
+            {{ [event.subject?.name, formatEventTime(event)].filter(Boolean).join('. ') }}
           </p>
         </div>
       </li>

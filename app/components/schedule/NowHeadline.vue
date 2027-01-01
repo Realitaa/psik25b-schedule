@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import type { DayStatusResult, ScheduleWithSubject } from '#shared/types'
+import type { DayStatusResult, EventSelect, Timetable } from '#shared/types'
 import { formatIndonesianDate, formatYMDDate, timeToMinutes } from '#shared/utils/date'
 import {
   addDays,
   buildWeek,
   formatClock,
+  formatShortDate,
   formatTimeAndPlace,
+  getDayName,
   getMonday,
   getUpcomingSlots,
   isLiveSlot,
@@ -13,7 +15,8 @@ import {
 } from '#shared/utils/week'
 
 const props = defineProps<{
-  schedules: ScheduleWithSubject[]
+  timetable: Timetable
+  events: EventSelect[]
   dayStatus: DayStatusResult
   now: Date
 }>()
@@ -22,10 +25,8 @@ const today = computed(() => formatYMDDate(props.now))
 const minutes = computed(() => props.now.getHours() * 60 + props.now.getMinutes())
 const nextMondayYmd = computed(() => formatYMDDate(addDays(getMonday(props.now), 7)))
 
-const upcoming = computed(() => getUpcomingSlots(props.schedules, props.now))
+const upcoming = computed(() => getUpcomingSlots(props.timetable, props.now, props.events))
 const upcomingToday = computed(() => upcoming.value.filter(s => s.date === today.value))
-
-const nameOf = (schedule: ScheduleWithSubject) => schedule.subject?.name || 'Mata kuliah'
 
 const dateLine = computed(() => {
   const date = formatIndonesianDate(props.now)
@@ -36,28 +37,27 @@ const headline = computed(() => {
   const [current, following] = upcomingToday.value
 
   if (current) {
-    const schedule = current.schedule
     const after = following
-      ? `Setelah itu ${nameOf(following.schedule)}, jam ${formatTimeAndPlace(following.schedule)}.`
+      ? `Setelah itu ${following.name}, jam ${formatTimeAndPlace(following)}.`
       : 'Setelah itu tidak ada kuliah lagi hari ini.'
 
-    return timeToMinutes(schedule.timeStart) <= minutes.value
+    return timeToMinutes(current.timeStart) <= minutes.value
       ? {
-          title: `${nameOf(schedule)}, sampai ${formatTimeAndPlace(schedule, schedule.timeEnd)}`,
+          title: `${current.name}, sampai ${formatTimeAndPlace(current, current.timeEnd)}`,
           detail: `Sedang berlangsung. ${after}`
         }
       : {
-          title: `${nameOf(schedule)}, jam ${formatTimeAndPlace(schedule)}`,
-          detail: `Selesai ${formatClock(schedule.timeEnd)}. ${after}`
+          title: `${current.name}, jam ${formatTimeAndPlace(current)}`,
+          detail: `Selesai ${formatClock(current.timeEnd)}. ${after}`
         }
   }
 
-  const hadClass = buildWeek(props.schedules, getMonday(props.now)).some(s => s.date === today.value && isLiveSlot(s))
+  const hadClass = buildWeek(props.timetable, getMonday(props.now), props.events).some(s => s.date === today.value && isLiveSlot(s))
   const next = upcoming.value[0]
   return {
     title: hadClass ? 'Kuliah hari ini sudah selesai' : 'Tidak ada kuliah hari ini',
     detail: next
-      ? `Berikutnya ${nameOf(next.schedule)}, ${next.schedule.day}${next.date >= nextMondayYmd.value ? ' depan' : ''} jam ${formatTimeAndPlace(next.schedule)}.`
+      ? `Berikutnya ${next.name}, ${getDayName(next.date)}${next.date >= nextMondayYmd.value ? ' depan' : ''} jam ${formatTimeAndPlace(next)}.`
       : 'Belum ada kuliah lagi sampai akhir minggu depan.'
   }
 })
@@ -65,27 +65,29 @@ const headline = computed(() => {
 // Perubahan yang masih akan terjadi, minggu ini dan minggu depan
 const notices = computed(() => {
   const monday = getMonday(props.now)
-  return [...buildWeek(props.schedules, monday), ...buildWeek(props.schedules, addDays(monday, 7))]
+  return [...buildWeek(props.timetable, monday), ...buildWeek(props.timetable, addDays(monday, 7))]
     .filter(s => s.date >= today.value && ['moved', 'extra', 'skipped'].includes(s.state))
     .map(toNotice)
 })
 
 function toNotice(slot: WeekSlot) {
-  const { schedule, related } = slot
-  const name = nameOf(schedule)
+  const { name, related } = slot
+  const day = getDayName(slot.date)
   const week = slot.date >= nextMondayYmd.value ? 'minggu depan' : 'minggu ini'
-  const when = `${schedule.day} ${formatTimeAndPlace(schedule)}`
+  const when = `${day} ${formatTimeAndPlace(slot)}`
 
   if (slot.state === 'skipped') {
-    return { key: slot.key, title: `${name} ditiadakan ${week}`, detail: `Tidak ada kuliah ${schedule.day} ${formatClock(schedule.timeStart)}.` }
+    return { key: slot.key, title: `${name} ditiadakan ${week}`, detail: `Tidak ada kuliah ${day} ${formatClock(slot.timeStart)}.` }
   }
   if (slot.state === 'extra') {
     return { key: slot.key, title: `${name} ada kuliah tambahan ${week}`, detail: `${when}, hanya sekali.` }
   }
   return {
     key: slot.key,
-    title: `${name} pindah ${week}`,
-    detail: related ? `Dari ${related.day} ${formatClock(related.timeStart)} ke ${when}.` : `Menjadi ${when}.`
+    title: `${name} pindah ke ${week}`,
+    detail: related
+      ? `Dari ${getDayName(related.date)} ${formatShortDate(related.date)} ${formatClock(related.timeStart)} ke ${when}.`
+      : `Menjadi ${when}.`
   }
 }
 </script>

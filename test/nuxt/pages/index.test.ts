@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { makeClassTime } from '../../helpers/timetable'
 import IndexPage from '~/pages/index.vue'
 
 describe('IndexPage (Public Portal)', () => {
@@ -39,42 +40,20 @@ describe('IndexPage (Public Portal)', () => {
           createdAt: null
         }
       ],
-      schedules: [
-        {
+      events: [],
+      timetable: {
+        blocks: [],
+        subjects: [{
           id: 1,
-          subjectId: 1,
-          type: 'regular' as const,
-          parentScheduleId: null,
-          status: 'active' as const,
-          skippedUntil: null,
-          isOnline: false,
-          building: 'Gedung A',
-          floor: '3',
-          room: 'Lab 1',
-          timeStart: '08:00',
-          timeEnd: '10:30',
-          day: 'Senin',
-          endDate: null,
+          academicYearId: 1,
+          name: 'Pemrograman Web Lanjut',
           createdAt: null,
-          subject: {
-            id: 1,
-            academicYearId: 1,
-            name: 'Pemrograman Web Lanjut',
-            createdAt: null,
-            lecturers: [
-              {
-                id: 1,
-                name: 'Dr. Budi Santoso',
-                shortname: 'BS',
-                nip: '198501012010121001',
-                phone: '081234567890',
-                createdAt: null
-              }
-            ]
-          },
-          events: []
-        }
-      ]
+          lecturers: [{ id: 1, name: 'Dr. Budi Santoso', shortname: 'BS', nip: '198501012010121001', phone: '081234567890', createdAt: null }]
+        }],
+        periods: [{ id: 1, subjectId: 1, blockId: null, startDate: null, endDate: null }],
+        classTimes: [makeClassTime({ day: 'Senin', building: 'Gedung A', floor: '3', room: 'Lab 1' })],
+        changes: []
+      }
     }))
 
     registerEndpoint('/api/holidays', () => [])

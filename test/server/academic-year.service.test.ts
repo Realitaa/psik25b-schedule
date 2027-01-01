@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { AcademicYearService } from '../../server/services/academic-year.service'
 import { academicYearRepository } from '../../server/repositories/academic-year.repository'
+import { timetableRepository } from '../../server/repositories/timetable.repository'
 import { ConflictException, NotFoundException } from '../../server/utils/exceptions'
 
 describe('AcademicYearService Feature Tests', () => {
@@ -23,6 +24,7 @@ describe('AcademicYearService Feature Tests', () => {
     }
 
     vi.spyOn(academicYearRepository, 'create').mockResolvedValue(mockCreated)
+    const createBlocksSpy = vi.spyOn(timetableRepository, 'createBlocks').mockResolvedValue([])
     const setActiveSpy = vi.spyOn(academicYearRepository, 'setActiveYear').mockResolvedValue()
 
     const result = await service.createAcademicYear({
@@ -34,6 +36,7 @@ describe('AcademicYearService Feature Tests', () => {
 
     expect(result).toEqual(mockCreated)
     expect(setActiveSpy).toHaveBeenCalledWith(1)
+    expect(createBlocksSpy).toHaveBeenCalledOnce()
   })
 
   it('should throw ConflictException when creating duplicate academic year', async () => {

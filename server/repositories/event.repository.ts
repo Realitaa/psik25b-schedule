@@ -1,140 +1,39 @@
-import { eq, inArray, lt, and, isNotNull } from 'drizzle-orm'
-import {
-  events,
-  schedules,
-  subjects,
-  users,
-  eventPresets,
-  type EventInsert
-} from '../db/schema'
-import type {
-  EventSelect,
-  ScheduleWithSubject
-} from '#shared/types'
+import { eq, getTableColumns } from 'drizzle-orm'
+import { eventPresets, events, subjects, users, type EventInsert } from '../db/schema'
+import type { EventSelect } from '#shared/types'
+
+const author = { id: users.id, name: users.name, username: users.username }
+const subject = { id: subjects.id, name: subjects.name }
 
 export class EventRepository {
-  async cleanupExpired(nowISO: string = new Date().toISOString()): Promise<void> {
-    await db.delete(events).where(and(isNotNull(events.endDate), lt(events.endDate, nowISO))).run()
-  }
-
-  async findAll(): Promise<EventSelect[]> {
-    await this.cleanupExpired()
-    const allEvents = await db.select().from(events).all()
-    if (allEvents.length === 0) return []
-
-    const scheduleIds = [...new Set(allEvents.map(e => e.scheduleId).filter((id): id is number => id !== null))]
-    const scheduleRows = await db
-      .select({ schedule: schedules, subject: subjects })
-      .from(schedules)
-      .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
-      .where(inArray(schedules.id, scheduleIds))
+  /** Tanpa rincian (description), karena bisa berisi gambar sampai 1,9 MB */
+  async findAll(academicYearId?: number): Promise<EventSelect[]> {
+    const { description: _description, ...columns } = getTableColumns(events)
+    const rows = await db.select({ event: columns, author, preset: eventPresets, subject })
+      .from(events)
+      .innerJoin(subjects, eq(events.subjectId, subjects.id))
+      .leftJoin(users, eq(events.authorId, users.id))
+      .leftJoin(eventPresets, eq(events.presetId, eventPresets.id))
+      .where(academicYearId ? eq(subjects.academicYearId, academicYearId) : undefined)
       .all()
-
-    const schedulesMap = new Map<number, ScheduleWithSubject>()
-    for (const r of scheduleRows) {
-      schedulesMap.set(r.schedule.id, {
-        ...r.schedule,
-        type: r.schedule.type as ScheduleWithSubject['type'],
-        status: r.schedule.status as ScheduleWithSubject['status'],
-        subject: {
-          ...r.subject,
-          lecturers: []
-        }
-      })
-    }
-
-    const allUsers = await db.select({ id: users.id, name: users.name, username: users.username }).from(users).all()
-    const usersMap = new Map(allUsers.map(u => [u.id, u]))
-
-    const allPresets = await db.select().from(eventPresets).all()
-    const presetsMap = new Map(allPresets.map(p => [p.id, p]))
-
-    return allEvents.map((ev) => {
-      const schedule = ev.scheduleId ? (schedulesMap.get(ev.scheduleId) || null) : null
-      const author = ev.authorId ? (usersMap.get(ev.authorId) || null) : null
-      const preset = ev.presetId ? (presetsMap.get(ev.presetId) || null) : null
-
-      return {
-        ...ev,
-        author,
-        preset,
-        schedule
-      }
-    })
+    return rows.map(({ event, ...rest }) => ({ ...event, description: null, ...rest }))
   }
 
   async findById(id: number): Promise<EventSelect | undefined> {
-    const ev = await db.select().from(events).where(eq(events.id, id)).get()
-    if (!ev) return undefined
-
-    let author = null
-    if (ev.authorId) {
-      const u = await db.select({ id: users.id, name: users.name, username: users.username }).from(users).where(eq(users.id, ev.authorId)).get()
-      if (u) author = u
-    }
-
-    let preset = null
-    if (ev.presetId) {
-      const p = await db.select().from(eventPresets).where(eq(eventPresets.id, ev.presetId)).get()
-      if (p) preset = p
-    }
-
-    let schedule = null
-    const schedRow = ev.scheduleId
-      ? await db
-          .select({ schedule: schedules, subject: subjects })
-          .from(schedules)
-          .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
-          .where(eq(schedules.id, ev.scheduleId))
-          .get()
-      : undefined
-
-    if (schedRow) {
-      schedule = {
-        ...schedRow.schedule,
-        type: schedRow.schedule.type as ScheduleWithSubject['type'],
-        status: schedRow.schedule.status as ScheduleWithSubject['status'],
-        subject: {
-          ...schedRow.subject,
-          lecturers: []
-        }
-      }
-    }
-
-    return {
-      ...ev,
-      author,
-      preset,
-      schedule
-    }
-  }
-
-  async findByScheduleId(scheduleId: number): Promise<EventSelect[]> {
-    await this.cleanupExpired()
-    const allEvs = await db.select().from(events).where(eq(events.scheduleId, scheduleId)).all()
-    if (allEvs.length === 0) return []
-
-    const authorIds = [...new Set(allEvs.map(ev => ev.authorId).filter((authorId): authorId is number => authorId !== null))]
-    let usersMap = new Map<number, { id: number, name: string | null, username: string }>()
-    if (authorIds.length > 0) {
-      const matchedUsers = await db.select({ id: users.id, name: users.name, username: users.username })
-        .from(users)
-        .where(inArray(users.id, authorIds))
-        .all()
-      usersMap = new Map(matchedUsers.map(u => [u.id, u]))
-    }
-
-    return allEvs.map((ev) => {
-      const author = ev.authorId ? (usersMap.get(ev.authorId) || null) : null
-      return {
-        ...ev,
-        author
-      }
-    })
+    const row = await db.select({ event: events, author, preset: eventPresets, subject })
+      .from(events)
+      .innerJoin(subjects, eq(events.subjectId, subjects.id))
+      .leftJoin(users, eq(events.authorId, users.id))
+      .leftJoin(eventPresets, eq(events.presetId, eventPresets.id))
+      .where(eq(events.id, id))
+      .get()
+    if (!row) return undefined
+    const { event, ...rest } = row
+    return { ...event, ...rest }
   }
 
   async create(data: EventInsert): Promise<EventSelect> {
-    const created = await db.insert(events).values(data).returning().get()
+    const created = await db.insert(events).values(data).returning({ id: events.id }).get()
     return (await this.findById(created.id))!
   }
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { ScheduleWithSubject } from '#shared/types'
+import type { EventSelect, Timetable } from '#shared/types'
 import { DAYS_LIST, formatIndonesianDate, formatYMDDate, timeToMinutes } from '#shared/utils/date'
-import { addDays, buildWeek, getMonday, isLiveSlot, type WeekSlot } from '#shared/utils/week'
+import { addDays, buildWeek, getDayName, getMonday, getSlotLabel, isLiveSlot, type WeekSlot } from '#shared/utils/week'
 
 const props = defineProps<{
-  schedules: ScheduleWithSubject[]
+  timetable: Timetable
+  events: EventSelect[]
   tapes: Map<number, string>
   now: Date
 }>()
@@ -14,11 +15,11 @@ const thisMonday = computed(() => getMonday(props.now))
 
 // Di akhir pekan tanpa kuliah tersisa, minggu depan lebih berguna
 const isWeekendOver = props.now.getDay() % 6 === 0
-  && !buildWeek(props.schedules, getMonday(props.now)).some(s => s.date >= formatYMDDate(props.now) && isLiveSlot(s))
+  && !buildWeek(props.timetable, getMonday(props.now), props.events).some(s => s.date >= formatYMDDate(props.now) && isLiveSlot(s))
 const showNextWeek = ref(isWeekendOver)
 
 const monday = computed(() => showNextWeek.value ? addDays(thisMonday.value, 7) : thisMonday.value)
-const slots = computed(() => buildWeek(props.schedules, monday.value))
+const slots = computed(() => buildWeek(props.timetable, monday.value, props.events))
 
 const shortDate = (date: Date) => formatIndonesianDate(date, { day: 'numeric', month: 'short' })
 
@@ -33,13 +34,13 @@ const days = computed(() => DAYS_LIST.map((name, i) => {
     ymd,
     slots: daySlots,
     isToday: ymd === today.value,
-    hasChange: daySlots.some(s => s.state !== 'normal')
+    hasChange: daySlots.some(isChange)
   }
 }).filter(day => day.index < 5 || day.slots.length > 0))
 
 const hours = computed(() => {
-  const starts = slots.value.map(s => Math.floor(timeToMinutes(s.schedule.timeStart) / 60))
-  const ends = slots.value.map(s => Math.ceil(timeToMinutes(s.schedule.timeEnd) / 60))
+  const starts = slots.value.map(s => Math.floor(timeToMinutes(s.timeStart) / 60))
+  const ends = slots.value.map(s => Math.ceil(timeToMinutes(s.timeEnd) / 60))
   const start = Math.min(8, ...starts)
   const end = Math.max(16, ...ends)
   return { start, end, labels: Array.from({ length: end - start }, (_, i) => `${String(start + i).padStart(2, '0')}.00`) }
@@ -50,15 +51,18 @@ const heading = computed(() => {
   return `${showNextWeek.value ? 'Minggu depan' : 'Minggu ini'}, ${shortDate(monday.value)} – ${shortDate(last)}`
 })
 
+const isChange = (slot: WeekSlot) => ['moved', 'extra', 'away', 'skipped'].includes(slot.state)
+
+// Pindah di dalam minggu yang sama cukup disebut sekali, lewat pertemuan asalnya
 const changes = computed(() => slots.value
-  .filter(s => s.state !== 'normal' && !(s.state === 'moved' && slots.value.some(o => o.state === 'away' && o.related?.id === s.schedule.id)))
+  .filter(s => isChange(s) && !(s.state === 'moved' && slots.value.some(o => o.state === 'away' && o.change?.id === s.change?.id)))
   .map(describe))
 
 function describe(slot: WeekSlot) {
-  const name = slot.schedule.subject?.name || 'Mata kuliah'
-  if (slot.state === 'skipped') return `${name} ditiadakan`
-  if (slot.state === 'extra') return `${name} ada kuliah tambahan ${slot.schedule.day}`
-  return `${name} pindah ke ${(slot.related && slot.state === 'away' ? slot.related : slot.schedule).day}`
+  if (slot.state === 'skipped') return `${slot.name} ${getDayName(slot.date)} ditiadakan`
+  if (slot.state === 'extra') return `${slot.name} ada kuliah tambahan ${getDayName(slot.date)}`
+  const label = getSlotLabel(slot)
+  return slot.state === 'away' ? `${slot.name} ${label.replace('Pindah', 'pindah')}` : `${slot.name} ${getDayName(slot.date)} pindahan d${label.slice(1)}`
 }
 
 // Tampilan ponsel: satu hari

@@ -208,7 +208,8 @@ function handleSubmit() {
   }
 
   emit('submit', {
-    scheduleId: form.scheduleId,
+    subjectId: props.scheduleOptions.find(o => o.value === form.scheduleId)?.schedule.subjectId || 0,
+    kind: 'info',
     presetId: form.presetId || null,
     type: form.type,
     color: form.color,

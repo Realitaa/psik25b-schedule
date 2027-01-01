@@ -1,31 +1,44 @@
 <script setup lang="ts">
-import type { ScheduleWithSubject } from '#shared/types'
-import { sortSchedulesByDayAndTime } from '#shared/utils/date'
-import { formatClock, formatPlace } from '#shared/utils/week'
+import type { Timetable } from '#shared/types'
+import { formatYMDDate, sortSchedulesByDayAndTime } from '#shared/utils/date'
+import { formatClockRange, formatPlace, formatShortDate, getClassTimeRange, getPeriodRange } from '#shared/utils/week'
 
 const props = defineProps<{
-  schedules: ScheduleWithSubject[]
+  timetable: Timetable
   tapes: Map<number, string>
+  now: Date
   semester?: string
 }>()
 
-const subjects = computed(() => {
-  const groups = new Map<number, ScheduleWithSubject[]>()
-  for (const schedule of sortSchedulesByDayAndTime(props.schedules)) {
-    groups.set(schedule.subjectId, [...(groups.get(schedule.subjectId) || []), schedule])
+const today = computed(() => formatYMDDate(props.now))
+
+const subjects = computed(() => props.timetable.subjects.map((subject) => {
+  const periods = props.timetable.periods
+    .filter(p => p.subjectId === subject.id)
+    .map((period) => {
+      const range = getPeriodRange(period, props.timetable.blocks)
+      return {
+        id: period.id,
+        start: range.start,
+        block: props.timetable.blocks.find(b => b.id === period.blockId)?.name,
+        until: range.end ? `sampai ${formatShortDate(range.end)}` : '',
+        ended: Boolean(range.end && range.end < today.value),
+        times: sortSchedulesByDayAndTime(props.timetable.classTimes.filter((c) => {
+          const end = getClassTimeRange(c, props.timetable).end
+          return c.periodId === period.id && (!end || end >= today.value)
+        })).map(c => `${c.day} ${formatClockRange(c)}, ${formatPlace(c)}`)
+      }
+    })
+    .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
+
+  return {
+    id: subject.id,
+    name: subject.name,
+    lecturers: subject.lecturers.map(l => l.name).join(', '),
+    periods: periods.filter(p => !p.ended),
+    ended: periods.length > 0 && periods.every(p => p.ended)
   }
-  return [...groups].map(([id, list]) => {
-    const regular = list.filter(s => s.type === 'regular')
-    return {
-      id,
-      name: list[0]?.subject?.name || 'Mata kuliah',
-      lecturers: (list[0]?.subject?.lecturers || []).map(l => l.name).join(', '),
-      times: regular.filter(s => s.status !== 'ended')
-        .map(s => `${s.day} ${formatClock(s.timeStart)}–${formatClock(s.timeEnd)}, ${formatPlace(s)}`),
-      ended: regular.length > 0 && regular.every(s => s.status === 'ended')
-    }
-  })
-})
+}).sort((a, b) => Number(a.ended) - Number(b.ended)))
 </script>
 
 <template>
@@ -58,14 +71,25 @@ const subjects = computed(() => {
             v-if="subject.ended"
             class="text-muted"
           >
-            Sudah selesai semester ini
+            Sudah selesai
           </p>
-          <p
-            v-for="time in subject.times"
-            :key="time"
+          <div
+            v-for="period in subject.periods"
+            :key="period.id"
           >
-            {{ time }}
-          </p>
+            <p
+              v-if="period.block"
+              class="text-muted"
+            >
+              {{ period.block }}, {{ period.until }}
+            </p>
+            <p
+              v-for="time in period.times"
+              :key="time"
+            >
+              {{ time }}
+            </p>
+          </div>
           <p class="text-muted">
             {{ subject.lecturers || 'Dosen belum ditentukan' }}
           </p>
@@ -76,7 +100,7 @@ const subjects = computed(() => {
       v-if="subjects.length === 0"
       class="text-muted"
     >
-      Belum ada jadwal kuliah di semester ini.
+      Belum ada mata kuliah di semester ini.
     </p>
   </section>
 </template>

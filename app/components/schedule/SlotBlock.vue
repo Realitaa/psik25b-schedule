@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { timeToMinutes } from '#shared/utils/date'
-import { formatClock, formatShortPlace, getSlotLabel, isLiveSlot, type WeekSlot } from '#shared/utils/week'
+import { formatClockRange, formatShortPlace, getSlotLabel, isLiveSlot, type WeekSlot } from '#shared/utils/week'
 
 const props = defineProps<{
   slotData: WeekSlot
   tape?: string
 }>()
 
-const schedule = computed(() => props.slotData.schedule)
 const live = computed(() => isLiveSlot(props.slotData))
 const label = computed(() => getSlotLabel(props.slotData))
-const time = computed(() => `${formatClock(schedule.value.timeStart)}–${formatClock(schedule.value.timeEnd)}`)
-const duration = computed(() => timeToMinutes(schedule.value.timeEnd) - timeToMinutes(schedule.value.timeStart))
+const time = computed(() => formatClockRange(props.slotData))
+const duration = computed(() => Math.max(timeToMinutes(props.slotData.timeEnd) - timeToMinutes(props.slotData.timeStart), 45))
 </script>
 
 <template>
@@ -24,18 +23,18 @@ const duration = computed(() => timeToMinutes(schedule.value.timeEnd) - timeToMi
     :style="live ? { backgroundColor: tape } : undefined"
   >
     <h4 :class="['font-display text-lg/tight font-semibold wrap-break-word md:max-lg:text-base/tight', { 'line-through': !live, 'truncate': duration < 100 }]">
-      {{ schedule.subject?.name || 'Mata kuliah' }}
+      {{ slotData.name }}
     </h4>
     <p
       v-if="duration < 100"
       class="truncate text-sm"
     >
-      {{ label || `${time}, ${formatShortPlace(schedule)}` }}
+      {{ label || `${time}, ${formatShortPlace(slotData)}` }}
     </p>
     <template v-else>
       <p class="mt-1 text-[0.9375rem]/snug">
         <span class="block">{{ time }}</span>
-        <span class="block truncate">{{ formatShortPlace(schedule) }}</span>
+        <span class="block truncate">{{ formatShortPlace(slotData) }}</span>
       </p>
       <p
         v-if="label"

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { EventSelect, ScheduleWithSubject } from '#shared/types'
+import type { EventSelect } from '#shared/types'
 import { formatEventEndDate } from '#shared/utils/date'
 import EventRenderer from '~/components/event/EventRenderer.vue'
 
 const props = defineProps<{
   open: boolean
-  event?: (EventSelect & { schedule?: ScheduleWithSubject | null, subject?: { name?: string } | null }) | null
+  event?: EventSelect | null
 }>()
 
 const emit = defineEmits<{
@@ -43,8 +43,7 @@ const authorName = computed(() => {
 })
 
 const subjectName = computed(() => {
-  return fullEventDetails.value?.schedule?.subject?.name
-    || props.event?.schedule?.subject?.name
+  return fullEventDetails.value?.subject?.name
     || props.event?.subject?.name
     || ''
 })
