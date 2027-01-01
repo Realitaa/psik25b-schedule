@@ -219,6 +219,11 @@ const removeTime = (id: number) => save(() => $fetch<unknown>(`/api/class-times/
       </div>
     </section>
 
+    <DashboardEventManager
+      class="mt-14"
+      :subject-id="subject.id"
+    />
+
     <DashboardSubjectModal
       v-model:open="showSubject"
       :subject="subject"

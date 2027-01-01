@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EventSelect } from '#shared/types'
-import { formatEventEndDate } from '#shared/utils/date'
+import { formatEventTime } from '#shared/utils/event'
 import EventRenderer from '~/components/event/EventRenderer.vue'
 
 const props = defineProps<{
@@ -83,30 +83,23 @@ const subjectName = computed(() => {
             v-if="subjectName"
             class="flex items-center justify-between gap-2 flex-wrap"
           >
-            <span class="text-muted">Mata Kuliah:</span>
+            <span class="text-muted">Mata kuliah</span>
             <span class="font-semibold text-highlighted">{{ subjectName }}</span>
           </div>
 
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-muted">Batas Waktu Event:</span>
-            <UBadge
-              color="warning"
-              variant="subtle"
-              size="sm"
-            >
-              <UIcon
-                name="i-lucide-clock"
-                class="size-3.5 mr-1"
-              />
-              {{ formatEventEndDate(event.endDate) }}
-            </UBadge>
+          <div
+            v-if="formatEventTime(event)"
+            class="flex items-center justify-between gap-2 flex-wrap"
+          >
+            <span class="text-muted">Waktu</span>
+            <span class="font-semibold text-highlighted">{{ formatEventTime(event) }}</span>
           </div>
 
           <div
             v-if="event.author || fullEventDetails?.author"
             class="flex items-center justify-between gap-2 flex-wrap"
           >
-            <span class="text-muted">Kontributor:</span>
+            <span class="text-muted">Ditulis oleh</span>
             <span class="font-medium text-highlighted flex items-center gap-1.5">
               <UIcon
                 name="i-lucide-user"
@@ -119,8 +112,8 @@ const subjectName = computed(() => {
 
         <!-- Description / HTML Rich Content rendered via EventRenderer -->
         <div class="space-y-2">
-          <h4 class="text-xs font-semibold text-muted uppercase tracking-wider">
-            Deskripsi & Materi
+          <h4 class="font-semibold text-highlighted">
+            Rincian
           </h4>
           <div
             v-if="isDetailsLoading"

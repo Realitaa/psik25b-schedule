@@ -10,6 +10,7 @@ const links = [
   { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/ubah'] },
   { label: 'Blok', to: '/dashboard/blok' },
   { label: 'Mata kuliah', to: '/dashboard/matkul' },
+  { label: 'Tugas dan event', to: '/dashboard/tugas' },
   { label: 'Dosen', to: '/dashboard/dosen' }
 ]
 
