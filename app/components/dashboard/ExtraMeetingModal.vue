@@ -62,12 +62,8 @@ async function submit() {
         label="Tanggal"
         required
       >
-        <UInput
+        <DateField
           v-model="newDate"
-          type="date"
-          size="xl"
-          class="w-full"
-          required
         />
       </UFormField>
       <DashboardTimePlaceFields v-model="time" />

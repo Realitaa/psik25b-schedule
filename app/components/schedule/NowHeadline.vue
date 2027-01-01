@@ -103,35 +103,19 @@ function toNotice(slot: WeekSlot) {
 </script>
 
 <template>
-  <section class="flex flex-wrap items-end gap-x-16 gap-y-8">
-    <div class="min-w-0 flex-[999_1_32rem] max-sm:basis-full">
-      <p class="text-lg text-muted">
-        {{ dateLine }}
-      </p>
-      <h1 class="mt-3 font-display text-[clamp(2.25rem,5.6vw,4.25rem)]/[1.05] font-semibold tracking-tight text-balance text-highlighted">
-        {{ headline.title }}
-      </h1>
-      <p class="mt-5 max-w-[60ch] text-lg text-muted">
-        {{ headline.detail }}
-      </p>
-    </div>
-    <ul
-      v-if="notices.length"
-      aria-label="Perubahan jadwal"
-      class="flex flex-[1_1_19rem] flex-col gap-2"
-    >
-      <li
-        v-for="notice in notices"
-        :key="notice.key"
-        class="rounded-sm bg-change-soft px-5 py-4"
-      >
-        <h2 class="text-lg/snug font-bold text-change-text">
-          {{ notice.title }}
-        </h2>
-        <p class="mt-1 text-highlighted">
-          {{ notice.detail }}
-        </p>
-      </li>
-    </ul>
+  <section>
+    <p class="text-lg text-muted">
+      {{ dateLine }}
+    </p>
+    <h1 class="mt-3 font-display text-[clamp(2.25rem,5.6vw,4.25rem)]/[1.05] font-semibold tracking-tight text-balance text-highlighted">
+      {{ headline.title }}
+    </h1>
+    <p class="mt-5 max-w-[60ch] text-lg text-muted">
+      {{ headline.detail }}
+    </p>
+    <ScheduleChangeCarousel
+      class="mt-8"
+      :notices="notices"
+    />
   </section>
 </template>

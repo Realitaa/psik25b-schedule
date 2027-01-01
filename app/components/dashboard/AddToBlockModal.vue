@@ -14,12 +14,17 @@ const { saving, save } = useAdminData()
 const options = computed(() => [
   ...props.timetable.blocks.map(b => ({ id: b.id, label: b.name, undated: !b.startDate || !b.endDate })),
   { id: 0, label: 'Sepanjang semester', undated: false }
-].map(option => ({
-  ...option,
-  used: props.timetable.periods.some(p => p.subjectId === props.subjectId && (p.blockId || 0) === option.id)
-})))
+].map(({ id, label, undated }) => {
+  const used = props.timetable.periods.some(p => p.subjectId === props.subjectId && (p.blockId || 0) === id)
+  return {
+    value: String(id),
+    label,
+    description: used ? 'Sudah ada' : undated ? 'Isi dulu tanggalnya di halaman Blok' : undefined,
+    disabled: used || undated
+  }
+}))
 
-const selected = ref<number[]>([])
+const selected = ref<string[]>([])
 const times = ref<ClassTimeInput[]>([])
 
 watch(open, (isOpen) => {
@@ -27,10 +32,6 @@ watch(open, (isOpen) => {
   selected.value = []
   times.value = [{ day: 'Senin', ...emptyTime() }]
 })
-
-function toggle(id: number, checked: boolean) {
-  selected.value = checked ? [...selected.value, id] : selected.value.filter(s => s !== id)
-}
 
 function updateTime(index: number, patch: Partial<ClassTimeInput> | TimeAndPlace) {
   times.value = times.value.map((time, i) => i === index ? { ...time, ...patch } : time)
@@ -46,7 +47,7 @@ function addTime() {
 async function submit() {
   const saved = await save(() => $fetch<unknown>('/api/periods', {
     method: 'POST',
-    body: { subjectId: props.subjectId, blockIds: selected.value.map(id => id || null), times: times.value }
+    body: { subjectId: props.subjectId, blockIds: selected.value.map(id => Number(id) || null), times: times.value }
   }), 'Waktu kuliah ditambahkan')
   if (saved) open.value = false
 }
@@ -61,21 +62,13 @@ async function submit() {
     @submit="submit"
   >
     <div class="flex flex-col gap-8">
-      <fieldset class="flex flex-col gap-3">
-        <legend class="mb-3 font-bold text-highlighted">
-          Blok
-        </legend>
-        <UCheckbox
-          v-for="option in options"
-          :key="option.id"
-          size="xl"
-          :label="option.label"
-          :description="option.used ? 'Sudah ada' : option.undated ? 'Isi dulu tanggalnya di halaman Blok' : undefined"
-          :disabled="option.used || option.undated"
-          :model-value="selected.includes(option.id)"
-          @update:model-value="toggle(option.id, $event === true)"
-        />
-      </fieldset>
+      <UCheckboxGroup
+        v-model="selected"
+        legend="Blok"
+        :items="options"
+        size="xl"
+        :ui="{ legend: 'mb-3 font-bold text-highlighted', fieldset: 'gap-y-3' }"
+      />
 
       <fieldset
         v-for="(time, index) in times"

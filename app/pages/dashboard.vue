@@ -26,6 +26,12 @@ function showActiveLink() {
 }
 watch(() => route.path, showActiveLink, { flush: 'post' })
 
+const items = computed(() => links.map(link => ({ label: link.label, to: link.to, active: isActive(link) })))
+const menus = [
+  { orientation: 'horizontal' as const, class: '-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden' },
+  { orientation: 'vertical' as const, class: 'hidden lg:block' }
+]
+
 onMounted(() => {
   showActiveLink()
   load()
@@ -34,24 +40,26 @@ onMounted(() => {
 
 <template>
   <UContainer class="flex flex-col gap-x-12 gap-y-8 pt-4 pb-20 lg:flex-row lg:pt-10">
-    <nav
+    <div
       ref="nav"
-      aria-label="Kelola"
-      class="-mx-4 flex gap-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:w-52 lg:shrink-0 lg:flex-col lg:px-0"
+      class="lg:w-52 lg:shrink-0"
     >
-      <NuxtLink
-        v-for="link in links"
-        :key="link.to"
-        :to="link.to"
-        :aria-current="isActive(link) ? 'page' : undefined"
-        :class="[
-          'shrink-0 rounded-sm px-3 py-2.5 font-semibold',
-          isActive(link) ? 'bg-inverted text-inverted' : 'bg-elevated text-highlighted hover:bg-accented lg:bg-transparent lg:hover:bg-elevated'
-        ]"
-      >
-        {{ link.label }}
-      </NuxtLink>
-    </nav>
+      <UNavigationMenu
+        v-for="menu in menus"
+        :key="menu.orientation"
+        :items="items"
+        :orientation="menu.orientation"
+        color="neutral"
+        aria-label="Kelola"
+        :class="menu.class"
+        :ui="{
+          link: 'text-base font-semibold px-3 py-2.5 data-active:text-inverted data-active:before:bg-inverted',
+          list: 'gap-1 max-lg:flex-none',
+          item: 'max-lg:shrink-0',
+          linkLabel: 'max-lg:overflow-visible'
+        }"
+      />
+    </div>
 
     <div class="min-w-0 flex-1">
       <NuxtPage v-if="data" />

@@ -25,13 +25,13 @@ const emit = defineEmits<{
         :style="{ color: event.color || undefined }"
       />
       <div class="min-w-0 flex-[1_1_14rem] py-1">
-        <button
-          type="button"
-          class="cursor-pointer text-left font-semibold text-highlighted underline underline-offset-4 hover:text-primary"
+        <UButton
+          :label="event.title"
+          color="neutral"
+          variant="link"
+          class="p-0 text-base font-semibold text-highlighted underline underline-offset-4 whitespace-normal text-left"
           @click="emit('preview', event)"
-        >
-          {{ event.title }}
-        </button>
+        />
         <p class="text-muted">
           {{ [showSubject && event.subject?.name, event.kind === 'event' && event.type, formatEventTime(event)].filter(Boolean).join('. ') }}
         </p>

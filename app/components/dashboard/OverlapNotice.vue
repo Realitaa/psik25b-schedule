@@ -14,24 +14,28 @@ const items = computed(() => props.collisions.slice(0, 3).map(({ key, date, slot
 </script>
 
 <template>
-  <div
+  <UAlert
     v-if="items.length"
     role="alert"
-    class="rounded-sm bg-change-soft px-4 py-3 text-highlighted"
+    icon="i-lucide-triangle-alert"
+    title="Bertabrakan dengan kuliah lain. Pilih waktu lain, atau pindahkan kuliah ini dulu:"
+    color="neutral"
+    variant="soft"
+    class="bg-change-soft"
+    :ui="{ icon: 'text-change-text', title: 'text-base font-bold text-change-text', description: 'text-base text-highlighted opacity-100' }"
   >
-    <p class="font-bold text-change-text">
-      Bertabrakan dengan kuliah lain. Pilih waktu lain, atau pindahkan kuliah ini dulu:
-    </p>
-    <ul>
-      <li
-        v-for="item in items"
-        :key="item.key"
-      >
-        {{ item.text }}
-      </li>
-      <li v-if="collisions.length > items.length">
-        dan {{ collisions.length - items.length }} pertemuan lain
-      </li>
-    </ul>
-  </div>
+    <template #description>
+      <ul>
+        <li
+          v-for="item in items"
+          :key="item.key"
+        >
+          {{ item.text }}
+        </li>
+        <li v-if="collisions.length > items.length">
+          dan {{ collisions.length - items.length }} pertemuan lain
+        </li>
+      </ul>
+    </template>
+  </UAlert>
 </template>

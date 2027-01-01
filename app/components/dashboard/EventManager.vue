@@ -88,21 +88,29 @@ const remove = (event: EventSelect) => save(
         @edit="edit"
         @remove="remove"
       />
-      <details
+      <UCollapsible
         v-if="section.past.length"
         class="mt-3"
       >
-        <summary class="w-fit cursor-pointer py-2.5 font-semibold text-muted">
-          Sudah lewat ({{ section.past.length }})
-        </summary>
-        <DashboardEventRows
-          :events="section.past"
-          :show-subject="!subjectId"
-          @preview="preview"
-          @edit="edit"
-          @remove="remove"
+        <UButton
+          :label="`Sudah lewat (${section.past.length})`"
+          color="neutral"
+          variant="ghost"
+          size="xl"
+          trailing-icon="i-lucide-chevron-down"
+          class="group -ml-3 text-muted"
+          :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform' }"
         />
-      </details>
+        <template #content>
+          <DashboardEventRows
+            :events="section.past"
+            :show-subject="!subjectId"
+            @preview="preview"
+            @edit="edit"
+            @remove="remove"
+          />
+        </template>
+      </UCollapsible>
     </section>
 
     <DashboardEventModal

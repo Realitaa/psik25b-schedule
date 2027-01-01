@@ -23,13 +23,9 @@ function update(patch: Partial<TimeAndPlace>) {
       class="sm:col-span-3"
       required
     >
-      <UInput
-        type="time"
-        size="xl"
-        class="w-full"
-        required
+      <TimeField
         :model-value="time.timeStart"
-        @update:model-value="update({ timeStart: String($event) })"
+        @update:model-value="update({ timeStart: $event })"
       />
     </UFormField>
     <UFormField
@@ -37,13 +33,9 @@ function update(patch: Partial<TimeAndPlace>) {
       class="sm:col-span-3"
       required
     >
-      <UInput
-        type="time"
-        size="xl"
-        class="w-full"
-        required
+      <TimeField
         :model-value="time.timeEnd"
-        @update:model-value="update({ timeEnd: String($event) })"
+        @update:model-value="update({ timeEnd: $event })"
       />
     </UFormField>
     <UCheckbox

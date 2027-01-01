@@ -25,13 +25,13 @@ const emit = defineEmits<{
         :style="{ color: event.color || undefined }"
       />
       <div class="min-w-0">
-        <button
-          type="button"
-          class="cursor-pointer text-left text-lg/snug font-semibold text-highlighted underline underline-offset-4 hover:text-primary"
+        <UButton
+          :label="event.title"
+          color="neutral"
+          variant="link"
+          class="p-0 text-lg/snug font-semibold text-highlighted underline underline-offset-4 whitespace-normal text-left"
           @click="emit('openEvent', event)"
-        >
-          {{ event.title }}
-        </button>
+        />
         <p class="mt-0.5 text-muted">
           {{ [showSubject && event.subject?.name, formatEventTime(event)].filter(Boolean).join('. ') }}
         </p>

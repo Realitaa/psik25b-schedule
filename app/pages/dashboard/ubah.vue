@@ -71,9 +71,9 @@ watch([originalDate, classTime], () => {
 }, { immediate: true })
 
 const modes = computed(() => [
-  { value: 'once' as const, title: 'Ubah sekali', text: 'Hanya pertemuan ini. Boleh pindah hari, lebih awal, ganti ruang, atau jadi daring.' },
-  { value: 'always' as const, title: 'Pindah seterusnya', text: `Mulai minggu itu${range.value.end ? ` sampai ${formatShortDate(range.value.end)}` : ''}. Minggu sebelumnya tidak berubah.` },
-  { value: 'cancel' as const, title: 'Tiadakan', text: 'Tidak ada kuliah dan tidak ada pengganti.' }
+  { value: 'once' as const, label: 'Ubah sekali', description: 'Hanya pertemuan ini. Boleh pindah hari, lebih awal, ganti ruang, atau jadi daring.' },
+  { value: 'always' as const, label: 'Pindah seterusnya', description: `Mulai minggu itu${range.value.end ? ` sampai ${formatShortDate(range.value.end)}` : ''}. Minggu sebelumnya tidak berubah.` },
+  { value: 'cancel' as const, label: 'Tiadakan', description: 'Tidak ada kuliah dan tidak ada pengganti.' }
 ])
 
 const input = computed<ClassTimeInput>(() => ({ ...time.value, day: day.value }))
@@ -108,7 +108,7 @@ const preview = computed(() => {
     const before = buildWeek(timetable.value, parseYMD(monday)).filter(s => isMine(s.classTimeId))
     const after = buildWeek(draft.value, parseYMD(monday)).filter(s => isMine(s.classTimeId))
     const live = after.filter(isLiveSlot)
-    const describe = (slots: typeof after) => slots.map(s => `${s.date} ${s.state} ${s.timeStart} ${s.timeEnd} ${formatShortPlace(s)}`).join()
+    const describe = (slots: typeof after) => slots.map(s => `${s.date} ${isLiveSlot(s)} ${s.timeStart} ${s.timeEnd} ${formatShortPlace(s)}`).join()
     return {
       monday,
       label: numbers.has(monday) ? `Minggu ${numbers.get(monday)}` : formatShortDate(monday),
@@ -181,30 +181,14 @@ async function submit() {
           />
         </UFormField>
 
-        <fieldset>
-          <legend class="mb-3 text-lg font-bold text-highlighted">
-            Apa yang berubah?
-          </legend>
-          <div class="flex flex-col gap-1.5">
-            <label
-              v-for="option in modes"
-              :key="option.value"
-              :class="['flex cursor-pointer gap-3.5 rounded-sm px-4 py-3.5', mode === option.value ? 'bg-today' : 'bg-elevated']"
-            >
-              <input
-                v-model="mode"
-                type="radio"
-                name="mode"
-                :value="option.value"
-                class="mt-0.5 size-5 shrink-0 accent-(--ui-text-highlighted)"
-              >
-              <span>
-                <span class="block font-bold text-highlighted">{{ option.title }}</span>
-                <span class="text-toned">{{ option.text }}</span>
-              </span>
-            </label>
-          </div>
-        </fieldset>
+        <URadioGroup
+          v-model="mode"
+          legend="Apa yang berubah?"
+          :items="modes"
+          variant="card"
+          size="xl"
+          :ui="{ legend: 'mb-3 text-lg font-bold text-highlighted', label: 'font-bold' }"
+        />
 
         <fieldset
           v-if="mode !== 'cancel'"
@@ -218,12 +202,8 @@ async function submit() {
             label="Tanggal"
             required
           >
-            <UInput
+            <DateField
               v-model="newDate"
-              type="date"
-              size="xl"
-              class="w-full"
-              required
             />
           </UFormField>
           <UFormField

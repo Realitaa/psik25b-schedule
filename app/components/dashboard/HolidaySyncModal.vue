@@ -22,19 +22,22 @@ watch(open, (isOpen) => {
 })
 
 const groups = computed(() => [
-  { title: 'Belum ada di sini', items: props.differences.filter(d => d.kind === 'added') },
-  { title: 'Berbeda dari sumber', items: props.differences.filter(d => d.kind === 'changed') },
-  { title: 'Sudah tidak ada di sumber', items: props.differences.filter(d => d.kind === 'removed') }
-].filter(group => group.items.length))
+  { title: 'Belum ada di sini', kind: 'added' },
+  { title: 'Berbeda dari sumber', kind: 'changed' },
+  { title: 'Sudah tidak ada di sumber', kind: 'removed' }
+].map(({ title, kind }) => ({
+  title,
+  items: props.differences.filter(d => d.kind === kind).map(d => ({
+    value: d.date,
+    label: `${getDayName(d.date)}, ${formatShortDate(d.date)}: ${(d.incoming || d.current)!.name}`,
+    description: describe(d)
+  }))
+})).filter(group => group.items.length))
 
 function describe({ kind, current, incoming }: HolidayDifference) {
   if (kind === 'removed') return 'Centang untuk menghapusnya.'
   if (kind === 'changed') return `Sekarang: ${formatHolidayName(current!)} (oleh ${current!.by}). Centang untuk menggantinya.`
   return incoming!.type === 'leave' ? 'Cuti bersama' : 'Libur nasional'
-}
-
-function toggle(date: string, checked: boolean) {
-  selected.value = checked ? [...selected.value, date] : selected.value.filter(d => d !== date)
 }
 
 async function submit() {
@@ -58,24 +61,15 @@ async function submit() {
     @submit="submit"
   >
     <div class="flex flex-col gap-8">
-      <fieldset
+      <UCheckboxGroup
         v-for="group in groups"
         :key="group.title"
-        class="flex flex-col gap-4"
-      >
-        <legend class="mb-4 font-bold text-highlighted">
-          {{ group.title }} ({{ group.items.length }})
-        </legend>
-        <UCheckbox
-          v-for="item in group.items"
-          :key="item.date"
-          size="xl"
-          :label="`${getDayName(item.date)}, ${formatShortDate(item.date)}: ${(item.incoming || item.current)!.name}`"
-          :description="describe(item)"
-          :model-value="selected.includes(item.date)"
-          @update:model-value="toggle(item.date, $event === true)"
-        />
-      </fieldset>
+        v-model="selected"
+        :legend="`${group.title} (${group.items.length})`"
+        :items="group.items"
+        size="xl"
+        :ui="{ legend: 'mb-3 font-bold text-highlighted', fieldset: 'gap-y-3' }"
+      />
     </div>
   </FormModal>
 </template>

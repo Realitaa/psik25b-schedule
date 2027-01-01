@@ -6,23 +6,20 @@ defineProps<{
 </script>
 
 <template>
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-    <div class="min-w-0">
-      <h1 class="font-display text-[clamp(2rem,4vw,2.625rem)]/[1.1] font-semibold tracking-tight text-highlighted">
-        {{ title }}
-      </h1>
-      <p
-        v-if="description"
-        class="mt-2 max-w-[65ch] text-lg text-muted"
-      >
-        {{ description }}
-      </p>
-    </div>
-    <div
+  <UPageHeader
+    :title="title"
+    :description="description"
+    :ui="{
+      root: 'mb-8 border-b-0 py-0',
+      title: 'font-display text-[clamp(2rem,4vw,2.625rem)]/[1.1] font-semibold tracking-tight',
+      description: 'mt-2 max-w-[65ch]'
+    }"
+  >
+    <template
       v-if="$slots.default"
-      class="flex flex-wrap gap-2"
+      #links
     >
       <slot />
-    </div>
-  </header>
+    </template>
+  </UPageHeader>
 </template>

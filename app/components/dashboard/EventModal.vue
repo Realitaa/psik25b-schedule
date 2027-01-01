@@ -26,7 +26,8 @@ const form = reactive({
   icon: 'i-lucide-info',
   title: '',
   description: '',
-  deadline: '', // YYYY-MM-DDTHH:MM, WIB
+  deadlineDate: '', // WIB
+  deadlineTime: '23:59',
   eventDate: '',
   timeStart: '',
   timeEnd: '',
@@ -34,42 +35,6 @@ const form = reactive({
 })
 const loadingDescription = ref(false)
 const descriptionFailed = ref(false)
-
-const availableIcons = [
-  'i-lucide-info',
-  'i-lucide-file-text',
-  'i-lucide-clipboard-check',
-  'i-lucide-bell',
-  'i-lucide-calendar',
-  'i-lucide-megaphone',
-  'i-lucide-bookmark',
-  'i-lucide-book-open',
-  'i-lucide-code-2',
-  'i-lucide-presentation',
-  'i-lucide-alert-circle',
-  'i-lucide-check-circle-2',
-  'i-lucide-clock',
-  'i-lucide-video',
-  'i-lucide-link',
-  'i-lucide-award',
-  'i-lucide-sparkles',
-  'i-lucide-pin',
-  'i-lucide-flag',
-  'i-lucide-layers'
-]
-
-const colorPalette = [
-  '#3b82f6', // Blue
-  '#06b6d4', // Cyan
-  '#10b981', // Emerald
-  '#f59e0b', // Amber
-  '#ef4444', // Red
-  '#ec4899', // Pink
-  '#8b5cf6', // Purple
-  '#6366f1', // Indigo
-  '#14b8a6', // Teal
-  '#64748b' // Slate
-]
 
 const kindItems = (Object.keys(EVENT_KINDS) as EventKind[]).map(value => ({ value, label: EVENT_KINDS[value].label }))
 
@@ -111,7 +76,8 @@ watch(open, async (isOpen) => {
     subjectId: event?.subjectId ?? props.defaults.subjectId ?? props.timetable.subjects[0]?.id,
     title: event?.title || '',
     description: '',
-    deadline: toWibInput(event?.endDate),
+    deadlineDate: toWibInput(event?.endDate).slice(0, 10),
+    deadlineTime: toWibInput(event?.endDate).slice(11) || '23:59',
     eventDate: event?.eventDate || '',
     timeStart: event?.timeStart || '',
     timeEnd: event?.timeEnd || '',
@@ -144,7 +110,8 @@ const nextMeeting = computed(() => open.value
 
 function useNextMeeting() {
   const meeting = nextMeeting.value!
-  form.deadline = `${meeting.date}T${meeting.timeStart}`
+  form.deadlineDate = meeting.date
+  form.deadlineTime = meeting.timeStart
   form.eventDate = meeting.date
   form.timeStart = meeting.timeStart
   form.timeEnd = meeting.timeEnd
@@ -166,7 +133,7 @@ async function submit() {
     color: form.color,
     icon: form.icon,
     title: form.title,
-    endDate: !isEvent && form.deadline ? new Date(`${form.deadline}:00+07:00`).toISOString() : null,
+    endDate: !isEvent && form.deadlineDate ? new Date(`${form.deadlineDate}T${form.deadlineTime || '23:59'}:00+07:00`).toISOString() : null,
     eventDate: isEvent ? form.eventDate || null : null,
     timeStart: isEvent ? form.timeStart || null : null,
     timeEnd: isEvent ? form.timeEnd || null : null,
@@ -233,28 +200,18 @@ async function submit() {
           class="col-span-full"
           required
         >
-          <UInput
+          <DateField
             v-model="form.eventDate"
-            type="date"
-            size="xl"
-            class="w-full"
-            required
           />
         </UFormField>
         <UFormField label="Mulai">
-          <UInput
+          <TimeField
             v-model="form.timeStart"
-            type="time"
-            size="xl"
-            class="w-full"
           />
         </UFormField>
         <UFormField label="Selesai">
-          <UInput
+          <TimeField
             v-model="form.timeEnd"
-            type="time"
-            size="xl"
-            class="w-full"
           />
         </UFormField>
         <UFormField
@@ -268,18 +225,23 @@ async function submit() {
           />
         </UFormField>
       </div>
-      <UFormField
+      <div
         v-else
-        :label="form.kind === 'task' ? 'Batas waktu (WIB)' : 'Tampil sampai (WIB)'"
-        help="Kosongkan bila tidak ada batasnya"
+        class="grid grid-cols-2 gap-4"
       >
-        <UInput
-          v-model="form.deadline"
-          type="datetime-local"
-          size="xl"
-          class="w-full"
-        />
-      </UFormField>
+        <UFormField
+          :label="form.kind === 'task' ? 'Batas waktu' : 'Tampil sampai'"
+          help="Kosong: tanpa batas"
+        >
+          <DateField
+            v-model="form.deadlineDate"
+            clearable
+          />
+        </UFormField>
+        <UFormField label="Jam (WIB)">
+          <TimeField v-model="form.deadlineTime" />
+        </UFormField>
+      </div>
       <UButton
         v-if="nextMeeting"
         :label="`Pakai pertemuan berikutnya: ${getDayName(nextMeeting.date)}, ${formatShortDate(nextMeeting.date)}, ${formatClock(nextMeeting.timeStart)}`"
@@ -316,91 +278,26 @@ async function submit() {
         </UFormField>
         <UPopover>
           <UButton
+            label="Warna dan ikon"
             color="neutral"
             variant="outline"
             size="xl"
-            class="shrink-0"
-            title="Atur Warna & Ikon Badge"
+            trailing-icon="i-lucide-chevron-down"
           >
-            <div
-              class="size-5 rounded flex items-center justify-center shrink-0 border border-neutral-300 dark:border-neutral-700"
-              :style="{ backgroundColor: `${form.color}20`, color: form.color }"
-            >
+            <template #leading>
               <UIcon
-                :name="form.icon || 'i-lucide-bell'"
-                class="size-3.5"
+                :name="form.icon"
+                class="size-5"
+                :style="{ color: form.color }"
               />
-            </div>
-            <span class="text-xs font-medium hidden sm:inline">Warna & Ikon</span>
-            <UIcon
-              name="i-lucide-chevron-down"
-              class="size-3 text-muted"
-            />
+            </template>
           </UButton>
-
           <template #content>
-            <div class="p-3.5 w-72 space-y-3.5">
-              <!-- Color Selector -->
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-highlighted">Warna Badge</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] font-mono uppercase text-muted">{{ form.color }}</span>
-                    <input
-                      v-model="form.color"
-                      type="color"
-                      class="size-5 rounded cursor-pointer border border-neutral-300 dark:border-neutral-700 bg-transparent p-0"
-                      title="Pilih warna kustom"
-                    >
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button
-                    v-for="c in colorPalette"
-                    :key="c"
-                    type="button"
-                    class="size-6 rounded-full border flex items-center justify-center"
-                    :style="{ backgroundColor: c, borderColor: form.color === c ? '#ffffff' : 'transparent' }"
-                    :class="form.color === c ? 'ring-2 ring-primary ring-offset-1 dark:ring-offset-neutral-900' : ''"
-                    @click="form.color = c"
-                  >
-                    <UIcon
-                      v-if="form.color === c"
-                      name="i-lucide-check"
-                      class="size-3 text-white drop-shadow-xs"
-                    />
-                  </button>
-                </div>
-              </div>
-
-              <!-- Icon Grid Selector -->
-              <div class="space-y-2 pt-2 border-t border-subtle">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-highlighted">Ikon Badge</span>
-                  <span class="text-[10px] text-muted">Pilih ikon visual</span>
-                </div>
-                <div class="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto p-1 rounded-lg bg-neutral-100 dark:bg-neutral-900/50">
-                  <button
-                    v-for="ic in availableIcons"
-                    :key="ic"
-                    type="button"
-                    :class="[
-                      'size-8 rounded-lg flex items-center justify-center transition-all',
-                      form.icon === ic
-                        ? 'bg-white dark:bg-neutral-800 shadow-xs ring-1 ring-primary'
-                        : 'hover:bg-neutral-200 dark:hover:bg-neutral-800/60 opacity-80 hover:opacity-100'
-                    ]"
-                    :style="form.icon === ic ? { color: form.color } : {}"
-                    @click="form.icon = ic"
-                  >
-                    <UIcon
-                      :name="ic"
-                      class="size-4"
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <DashboardEventStyleFields
+              v-model:color="form.color"
+              v-model:icon="form.icon"
+              class="w-80 max-w-full p-4"
+            />
           </template>
         </UPopover>
       </div>

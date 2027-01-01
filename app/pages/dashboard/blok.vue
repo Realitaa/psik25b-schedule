@@ -214,25 +214,17 @@ const rows = computed(() => timetable.value.subjects.flatMap((subject) => {
             label="Mulai"
             required
           >
-            <UInput
+            <DateField
               v-model="form.startDate"
-              type="date"
-              size="xl"
-              class="w-full"
-              required
             />
           </UFormField>
           <UFormField
             label="Selesai"
             required
           >
-            <UInput
+            <DateField
               v-model="form.endDate"
-              type="date"
               :min="form.startDate"
-              size="xl"
-              class="w-full"
-              required
             />
           </UFormField>
         </div>

@@ -64,17 +64,25 @@ const sections = computed(() => [
           @open-event="emit('openEvent', $event)"
         />
       </div>
-      <details v-if="past.length">
-        <summary class="w-fit cursor-pointer py-2.5 font-semibold text-muted">
-          Sudah lewat ({{ past.length }})
-        </summary>
-        <ScheduleEventItems
-          class="mt-3"
-          :events="past"
-          :show-subject="!subjectId"
-          @open-event="emit('openEvent', $event)"
+      <UCollapsible v-if="past.length">
+        <UButton
+          :label="`Sudah lewat (${past.length})`"
+          color="neutral"
+          variant="ghost"
+          size="xl"
+          trailing-icon="i-lucide-chevron-down"
+          class="group -ml-3 text-muted"
+          :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform' }"
         />
-      </details>
+        <template #content>
+          <ScheduleEventItems
+            class="mt-3"
+            :events="past"
+            :show-subject="!subjectId"
+            @open-event="emit('openEvent', $event)"
+          />
+        </template>
+      </UCollapsible>
     </div>
   </section>
 </template>

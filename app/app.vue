@@ -1,4 +1,6 @@
 <script setup>
+import { id as idLocale } from '@nuxt/ui/locale'
+
 const colorMode = useColorMode()
 
 useHead({
@@ -49,7 +51,7 @@ async function handleLogout() {
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="idLocale">
     <NuxtLoadingIndicator color="var(--ui-primary)" />
     <NuxtPwaManifest />
     <PwaOfflineBanner />
@@ -67,14 +69,12 @@ async function handleLogout() {
         </NuxtLink>
       </template>
 
-      <NuxtLink
-        v-for="link in navLinks"
-        :key="link.to"
-        :to="link.to"
-        class="py-2.5 font-semibold text-highlighted hover:text-primary"
-      >
-        {{ link.label }}
-      </NuxtLink>
+      <UNavigationMenu
+        :items="navLinks"
+        variant="link"
+        color="neutral"
+        :ui="{ link: 'text-base font-semibold text-highlighted' }"
+      />
 
       <template #right>
         <UColorModeButton size="lg" />

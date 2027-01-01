@@ -56,22 +56,19 @@ async function submit() {
         label="Pertemuan pertama"
         :help="startHint"
       >
-        <UInput
+        <DateField
           v-model="startDate"
-          type="date"
-          size="xl"
-          class="w-full"
+          clearable
         />
       </UFormField>
       <UFormField
         label="Pertemuan terakhir"
         :help="endHint"
       >
-        <UInput
+        <DateField
           v-model="endDate"
-          type="date"
-          size="xl"
-          class="w-full"
+          :min="startDate"
+          clearable
         />
       </UFormField>
     </div>

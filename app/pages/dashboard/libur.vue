@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TableColumn } from '@nuxt/ui'
 import type { HolidayDifference, HolidaySelect } from '#shared/types'
 import { formatIndonesianDateTime, formatYMDDate } from '#shared/utils/date'
 import { formatShortDate, getDayName } from '#shared/utils/week'
@@ -18,6 +19,13 @@ const years = computed(() => [...new Set([
   ...overview.value.holidays.map(h => Number(h.date.slice(0, 4)))
 ])].sort())
 const holidays = computed(() => overview.value.holidays.filter(h => h.date.startsWith(`${year.value}-`)))
+
+const columns: TableColumn<HolidaySelect>[] = [
+  { accessorKey: 'date', header: 'Tanggal', meta: { class: { td: 'sm:whitespace-nowrap' } } },
+  { accessorKey: 'name', header: 'Nama' },
+  { accessorKey: 'by', header: 'Oleh', meta: { class: { th: 'max-md:hidden', td: 'max-md:hidden' } } },
+  { id: 'actions', header: '' }
+]
 
 const showForm = ref(false)
 const editing = ref<HolidaySelect | null>(null)
@@ -114,85 +122,44 @@ async function checkSource() {
       />
     </div>
 
-    <p
-      v-if="holidays.length === 0"
-      class="text-muted"
+    <UTable
+      :data="holidays"
+      :columns="columns"
+      :empty="`Belum ada hari libur di ${year}. Sinkronkan untuk mengambilnya dari sumber.`"
+      :meta="{ class: { tr: row => row.original.date < today ? 'opacity-65' : '' } }"
+      :ui="{ th: 'text-base font-medium text-muted', td: 'text-base text-highlighted whitespace-normal py-1.5' }"
     >
-      Belum ada hari libur di {{ year }}. Sinkronkan untuk mengambilnya dari sumber.
-    </p>
-    <table
-      v-else
-      class="w-full text-left max-md:block"
-    >
-      <thead class="max-md:sr-only">
-        <tr class="text-muted">
-          <th
-            scope="col"
-            class="w-40 py-2 pr-4 pl-4 font-medium"
-          >
-            Tanggal
-          </th>
-          <th
-            scope="col"
-            class="py-2 pr-4 font-medium"
-          >
-            Nama
-          </th>
-          <th
-            scope="col"
-            class="py-2 pr-4 font-medium"
-          >
-            Oleh
-          </th>
-          <th scope="col">
-            <span class="sr-only">Tindakan</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody class="max-md:flex max-md:flex-col max-md:gap-1.5">
-        <tr
-          v-for="holiday in holidays"
-          :key="holiday.id"
-          :class="[
-            'border-t border-default max-md:flex max-md:flex-col max-md:rounded-sm max-md:border-0 max-md:bg-elevated max-md:py-3 max-md:pr-1.5 max-md:pl-4',
-            { 'text-muted': holiday.date < today }
-          ]"
-        >
-          <td class="py-1.5 pr-4 md:pl-4">
-            {{ getDayName(holiday.date) }}, {{ formatShortDate(holiday.date) }}
-          </td>
-          <td class="py-1.5 pr-4 max-md:-order-1 max-md:py-0">
-            <span :class="['font-semibold', { 'text-highlighted': holiday.date >= today }]">{{ holiday.name }}</span>
-            <span
-              v-if="holiday.type === 'leave'"
-              class="text-muted"
-            > (cuti bersama)</span>
-          </td>
-          <td class="py-1.5 pr-4 wrap-anywhere max-md:py-0">
-            <span class="text-muted md:hidden">Oleh </span>{{ holiday.by }}
-          </td>
-          <td class="py-1.5">
-            <div class="flex max-md:-ml-3 md:justify-end">
-              <UButton
-                label="Ubah"
-                :aria-label="`Ubah ${holiday.name}, ${formatShortDate(holiday.date)}`"
-                color="neutral"
-                variant="ghost"
-                size="xl"
-                @click="edit(holiday)"
-              />
-              <DashboardConfirmButton
-                label="Hapus"
-                :title="`Hapus ${holiday.name}?`"
-                :description="holiday.source ? 'Sinkronisasi berikutnya akan menawarkannya lagi.' : 'Ini tidak bisa dibatalkan.'"
-                confirm-label="Hapus"
-                @confirm="remove(holiday.id)"
-              />
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <template #date-cell="{ row }">
+        {{ getDayName(row.original.date) }}, {{ formatShortDate(row.original.date) }}
+      </template>
+      <template #name-cell="{ row }">
+        <span class="font-semibold">{{ row.original.name }}</span>
+        <span
+          v-if="row.original.type === 'leave'"
+          class="text-muted"
+        > (cuti bersama)</span>
+        <span class="block text-sm text-muted wrap-anywhere md:hidden">Oleh {{ row.original.by }}</span>
+      </template>
+      <template #actions-cell="{ row }">
+        <div class="flex justify-end max-sm:flex-col">
+          <UButton
+            label="Ubah"
+            :aria-label="`Ubah ${row.original.name}, ${formatShortDate(row.original.date)}`"
+            color="neutral"
+            variant="ghost"
+            size="xl"
+            @click="edit(row.original)"
+          />
+          <DashboardConfirmButton
+            label="Hapus"
+            :title="`Hapus ${row.original.name}?`"
+            :description="row.original.source ? 'Sinkronisasi berikutnya akan menawarkannya lagi.' : 'Ini tidak bisa dibatalkan.'"
+            confirm-label="Hapus"
+            @confirm="remove(row.original.id)"
+          />
+        </div>
+      </template>
+    </UTable>
 
     <DashboardHolidayModal
       v-model:open="showForm"
