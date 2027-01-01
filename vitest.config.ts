@@ -1,27 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { defineVitestProject } from '@nuxt/test-utils/config'
-
-// Di Workers, Nitro yang menyediakan impor `.wasm?module`
-const require = createRequire(import.meta.url)
-const wasmModules = {
-  name: 'wasm-modules',
-  enforce: 'pre' as const,
-  resolveId: (id: string) => id.endsWith('.wasm?module') ? `\0${id}` : undefined,
-  load(id: string) {
-    if (!id.startsWith('\0') || !id.endsWith('.wasm?module')) return
-    const bytes = readFileSync(require.resolve(id.slice(1, -'?module'.length)), 'base64')
-    return `export default new WebAssembly.Module(Buffer.from('${bytes}', 'base64'))`
-  }
-}
 
 export default defineConfig({
   test: {
     projects: [
       {
-        plugins: [wasmModules],
         test: {
           name: 'unit',
           include: [
@@ -32,6 +16,8 @@ export default defineConfig({
         },
         resolve: {
           alias: {
+            'argon2-wasm-edge/wasm/argon2.wasm?module': fileURLToPath(new URL('./test/helpers/wasm/argon2.ts', import.meta.url)),
+            'argon2-wasm-edge/wasm/blake2b.wasm?module': fileURLToPath(new URL('./test/helpers/wasm/blake2b.ts', import.meta.url)),
             '#shared/types': fileURLToPath(new URL('./shared/types/index.ts', import.meta.url)),
             '#shared/utils/date': fileURLToPath(new URL('./shared/utils/date.ts', import.meta.url)),
             '#shared': fileURLToPath(new URL('./shared', import.meta.url)),
