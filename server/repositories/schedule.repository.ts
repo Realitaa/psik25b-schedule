@@ -78,6 +78,7 @@ export class ScheduleRepository {
 
     const eventsBySchedule = new Map<number, typeof events.$inferSelect[]>()
     for (const ev of eventRows) {
+      if (ev.scheduleId === null) continue
       if (!eventsBySchedule.has(ev.scheduleId)) {
         eventsBySchedule.set(ev.scheduleId, [])
       }

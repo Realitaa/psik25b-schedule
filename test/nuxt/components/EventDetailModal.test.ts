@@ -34,6 +34,12 @@ describe('EventDetailModal Component', () => {
     const mockEvent: EventSelect = {
       id: 10,
       scheduleId: 1,
+      subjectId: 1,
+      kind: 'task' as const,
+      eventDate: null,
+      timeStart: null,
+      timeEnd: null,
+      place: null,
       authorId: 1,
       presetId: null,
       title: 'Tugas Proyek Akhir',

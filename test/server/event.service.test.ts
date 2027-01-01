@@ -44,7 +44,13 @@ describe('EventService Feature Tests', () => {
 
     vi.spyOn(eventRepository, 'create').mockResolvedValue({
       id: 5,
+      subjectId: 1,
       scheduleId: 1,
+      kind: 'task',
+      eventDate: null,
+      timeStart: null,
+      timeEnd: null,
+      place: null,
       authorId: 1,
       presetId: null,
       title: 'Tugas 1',

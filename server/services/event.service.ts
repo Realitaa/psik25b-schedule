@@ -34,6 +34,7 @@ export class EventService {
     if (!schedule) throw new NotFoundException('Jadwal tidak ditemukan')
 
     return await this.eventRepo.create({
+      subjectId: schedule.subjectId,
       scheduleId: dto.scheduleId,
       authorId: dto.authorId || null,
       presetId: dto.presetId || null,

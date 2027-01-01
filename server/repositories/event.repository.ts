@@ -22,7 +22,7 @@ export class EventRepository {
     const allEvents = await db.select().from(events).all()
     if (allEvents.length === 0) return []
 
-    const scheduleIds = [...new Set(allEvents.map(e => e.scheduleId))]
+    const scheduleIds = [...new Set(allEvents.map(e => e.scheduleId).filter((id): id is number => id !== null))]
     const scheduleRows = await db
       .select({ schedule: schedules, subject: subjects })
       .from(schedules)
@@ -50,7 +50,7 @@ export class EventRepository {
     const presetsMap = new Map(allPresets.map(p => [p.id, p]))
 
     return allEvents.map((ev) => {
-      const schedule = schedulesMap.get(ev.scheduleId) || null
+      const schedule = ev.scheduleId ? (schedulesMap.get(ev.scheduleId) || null) : null
       const author = ev.authorId ? (usersMap.get(ev.authorId) || null) : null
       const preset = ev.presetId ? (presetsMap.get(ev.presetId) || null) : null
 
@@ -80,12 +80,14 @@ export class EventRepository {
     }
 
     let schedule = null
-    const schedRow = await db
-      .select({ schedule: schedules, subject: subjects })
-      .from(schedules)
-      .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
-      .where(eq(schedules.id, ev.scheduleId))
-      .get()
+    const schedRow = ev.scheduleId
+      ? await db
+          .select({ schedule: schedules, subject: subjects })
+          .from(schedules)
+          .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
+          .where(eq(schedules.id, ev.scheduleId))
+          .get()
+      : undefined
 
     if (schedRow) {
       schedule = {

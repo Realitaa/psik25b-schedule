@@ -155,7 +155,7 @@ const descriptionSizeMb = computed(() => (descriptionSizeBytes.value / (1024 * 1
 
 watch([open, () => props.event], async ([isOpen, ev]) => {
   if (isOpen && ev) {
-    form.scheduleId = ev.scheduleId
+    form.scheduleId = ev.scheduleId ?? undefined
     form.presetId = ev.presetId || null
     form.type = ev.type || 'Informasi'
     form.color = ev.color || '#3b82f6'

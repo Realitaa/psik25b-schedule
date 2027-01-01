@@ -43,6 +43,31 @@ export const subjectLecturers = sqliteTable('subject_lecturers', {
   primaryKey({ columns: [table.subjectId, table.lecturerId] })
 ])
 
+export const blocks = sqliteTable('blocks', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  academicYearId: integer('academic_year_id').notNull().references(() => academicYears.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  startDate: text('start_date'), // YYYY-MM-DD
+  endDate: text('end_date'), // YYYY-MM-DD
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
+})
+
+// Masa kuliah sebuah mata kuliah di satu blok. Tanggal kosong berarti mengikuti blok,
+// blok kosong berarti sepanjang semester.
+export const subjectPeriods = sqliteTable('subject_periods', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+  blockId: integer('block_id').references(() => blocks.id, { onDelete: 'restrict' }),
+  startDate: text('start_date'), // YYYY-MM-DD
+  endDate: text('end_date'), // YYYY-MM-DD
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
+}, table => [
+  uniqueIndex('subject_periods_unique_idx').on(table.subjectId, table.blockId)
+])
+
+// Satu baris = satu waktu kuliah rutin per minggu.
+// Kolom type, parentScheduleId, status, skippedUntil, dan endDate adalah peninggalan model lama:
+// masih ada supaya versi yang sedang berjalan tidak rusak saat deploy, tetapi tidak lagi dipakai.
 export const schedules = sqliteTable('schedules', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
@@ -58,8 +83,30 @@ export const schedules = sqliteTable('schedules', {
   timeStart: text('time_start').notNull(),
   timeEnd: text('time_end').notNull(),
   endDate: text('end_date'), // ISO timestamp for auto-expiry (temporary_move & one_off)
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  periodId: integer('period_id').references(() => subjectPeriods.id, { onDelete: 'cascade' }),
+  validFrom: text('valid_from'), // YYYY-MM-DD, diisi setelah pindah permanen
+  validUntil: text('valid_until') // YYYY-MM-DD
 })
+
+// Perubahan untuk satu pertemuan: dipindah, ditiadakan, atau kuliah tambahan
+export const scheduleChanges = sqliteTable('schedule_changes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+  scheduleId: integer('schedule_id').references(() => schedules.id, { onDelete: 'cascade' }), // kosong untuk kuliah tambahan
+  kind: text('kind', { enum: ['moved', 'cancelled', 'extra'] }).notNull(),
+  originalDate: text('original_date'), // YYYY-MM-DD, kosong untuk kuliah tambahan
+  newDate: text('new_date'), // YYYY-MM-DD, kosong bila ditiadakan
+  timeStart: text('time_start'),
+  timeEnd: text('time_end'),
+  isOnline: integer('is_online', { mode: 'boolean' }).notNull().default(false),
+  building: text('building'),
+  floor: text('floor'),
+  room: text('room'),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
+}, table => [
+  uniqueIndex('schedule_changes_unique_idx').on(table.scheduleId, table.originalDate)
+])
 
 export const eventPresets = sqliteTable('event_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -71,7 +118,9 @@ export const eventPresets = sqliteTable('event_presets', {
 
 export const events = sqliteTable('events', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  scheduleId: integer('schedule_id').notNull().references(() => schedules.id, { onDelete: 'cascade' }),
+  subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+  scheduleId: integer('schedule_id').references(() => schedules.id, { onDelete: 'set null' }), // peninggalan model lama
+  kind: text('kind', { enum: ['task', 'event', 'info'] }).notNull().default('info'),
   authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
   presetId: integer('preset_id').references(() => eventPresets.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
@@ -79,7 +128,11 @@ export const events = sqliteTable('events', {
   type: text('type'), // e.g. "Tugas", "Informasi", "Ujian"
   color: text('color'), // e.g. "#3b82f6"
   icon: text('icon'), // e.g. "i-lucide-info"
-  endDate: text('end_date'), // ISO timestamp string or null
+  endDate: text('end_date'), // ISO timestamp: batas waktu tugas, atau kapan info berhenti tampil
+  eventDate: text('event_date'), // YYYY-MM-DD, hanya untuk event
+  timeStart: text('time_start'),
+  timeEnd: text('time_end'),
+  place: text('place'),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 
@@ -95,6 +148,12 @@ export type SubjectInsert = typeof subjects.$inferInsert
 export type SubjectLecturerSelect = typeof subjectLecturers.$inferSelect
 
 export type ScheduleInsert = typeof schedules.$inferInsert
+
+export type BlockInsert = typeof blocks.$inferInsert
+
+export type SubjectPeriodInsert = typeof subjectPeriods.$inferInsert
+
+export type ScheduleChangeInsert = typeof scheduleChanges.$inferInsert
 
 export type EventPresetInsert = typeof eventPresets.$inferInsert
 
