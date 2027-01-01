@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { ROLE_LABELS, currentPasswordSchema, nameSchema, newPasswordSchema } from '#shared/utils/account'
 import { getApiErrorMessage } from '~/utils/error'
+import { createLoginKey } from '~/utils/login-key'
 
 const { user, fetch: refreshSession } = useUserSession()
 const { saving, save } = useAdminData()
@@ -25,7 +26,11 @@ const password = reactive({ currentPassword: '', newPassword: '', confirmation: 
 
 async function savePassword() {
   const { currentPassword, newPassword } = password
-  const saved = await save(() => $fetch('/api/account/password', { method: 'PUT', body: { currentPassword, newPassword } }), 'Password diganti')
+  const { username } = user.value!
+  const saved = await save(async () => await $fetch('/api/account/password', {
+    method: 'PUT',
+    body: { currentKey: await createLoginKey(username, currentPassword), newKey: await createLoginKey(username, newPassword) }
+  }), 'Password diganti')
   if (saved) Object.assign(password, { currentPassword: '', newPassword: '', confirmation: '' })
 }
 
@@ -41,7 +46,8 @@ const toast = useToast()
 async function deleteAccount() {
   deleting.value = true
   try {
-    await $fetch('/api/account/delete', { method: 'POST', body: { password: deletePassword.value } })
+    const loginKey = await createLoginKey(user.value!.username, deletePassword.value)
+    await $fetch('/api/account/delete', { method: 'POST', body: { loginKey } })
     showDelete.value = false
     await refreshSession()
     toast.add({ title: 'Akun dihapus', color: 'success' })

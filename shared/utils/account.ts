@@ -13,5 +13,8 @@ export const currentPasswordSchema = z.string('Password saat ini wajib diisi')
   .min(1, 'Password saat ini wajib diisi')
   .max(128, 'Password salah')
 
+/** 32 byte dalam base64url, hasil Argon2id di browser */
+export const loginKeySchema = z.string('Password belum diproses').regex(/^[\w-]{43}$/, 'Password belum diproses. Muat ulang halaman, lalu coba lagi.')
+
 export const usernameSchema = z.string('Username wajib diisi').trim()
   .regex(/^[a-z0-9._-]{3,32}$/, 'Username 3-32 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung')

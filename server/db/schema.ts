@@ -5,7 +5,7 @@ import type { PushTopic } from '#shared/types'
 export const users = sqliteTable('users', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   username: text('username').notNull().unique(),
-  password: text('password').notNull(),
+  password: text('password').notNull(), // verifier dari kunci login, lihat server/lib/login-key.ts
   name: text('name'),
   role: text('role', { enum: ['superadmin', 'admin'] }).notNull().default('admin'),
   sessionVersion: integer('session_version').notNull().default(0), // naik saat password diganti, supaya sesi lama tidak berlaku
@@ -151,6 +151,13 @@ export const holidaySyncs = sqliteTable('holiday_syncs', {
   changes: integer('changes').notNull().default(0),
   authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
   syncedAt: text('synced_at').notNull() // ISO timestamp
+})
+
+// Percobaan login, untuk menahan tebakan password
+export const loginAttempts = sqliteTable('login_attempts', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  resetAt: integer('reset_at').notNull() // epoch ms
 })
 
 // Perangkat yang menerima notifikasi push. Tidak terkait akun, karena mahasiswa tidak punya akun.

@@ -1,6 +1,6 @@
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, like, sql } from 'drizzle-orm'
 import { users, type UserSelect } from '../db/schema'
-import type { AdminSelect, CreateAdminDTO } from '#shared/types'
+import type { AdminSelect } from '#shared/types'
 
 const publicColumns = {
   id: users.id,
@@ -12,7 +12,7 @@ const publicColumns = {
 
 export class UserRepository {
   async findByUsername(username: string): Promise<UserSelect | undefined> {
-    return await db.select().from(users).where(eq(users.username, username)).get()
+    return await db.select().from(users).where(sql`lower(${users.username}) = lower(${username.trim()})`).get()
   }
 
   async findById(id: number): Promise<UserSelect | undefined> {
@@ -29,7 +29,20 @@ export class UserRepository {
     return Boolean(await db.select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).get())
   }
 
-  async createAdmin(data: CreateAdminDTO): Promise<AdminSelect> {
+  /** Akun dari sebelum kunci login dipakai tidak bisa masuk lagi, jadi tidak dihitung */
+  async hasUsableSuperadmin(): Promise<boolean> {
+    return Boolean(await db.select({ id: users.id }).from(users)
+      .where(and(eq(users.role, 'superadmin'), like(users.password, 'v1$%'))).limit(1).get())
+  }
+
+  async saveSuperadmin(data: Pick<UserSelect, 'username' | 'name' | 'password'>): Promise<UserSelect> {
+    const existing = await db.select({ id: users.id }).from(users).where(eq(users.role, 'superadmin')).limit(1).get()
+    return existing
+      ? await db.update(users).set({ ...data, sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, existing.id)).returning().get()
+      : await db.insert(users).values({ ...data, role: 'superadmin' }).returning().get()
+  }
+
+  async createAdmin(data: { name: string, username: string, password: string }): Promise<AdminSelect> {
     return await db.insert(users).values({ ...data, role: 'admin' }).returning(publicColumns).get()
   }
 

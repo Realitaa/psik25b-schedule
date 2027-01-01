@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
+import type { SetupStatus } from '#shared/types'
 import { getApiErrorMessage } from '~/utils/error'
+import { createLoginKey } from '~/utils/login-key'
 
 definePageMeta({
   middleware: 'guest'
@@ -31,21 +33,28 @@ const fields: AuthFormField[] = [
 
 const loading = ref(false)
 
+// Gagal memeriksa berarti formulir login biasa yang tampil
+const { data: setup } = await useAsyncData('setup-status', () => $fetch<SetupStatus>('/api/auth/setup').catch(() => null))
+
+async function enter() {
+  await refreshSession()
+  toast.add({
+    title: 'Berhasil Login',
+    description: 'Selamat datang kembali!',
+    color: 'success'
+  })
+  await router.push('/dashboard')
+}
+
 async function onSubmit(event: FormSubmitEvent<{ username?: string, password?: string }>) {
   loading.value = true
   try {
+    const { username = '', password = '' } = event.data
     await $fetch('/api/auth/login', {
       method: 'POST',
-      body: event.data
+      body: { username, loginKey: await createLoginKey(username, password) }
     })
-
-    await refreshSession()
-    toast.add({
-      title: 'Berhasil Login',
-      description: 'Selamat datang kembali!',
-      color: 'success'
-    })
-    await router.push('/dashboard')
+    await enter()
   } catch (err: unknown) {
     toast.add({
       title: 'Gagal Login',
@@ -61,7 +70,20 @@ async function onSubmit(event: FormSubmitEvent<{ username?: string, password?: s
 <template>
   <div class="min-h-[calc(100vh-12rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
     <UCard class="w-full max-w-md">
+      <UAlert
+        v-if="setup?.needed && !setup.ready"
+        color="warning"
+        variant="soft"
+        icon="i-lucide-triangle-alert"
+        title="Superadmin belum bisa disiapkan"
+        description="USER0_USERNAME dan USER0_PASSWORD belum terbaca di server. Isi keduanya sebagai secret, lalu muat ulang halaman ini."
+      />
+      <SetupForm
+        v-else-if="setup?.needed"
+        @done="enter"
+      />
       <UAuthForm
+        v-else
         title="Masuk ke Akun"
         description="Masukkan kredensial Anda untuk mengakses sistem"
         icon="i-lucide-shield-check"

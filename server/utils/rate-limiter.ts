@@ -28,9 +28,5 @@ export class RateLimiter {
   }
 }
 
-export const loginRateLimiter = new RateLimiter()
 // Longgar, karena satu kelas bisa memakai alamat IP Wi-Fi kampus yang sama
 export const pushRateLimiter = new RateLimiter()
-
-/** Untuk pemeriksaan ulang password di halaman akun */
-export const accountRateLimiter = new RateLimiter()

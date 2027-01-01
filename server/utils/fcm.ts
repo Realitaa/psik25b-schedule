@@ -1,4 +1,5 @@
 import type { PushPayload } from '#shared/types'
+import { readEnv } from './env'
 
 interface ServiceAccount {
   project_id: string
@@ -21,9 +22,8 @@ const TIMEOUT_MS = 10_000
 let cachedToken: { value: string, email: string, expiresAt: number } | null = null
 
 function getServiceAccount(): ServiceAccount | null {
-  const workerEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__
-  const raw = workerEnv?.NUXT_FCM_SERVICE_ACCOUNT || process.env.NUXT_FCM_SERVICE_ACCOUNT
-  if (!raw || typeof raw !== 'string') return null
+  const raw = readEnv('NUXT_FCM_SERVICE_ACCOUNT')
+  if (!raw) return null
   try {
     const account = JSON.parse(raw) as Partial<ServiceAccount>
     if (account.project_id && account.client_email && account.private_key) return account as ServiceAccount

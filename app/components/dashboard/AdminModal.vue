@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { z } from 'zod'
-import type { AdminSelect, CreateAdminDTO } from '#shared/types'
+import type { AdminSelect } from '#shared/types'
 import { nameSchema, newPasswordSchema, usernameSchema } from '#shared/utils/account'
 
 /** create: admin baru, rename: ganti nama, password: buatkan password baru */
 export type AdminModalMode = 'create' | 'rename' | 'password'
+
+/** Password-nya diubah menjadi kunci login sebelum dikirim */
+export interface AdminForm {
+  name: string
+  username: string
+  password: string
+}
 
 const props = defineProps<{
   mode: AdminModalMode
@@ -14,11 +21,11 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{
-  (e: 'submit', form: CreateAdminDTO): void
+  (e: 'submit', form: AdminForm): void
 }>()
 
-const form = reactive<CreateAdminDTO>({ name: '', username: '', password: '' })
-const errors = ref<Partial<Record<keyof CreateAdminDTO, string>>>({})
+const form = reactive<AdminForm>({ name: '', username: '', password: '' })
+const errors = ref<Partial<Record<keyof AdminForm, string>>>({})
 
 watch(open, (isOpen) => {
   if (!isOpen) return
@@ -46,7 +53,7 @@ function submit() {
   const result = schemas[props.mode].safeParse(form)
   errors.value = {}
   if (!result.success) {
-    for (const issue of result.error.issues) errors.value[issue.path[0] as keyof CreateAdminDTO] ??= issue.message
+    for (const issue of result.error.issues) errors.value[issue.path[0] as keyof AdminForm] ??= issue.message
     return
   }
   emit('submit', { ...form, ...result.data })

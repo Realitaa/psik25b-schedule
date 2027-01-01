@@ -1,4 +1,5 @@
 import { pushService } from '../../services/push.service'
+import { loginLimiter } from '../../utils/login-limiter'
 
 const REMINDER_INTERVAL_MINUTES = 5
 
@@ -11,7 +12,10 @@ export default defineTask({
       await pushService.queueReminders(now)
     }
     await pushService.deliver(now)
-    if (now.getMinutes() === 0) await pushService.cleanUp(now)
+    if (now.getMinutes() === 0) {
+      await pushService.cleanUp(now)
+      await loginLimiter.cleanUp(now)
+    }
     return { result: 'ok' }
   }
 })

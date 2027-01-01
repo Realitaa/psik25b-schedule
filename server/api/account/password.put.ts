@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { currentPasswordSchema, newPasswordSchema } from '#shared/utils/account'
+import { loginKeySchema } from '#shared/utils/account'
 import { accountService } from '../../services/account.service'
 import { requireUser, saveSession } from '../../utils/auth'
 import { defineApiHandler } from '../../utils/handler'
 import { validateBody } from '../../utils/request'
 
-const schema = z.object({ currentPassword: currentPasswordSchema, newPassword: newPasswordSchema })
+const schema = z.object({ currentKey: loginKeySchema, newKey: loginKeySchema })
 
 /** Perangkat lain harus masuk lagi, perangkat ini tetap masuk */
 export default defineApiHandler(async (event) => {

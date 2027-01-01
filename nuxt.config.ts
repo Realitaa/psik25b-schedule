@@ -72,8 +72,7 @@ export default defineNuxtConfig({
     preset: import.meta.env.CF_PAGES !== '1' ? 'cloudflare-module' : undefined,
     experimental: {
       asyncContext: true,
-      tasks: true,
-      wasm: true
+      tasks: true
     },
     // Jadwalnya harus sama dengan triggers.crons di wrangler.jsonc
     scheduledTasks: {

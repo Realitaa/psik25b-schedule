@@ -8,9 +8,20 @@ export interface UserSessionPayload {
   role: UserRole
 }
 
+/** `loginKey` dihitung browser dari password. Password-nya sendiri tidak pernah dikirim. */
 export interface LoginDTO {
   username: string
-  password: string
+  loginKey: string
+}
+
+export interface SetupDTO extends LoginDTO {
+  /** Isi USER0_PASSWORD */
+  setupCode: string
+}
+
+export interface SetupStatus {
+  needed: boolean
+  ready: boolean
 }
 
 export interface AdminSelect extends UserSessionPayload {
@@ -20,10 +31,10 @@ export interface AdminSelect extends UserSessionPayload {
 export interface CreateAdminDTO {
   name: string
   username: string
-  password: string
+  loginKey: string
 }
 
 export interface ChangePasswordDTO {
-  currentPassword: string
-  newPassword: string
+  currentKey: string
+  newKey: string
 }

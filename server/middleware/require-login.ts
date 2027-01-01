@@ -1,7 +1,7 @@
 import { requireUser } from '../utils/auth'
 import { defineApiHandler } from '../utils/handler'
 
-const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/logout', '/api/push/device', '/api/push/unregister']
+const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/logout', '/api/auth/setup', '/api/push/device', '/api/push/unregister']
 
 // Semua API yang mengubah data hanya untuk pengurus yang sudah login.
 // Pendaftaran notifikasi terbuka, karena mahasiswa tidak punya akun.

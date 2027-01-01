@@ -6,6 +6,8 @@ import { ForbiddenException, UnauthorizedException } from './exceptions'
 
 type Event = H3Event<EventHandlerRequest>
 
+export const getClientIp = (event: Event) => getRequestHeader(event, 'cf-connecting-ip') || 'lokal'
+
 export const toSessionUser = ({ id, username, name, role }: UserSelect): UserSessionPayload => ({ id, username, name, role })
 
 /** Dipanggil setelah login, ganti nama, dan ganti password */

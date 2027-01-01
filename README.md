@@ -69,7 +69,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 | Delete their own account | ✓ | – |
 | Add, rename, reset the password of, or delete admins | – | ✓ |
 
-There is one superadmin: the first account from the environment variables. It cannot be deleted, so the site always has someone who can manage admins.
+There is one superadmin, set up on the first visit to the login page. It cannot be deleted, so the site always has someone who can manage admins.
 
 ![Timeline of the blocks in one semester](docs/blok.webp)
 
@@ -84,6 +84,8 @@ There is one superadmin: the first account from the environment variables. It ca
 **External data is not trusted blindly.** The holiday API used earlier turned out to return wrong dates for 2027. Holidays are now stored in the database, and an admin reviews every sync before it is applied.
 
 **Access is checked against the database on every change.** A login cookie can outlive the account behind it, so the server looks the account up each time instead of trusting the cookie. Deleting an admin takes effect right away, and changing a password signs out every other device.
+
+**Passwords are hashed in the browser.** Argon2id at a safe strength needs far more than the 10 ms of CPU time that Workers allows on the free plan. So the browser turns the password into a login key with Argon2id, and the server stores only a salted SHA-256 hash of that key. The password never leaves the device, and a leaked database cannot be used to sign in. Since checking a key is cheap, login attempts are limited in D1.
 
 **Notifications go through a queue.** FCM takes one request per device, and Workers limits the requests in one run. Messages are stored in D1 first: the first 40 devices are notified right away, and a job that runs every minute sends the rest, retries failures, and prepares reminders.
 
@@ -100,7 +102,7 @@ There is one superadmin: the first account from the environment variables. It ca
 | App | [Nuxt 4](https://nuxt.com), Vue, TypeScript |
 | Interface | [Nuxt UI 4](https://ui.nuxt.com), [Tailwind CSS 4](https://tailwindcss.com) |
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
-| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id (WebAssembly) |
+| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id in the browser (WebAssembly) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
 | Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |
@@ -134,9 +136,12 @@ Both commands only touch the database on your computer. Admin accounts are kept.
 
 ### Admin accounts
 
-The first time the site runs with an empty `users` table, it creates accounts from the environment variables. `USER0_*` becomes the superadmin, and `USER1_*` and later become regular admins. After that the variables are ignored, so a deleted admin does not come back. The superadmin adds new admins from the **Admin** page in the dashboard.
+A new site has no accounts. Open the login page and it asks you to set up the superadmin:
 
-Change the superadmin's password on the **Akun saya** (My account) page after the first login.
+1. Enter `USER0_USERNAME`, and `USER0_PASSWORD` as the setup code.
+2. Choose the password you will sign in with from then on.
+
+This works only until a superadmin exists. `USER0_PASSWORD` is not the account's password and is not used again. The superadmin adds other admins from the **Admin** page in the dashboard.
 
 ### Start the development server
 
@@ -215,11 +220,11 @@ In **Settings → Variables and Secrets**, with the type **Secret**. Then run th
 | Secret | Needed | Value |
 | :--- | :--- | :--- |
 | `NUXT_APP_SECRET` | Yes | At least 32 random characters, from `openssl rand -base64 32` |
-| `USER0_USERNAME`, `USER0_PASSWORD` | Yes | The superadmin account |
+| `USER0_USERNAME`, `USER0_PASSWORD` | Yes | Used once to set up the superadmin. The password is the setup code |
 | `USER0_NAME` | No | The superadmin's name |
 | `NUXT_FCM_SERVICE_ACCOUNT` | For notifications | The whole service account JSON |
 
-Each deploy applies new database migrations first, then publishes the site. Once the site is up, sign in as the superadmin and change the password.
+Each deploy applies new database migrations first, then publishes the site. Once the site is up, open the login page and set up the superadmin.
 
 GitHub Actions still runs the linter and type checker on every push, but Cloudflare does not wait for them.
 

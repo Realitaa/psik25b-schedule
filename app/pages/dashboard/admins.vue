@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { AdminSelect, CreateAdminDTO } from '#shared/types'
-import type { AdminModalMode } from '~/components/dashboard/AdminModal.vue'
+import type { AdminSelect } from '#shared/types'
+import type { AdminForm, AdminModalMode } from '~/components/dashboard/AdminModal.vue'
 import { formatIndonesianDate } from '#shared/utils/date'
 import { getApiErrorMessage } from '~/utils/error'
+import { createLoginKey } from '~/utils/login-key'
 
 definePageMeta({
   middleware: 'superadmin'
@@ -21,13 +22,15 @@ function show(nextMode: AdminModalMode, admin: AdminSelect | null = null) {
   open.value = true
 }
 
-async function submit({ name, username, password }: CreateAdminDTO) {
+async function submit({ name, username, password }: AdminForm) {
   const id = selected.value?.id
+  // Kunci login bergantung pada username pemiliknya
+  const getKey = () => createLoginKey(selected.value?.username ?? username, password)
   const saved = mode.value === 'create'
-    ? await save<unknown>(() => $fetch('/api/admins', { method: 'POST', body: { name, username, password } }), 'Admin ditambahkan')
+    ? await save<unknown>(async () => await $fetch('/api/admins', { method: 'POST', body: { name, username, loginKey: await getKey() } }), 'Admin ditambahkan')
     : mode.value === 'rename'
       ? await save<unknown>(() => $fetch(`/api/admins/${id}`, { method: 'PUT', body: { name } }), 'Nama disimpan')
-      : await save<unknown>(() => $fetch(`/api/admins/${id}/password`, { method: 'PUT', body: { password } }), 'Password diganti')
+      : await save<unknown>(async () => await $fetch(`/api/admins/${id}/password`, { method: 'PUT', body: { loginKey: await getKey() } }), 'Password diganti')
   if (!saved) return
   open.value = false
   await refresh()

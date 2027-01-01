@@ -1,34 +1,48 @@
-import type { LoginDTO } from '#shared/types'
+import type { LoginDTO, SetupDTO, SetupStatus } from '#shared/types'
 import type { UserSelect } from '../db/schema'
-import { verifyPassword } from '../lib/password'
+import { createVerifier, isSameSecret, verifyLoginKey } from '../lib/login-key'
 import { userRepository, type UserRepository } from '../repositories/user.repository'
-import { UnauthorizedException } from '../utils/exceptions'
-import { loginRateLimiter, type RateLimiter } from '../utils/rate-limiter'
+import { readEnv } from '../utils/env'
+import { ForbiddenException, UnauthorizedException, ValidationException } from '../utils/exceptions'
+import { loginLimiter, type LoginLimiter } from '../utils/login-limiter'
 
 export class AuthService {
   constructor(
-    private userRepo: UserRepository = userRepository,
-    private rateLimiter: RateLimiter = loginRateLimiter
+    private readonly userRepo: UserRepository = userRepository,
+    private readonly limiter: LoginLimiter = loginLimiter
   ) {}
 
-  async authenticate(data: LoginDTO): Promise<UserSelect> {
-    // Check rate limit per username to prevent brute-force attacks
-    this.rateLimiter.check(data.username, 5, 60 * 1000)
-
-    const user = await this.userRepo.findByUsername(data.username)
-    if (!user) {
-      throw new UnauthorizedException()
-    }
-
-    const isValidPassword = await verifyPassword(data.password, user.password)
-    if (!isValidPassword) {
-      throw new UnauthorizedException()
-    }
-
-    // Successful login resets rate limit counter for this username
-    this.rateLimiter.reset(data.username)
-
+  async authenticate({ username, loginKey }: LoginDTO, ip: string): Promise<UserSelect> {
+    await this.limiter.checkLogin(username, ip)
+    const user = await this.userRepo.findByUsername(username)
+    if (!user || !await verifyLoginKey(loginKey, user.password)) throw new UnauthorizedException()
+    await this.limiter.clearLogin(username, ip)
     return user
+  }
+
+  /** `ready` bernilai false bila USER0_* belum diisi di server */
+  async getSetupStatus(): Promise<SetupStatus> {
+    const needed = !await this.userRepo.hasUsableSuperadmin()
+    return { needed, ready: Boolean(readEnv('USER0_USERNAME') && readEnv('USER0_PASSWORD')) }
+  }
+
+  /** Membuat superadmin pertama. USER0_PASSWORD hanya menjadi kode pembuka, bukan password akunnya. */
+  async setUpSuperadmin({ username, setupCode, loginKey }: SetupDTO, ip: string): Promise<UserSelect> {
+    if (await this.userRepo.hasUsableSuperadmin()) throw new ForbiddenException('Superadmin sudah ada. Silakan masuk.')
+    const expectedUsername = readEnv('USER0_USERNAME')?.trim()
+    const expectedCode = readEnv('USER0_PASSWORD')
+    if (!expectedUsername || !expectedCode) throw new ValidationException('USER0_USERNAME dan USER0_PASSWORD belum diisi di server')
+
+    await this.limiter.checkSetup(ip)
+    const isCodeRight = await isSameSecret(setupCode, expectedCode)
+    if (!isCodeRight || username.toLowerCase() !== expectedUsername.toLowerCase()) {
+      throw new UnauthorizedException('Username atau kode pembuka salah')
+    }
+    return await this.userRepo.saveSuperadmin({
+      username: expectedUsername,
+      name: readEnv('USER0_NAME')?.trim() || expectedUsername,
+      password: await createVerifier(loginKey)
+    })
   }
 }
 
