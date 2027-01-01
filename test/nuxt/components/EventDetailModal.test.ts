@@ -7,7 +7,6 @@ describe('EventDetailModal Component', () => {
   it('should render event metadata and description when open is true', async () => {
     const mockEvent: EventSelect = {
       id: 10,
-      scheduleId: 1,
       subjectId: 1,
       kind: 'task' as const,
       eventDate: null,

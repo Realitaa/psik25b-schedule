@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns } from 'drizzle-orm'
+import { eq, getTableColumns } from 'drizzle-orm'
 import {
   blocks,
   scheduleChanges,
@@ -31,9 +31,6 @@ const classTimeColumns = {
   validFrom: schedules.validFrom,
   validUntil: schedules.validUntil
 }
-
-// Baris selain 'regular' adalah peninggalan model lama dan sudah disalin ke schedule_changes
-const isClassTime = eq(schedules.type, 'regular')
 
 export class TimetableRepository {
   // Blok
@@ -92,11 +89,11 @@ export class TimetableRepository {
   async findClassTimes(academicYearId: number): Promise<ClassTimeSelect[]> {
     return await db.select(classTimeColumns).from(schedules)
       .innerJoin(subjects, eq(schedules.subjectId, subjects.id))
-      .where(and(eq(subjects.academicYearId, academicYearId), isClassTime)).all()
+      .where(eq(subjects.academicYearId, academicYearId)).all()
   }
 
   async findClassTimeById(id: number): Promise<ClassTimeSelect | undefined> {
-    return await db.select(classTimeColumns).from(schedules).where(and(eq(schedules.id, id), isClassTime)).get()
+    return await db.select(classTimeColumns).from(schedules).where(eq(schedules.id, id)).get()
   }
 
   async createClassTimes(period: SubjectPeriodSelect, times: ClassTimeInput[]): Promise<ClassTimeSelect[]> {

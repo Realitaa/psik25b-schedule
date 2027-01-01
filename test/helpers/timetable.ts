@@ -61,7 +61,6 @@ export function makeEvent(overrides: Partial<EventSelect>): EventSelect {
   return {
     id: 1,
     subjectId: 1,
-    scheduleId: null,
     kind: 'event',
     authorId: null,
     presetId: null,

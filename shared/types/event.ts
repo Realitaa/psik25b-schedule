@@ -12,7 +12,6 @@ export type EventKind = 'task' | 'event' | 'info'
 export interface EventSelect {
   id: number
   subjectId: number
-  scheduleId: number | null
   kind: EventKind
   authorId: number | null
   presetId: number | null

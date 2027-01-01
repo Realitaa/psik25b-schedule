@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, primaryKey, uniqueIndex, index, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey, uniqueIndex, index } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 import type { PushTopic } from '#shared/types'
 
@@ -67,16 +67,11 @@ export const subjectPeriods = sqliteTable('subject_periods', {
   uniqueIndex('subject_periods_unique_idx').on(table.subjectId, table.blockId)
 ])
 
-// Satu baris = satu waktu kuliah rutin per minggu.
-// Kolom type, parentScheduleId, status, skippedUntil, dan endDate adalah peninggalan model lama:
-// masih ada supaya versi yang sedang berjalan tidak rusak saat deploy, tetapi tidak lagi dipakai.
+// Satu baris = satu waktu kuliah rutin per minggu
 export const schedules = sqliteTable('schedules', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
-  type: text('type', { enum: ['regular', 'temporary_move', 'one_off'] }).notNull().default('regular'),
-  parentScheduleId: integer('parent_schedule_id').references((): AnySQLiteColumn => schedules.id, { onDelete: 'set null' }),
-  status: text('status', { enum: ['active', 'skipped', 'ended'] }).notNull().default('active'),
-  skippedUntil: text('skipped_until'), // ISO timestamp
+  periodId: integer('period_id').references(() => subjectPeriods.id, { onDelete: 'cascade' }),
   isOnline: integer('is_online', { mode: 'boolean' }).notNull().default(false),
   building: text('building'),
   floor: text('floor'),
@@ -84,11 +79,9 @@ export const schedules = sqliteTable('schedules', {
   day: text('day').notNull(),
   timeStart: text('time_start').notNull(),
   timeEnd: text('time_end').notNull(),
-  endDate: text('end_date'), // ISO timestamp for auto-expiry (temporary_move & one_off)
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
-  periodId: integer('period_id').references(() => subjectPeriods.id, { onDelete: 'cascade' }),
   validFrom: text('valid_from'), // YYYY-MM-DD, diisi setelah pindah permanen
-  validUntil: text('valid_until') // YYYY-MM-DD
+  validUntil: text('valid_until'), // YYYY-MM-DD
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
 })
 
 // Perubahan untuk satu pertemuan: dipindah, ditiadakan, atau kuliah tambahan
@@ -121,7 +114,6 @@ export const eventPresets = sqliteTable('event_presets', {
 export const events = sqliteTable('events', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
-  scheduleId: integer('schedule_id').references(() => schedules.id, { onDelete: 'set null' }), // peninggalan model lama
   kind: text('kind', { enum: ['task', 'event', 'info'] }).notNull().default('info'),
   authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
   presetId: integer('preset_id').references(() => eventPresets.id, { onDelete: 'set null' }),
