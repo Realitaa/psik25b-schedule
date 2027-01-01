@@ -1,33 +1,4 @@
-import {
-  DAYS_INDONESIAN,
-  DAYS_LIST,
-  DAY_ORDER_MAP,
-  DAY_INDEX_MAP,
-  formatIndonesianDate,
-  formatIndonesianDateTime,
-  formatEventEndDate,
-  formatYMDDate,
-  timeToMinutes,
-  calculateNextScheduleOccurrence,
-  sortSubjectsBySchedule,
-  classifySubjectStatus
-} from '#shared/utils/date'
-
-export {
-  DAYS_INDONESIAN,
-  DAYS_LIST,
-  DAY_ORDER_MAP,
-  DAY_INDEX_MAP,
-  formatIndonesianDate,
-  formatIndonesianDateTime,
-  formatEventEndDate,
-  formatYMDDate,
-  timeToMinutes,
-  calculateNextScheduleOccurrence,
-  sortSubjectsBySchedule,
-  classifySubjectStatus
-}
-
+/** Waktu sekarang, diperbarui tiap menit */
 export function useDateTime() {
   const now = ref(new Date())
   let timer: ReturnType<typeof setInterval> | null = null
@@ -42,24 +13,5 @@ export function useDateTime() {
     if (timer) clearInterval(timer)
   })
 
-  const todayDayName = computed(() => DAYS_INDONESIAN[now.value.getDay()] || 'Senin')
-  const currentMinutes = computed(() => now.value.getHours() * 60 + now.value.getMinutes())
-  const todayFormatted = computed(() => formatIndonesianDate(now.value))
-
-  return {
-    now,
-    todayDayName,
-    currentMinutes,
-    todayFormatted,
-    formatIndonesianDate,
-    formatIndonesianDateTime,
-    formatEventEndDate,
-    formatYMDDate,
-    timeToMinutes,
-    calculateNextScheduleOccurrence,
-    sortSubjectsBySchedule,
-    classifySubjectStatus,
-    DAYS_INDONESIAN,
-    DAYS_LIST
-  }
+  return { now }
 }

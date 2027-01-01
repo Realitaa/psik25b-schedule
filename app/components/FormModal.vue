@@ -38,7 +38,8 @@ const isOpen = computed({
         <UButton
           label="Batal"
           color="neutral"
-          variant="outline"
+          variant="soft"
+          size="xl"
           :disabled="loading"
           @click="isOpen = false"
         />
@@ -47,6 +48,7 @@ const isOpen = computed({
           form="modal-form"
           :label="submitLabel || 'Simpan'"
           color="primary"
+          size="xl"
           :loading="loading"
         />
       </div>

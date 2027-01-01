@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  calculateNextScheduleOccurrence,
-  classifySubjectStatus,
-  sortSubjectsBySchedule,
+  sortSchedulesByDayAndTime,
   formatIndonesianDate,
   formatIndonesianDateTime,
   formatEventEndDate,
@@ -76,41 +74,7 @@ describe('Date & Schedule Utilities', () => {
     })
   })
 
-  describe('calculateNextScheduleOccurrence', () => {
-    it('should calculate next occurrence for a given day and timeEnd in WIB', () => {
-      // Base date: Wednesday (index 3), 2026-05-13 08:00:00 WIB
-      const baseWednesday = new Date('2026-05-13T01:00:00.000Z') // 08:00 WIB
-
-      // Target: Thursday (index 4) at 10:30 WIB -> Next day (May 14 at 10:30 WIB = 03:30 UTC)
-      const nextThursday = calculateNextScheduleOccurrence('Kamis', '10:30', baseWednesday)
-      expect(nextThursday).toBeDefined()
-      const formatted = formatIndonesianDateTime(nextThursday!)
-      expect(formatted).toContain('14 Mei 2026')
-      expect(formatted).toContain('10:30')
-      expect(formatted).toContain('WIB')
-    })
-
-    it('should roll over to next week if target day is today but time has already passed', () => {
-      // Base date: Wednesday 12:00 WIB (05:00 UTC)
-      const baseWednesdayAfternoon = new Date('2026-05-13T05:00:00.000Z')
-
-      // Target: Wednesday at 10:00 (already passed today) -> Next Wednesday (May 20)
-      const nextWednesday = calculateNextScheduleOccurrence('Rabu', '10:00', baseWednesdayAfternoon)
-      expect(nextWednesday).toBeDefined()
-      const formatted = formatIndonesianDateTime(nextWednesday!)
-      expect(formatted).toContain('20 Mei 2026')
-      expect(formatted).toContain('10:00')
-      expect(formatted).toContain('WIB')
-    })
-
-    it('should return null for invalid day or timeEnd', () => {
-      expect(calculateNextScheduleOccurrence('', '10:00')).toBeNull()
-      expect(calculateNextScheduleOccurrence('Senin', '')).toBeNull()
-      expect(calculateNextScheduleOccurrence('InvalidDay', '10:00')).toBeNull()
-    })
-  })
-
-  describe('sortSubjectsBySchedule', () => {
+  describe('sortSchedulesByDayAndTime', () => {
     it('should sort subjects by day of the week first, then by timeStart', () => {
       const list = [
         { name: 'Matkul Rabu', day: 'Rabu', timeStart: '08:00' },
@@ -119,33 +83,11 @@ describe('Date & Schedule Utilities', () => {
         { name: 'Matkul Jumat', day: 'Jumat', timeStart: '09:00' }
       ]
 
-      const sorted = sortSubjectsBySchedule(list)
+      const sorted = sortSchedulesByDayAndTime(list)
       expect(sorted[0]?.name).toBe('Matkul Senin Pagi')
       expect(sorted[1]?.name).toBe('Matkul Senin Siang')
       expect(sorted[2]?.name).toBe('Matkul Rabu')
       expect(sorted[3]?.name).toBe('Matkul Jumat')
-    })
-  })
-
-  describe('classifySubjectStatus', () => {
-    it('should classify as current if current time is within timeStart and timeEnd', () => {
-      // Current minutes = 500 (08:20)
-      const result = classifySubjectStatus('08:00', '10:00', 500)
-      expect(result.statusType).toBe('current')
-      expect(result.isPassed).toBe(false)
-    })
-
-    it('should classify as incoming if current time is before timeStart', () => {
-      // Current minutes = 400 (06:40)
-      const result = classifySubjectStatus('08:00', '10:00', 400)
-      expect(result.statusType).toBe('incoming')
-      expect(result.isPassed).toBe(false)
-    })
-
-    it('should classify as passed if current time is after timeEnd', () => {
-      // Current minutes = 650 (10:50)
-      const result = classifySubjectStatus('08:00', '10:00', 650)
-      expect(result.isPassed).toBe(true)
     })
   })
 })

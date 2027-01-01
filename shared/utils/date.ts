@@ -88,38 +88,6 @@ export function timeToMinutes(timeStr?: string | null): number {
   return (h || 0) * 60 + (m || 0)
 }
 
-export function calculateNextScheduleOccurrence(
-  day?: string | null,
-  timeEnd?: string | null,
-  baseDate?: Date
-): string | null {
-  if (!day || !timeEnd) return null
-  const targetDay = DAY_INDEX_MAP[day]
-  if (targetDay === undefined) return null
-
-  const now = baseDate || new Date()
-  const wibTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }))
-  const currentDay = wibTime.getDay()
-  const daysUntil = (targetDay - currentDay + 7) % 7
-
-  const [hours = 0, minutes = 0] = timeEnd.split(':').map(Number)
-  const targetDate = new Date(wibTime)
-  targetDate.setDate(wibTime.getDate() + daysUntil)
-  targetDate.setHours(hours, minutes, 0, 0)
-
-  if (daysUntil === 0 && targetDate.getTime() <= wibTime.getTime()) {
-    targetDate.setDate(targetDate.getDate() + 7)
-  }
-
-  const y = targetDate.getFullYear()
-  const m = String(targetDate.getMonth() + 1).padStart(2, '0')
-  const d = String(targetDate.getDate()).padStart(2, '0')
-  const h = String(hours).padStart(2, '0')
-  const min = String(minutes).padStart(2, '0')
-
-  return new Date(`${y}-${m}-${d}T${h}:${min}:00+07:00`).toISOString()
-}
-
 export function sortSchedulesByDayAndTime<T extends { day?: string | null, timeStart?: string | null }>(schedulesList: T[]): T[] {
   return [...schedulesList].sort((a, b) => {
     const dayA = DAY_ORDER_MAP[a.day || ''] || 99
@@ -131,30 +99,4 @@ export function sortSchedulesByDayAndTime<T extends { day?: string | null, timeS
 
     return timeToMinutes(a.timeStart) - timeToMinutes(b.timeStart)
   })
-}
-
-export const sortSubjectsBySchedule = sortSchedulesByDayAndTime
-
-export function classifySubjectStatus(
-  timeStart?: string | null,
-  timeEnd?: string | null,
-  currentMinutes?: number
-): { statusType: 'current' | 'incoming', isPassed: boolean, startMin: number, endMin: number } {
-  const startMin = timeStart ? timeToMinutes(timeStart) : 0
-  const endMin = timeEnd ? timeToMinutes(timeEnd) : startMin + 90
-  const nowMin = currentMinutes ?? (new Date().getHours() * 60 + new Date().getMinutes())
-
-  let statusType: 'current' | 'incoming' = 'incoming'
-  if (nowMin >= startMin && nowMin <= endMin) {
-    statusType = 'current'
-  } else if (nowMin < startMin) {
-    statusType = 'incoming'
-  }
-
-  return {
-    statusType,
-    isPassed: nowMin > endMin,
-    startMin,
-    endMin
-  }
 }

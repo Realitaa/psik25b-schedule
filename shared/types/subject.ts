@@ -1,5 +1,4 @@
 import type { LecturerSelect } from './lecturer'
-import type { ScheduleSelect } from './schedule'
 
 export interface SubjectSelect {
   id: number
@@ -10,7 +9,6 @@ export interface SubjectSelect {
 
 export interface SubjectWithLecturers extends SubjectSelect {
   lecturers: LecturerSelect[]
-  schedules?: ScheduleSelect[]
 }
 
 export interface CreateSubjectDTO {
