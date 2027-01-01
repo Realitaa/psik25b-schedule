@@ -53,7 +53,8 @@ export default defineNuxtConfig({
   nitro: {
     preset: import.meta.env.CF_PAGES !== '1' ? 'cloudflare-module' : undefined,
     experimental: {
-      asyncContext: true
+      asyncContext: true,
+      wasm: true
     }
   },
 

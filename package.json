@@ -28,6 +28,7 @@
     "@libsql/client": "^0.18.0",
     "@nuxt/ui": "^4.13.3",
     "@vueuse/core": "^15.1.0",
+    "argon2-wasm-edge": "1.0.23",
     "bcryptjs": "^3.0.3",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",

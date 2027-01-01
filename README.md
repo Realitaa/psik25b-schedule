@@ -80,7 +80,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 | App | [Nuxt 4](https://nuxt.com), Vue, TypeScript |
 | Interface | [Nuxt UI 4](https://ui.nuxt.com), [Tailwind CSS 4](https://tailwindcss.com) |
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
-| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils) |
+| Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id (WebAssembly) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
 | Quality | Vitest, ESLint, `vue-tsc` |
 | Deployment | Cloudflare Workers through GitHub Actions |

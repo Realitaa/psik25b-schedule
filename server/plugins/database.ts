@@ -1,6 +1,6 @@
-import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { users } from '../db/schema'
+import { hashPassword } from '../lib/password'
 
 declare global {
   var __db_initialized: boolean | undefined
@@ -34,7 +34,7 @@ export default defineNitroPlugin((nitroApp) => {
 
         const existingUser = await db.select().from(users).where(eq(users.username, username)).get()
         if (!existingUser) {
-          const hashedPassword = await bcrypt.hash(password, 12)
+          const hashedPassword = await hashPassword(password)
           await db.insert(users).values({
             username,
             password: hashedPassword,
