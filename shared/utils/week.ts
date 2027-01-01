@@ -178,6 +178,19 @@ export function buildWeek(timetable: Timetable, monday: Date, events: EventSelec
   for (const event of events) {
     const dayIndex = event.eventDate ? dates.indexOf(event.eventDate) : -1
     if (event.kind !== 'event' || dayIndex === -1 || !event.timeStart || !names.has(event.subjectId)) continue
+
+    // Ujian di jam kuliahnya sendiri cukup satu kotak, dengan nama ujiannya
+    const end = event.timeEnd || event.timeStart
+    const meeting = slots.find(s =>
+      s.subjectId === event.subjectId && s.date === event.eventDate && !s.event && isLiveSlot(s)
+      && s.timeStart <= event.timeStart! && s.timeEnd >= end
+    )
+    if (meeting) {
+      meeting.event = event
+      meeting.name = `${event.title} ${meeting.name}`
+      continue
+    }
+
     slots.push({
       key: `event-${event.id}`,
       state: 'event',
@@ -186,7 +199,7 @@ export function buildWeek(timetable: Timetable, monday: Date, events: EventSelec
       date: event.eventDate!,
       dayIndex,
       timeStart: event.timeStart,
-      timeEnd: event.timeEnd || event.timeStart,
+      timeEnd: end,
       isOnline: false,
       building: null,
       floor: null,

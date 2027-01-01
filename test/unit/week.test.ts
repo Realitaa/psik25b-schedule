@@ -154,6 +154,14 @@ describe('events', () => {
     const slots = buildWeek(makeTimetable({ classTimes: [] }), monday, events)
     expect(slots.map(s => [s.name, s.date, getSlotLabel(s)])).toEqual([['UTS Basis Data', '2026-11-20', 'Ujian']])
   })
+
+  it('merges an exam into the class meeting it replaces', () => {
+    const exam = makeEvent({ eventDate: '2026-11-17', timeStart: '08:00', timeEnd: '10:00' })
+    expect(buildWeek(makeTimetable(), monday, [exam]).map(s => [s.name, s.state])).toEqual([['UTS Basis Data', 'normal']])
+    // Kalau kuliahnya ditiadakan, ujiannya tetap tampil sendiri
+    const cancelled = makeChange({ kind: 'cancelled', newDate: null })
+    expect(view(buildWeek(makeTimetable({ changes: [cancelled] }), monday, [exam]))).toEqual([['2026-11-17', 'skipped'], ['2026-11-17', 'event']])
+  })
 })
 
 describe('getUpcomingSlots', () => {

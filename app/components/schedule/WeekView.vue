@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import type { EventSelect, Timetable } from '#shared/types'
 import { DAYS_LIST, formatIndonesianDate, formatYMDDate, timeToMinutes } from '#shared/utils/date'
-import { addDays, buildWeek, getDayName, getMonday, getSlotLabel, isLiveSlot, type WeekSlot } from '#shared/utils/week'
+import {
+  addDays,
+  buildWeek,
+  formatShortDate,
+  getDayName,
+  getMonday,
+  getSemesterWeeks,
+  getSlotLabel,
+  isLiveSlot,
+  parseYMD,
+  shiftYMD,
+  type WeekSlot
+} from '#shared/utils/week'
 
 const props = defineProps<{
   timetable: Timetable
@@ -11,15 +23,52 @@ const props = defineProps<{
 }>()
 
 const today = computed(() => formatYMDDate(props.now))
-const thisMonday = computed(() => getMonday(props.now))
+const thisMonday = computed(() => formatYMDDate(getMonday(props.now)))
+const weekOf = (date: string) => buildWeek(props.timetable, parseYMD(date), props.events)
 
 // Di akhir pekan tanpa kuliah tersisa, minggu depan lebih berguna
 const isWeekendOver = props.now.getDay() % 6 === 0
-  && !buildWeek(props.timetable, getMonday(props.now), props.events).some(s => s.date >= formatYMDDate(props.now) && isLiveSlot(s))
-const showNextWeek = ref(isWeekendOver)
+  && !weekOf(thisMonday.value).some(s => s.date >= today.value && isLiveSlot(s))
+const selected = ref(isWeekendOver ? shiftYMD(thisMonday.value, 7) : thisMonday.value)
 
-const monday = computed(() => showNextWeek.value ? addDays(thisMonday.value, 7) : thisMonday.value)
-const slots = computed(() => buildWeek(props.timetable, monday.value, props.events))
+const monday = computed(() => parseYMD(selected.value))
+const slots = computed(() => weekOf(selected.value))
+
+// Pita semester. Kosong selama blok belum bertanggal, lalu hanya ada minggu ini dan minggu depan.
+const weeks = computed(() => getSemesterWeeks(props.timetable).map(week => ({
+  ...week,
+  isNow: week.monday === thisMonday.value,
+  hasChange: weekOf(week.monday).some(isChange)
+})))
+const week = computed(() => weeks.value.find(w => w.monday === selected.value))
+
+const groups = computed(() => {
+  const result: { title: string, range: string, weeks: typeof weeks.value }[] = []
+  let previous: number | null | undefined
+  for (const item of weeks.value) {
+    const id = item.block?.id ?? null
+    if (id !== previous) {
+      result.push({
+        title: item.block?.name || 'Di luar blok',
+        range: item.block ? `${formatShortDate(item.block.startDate!)} – ${formatShortDate(item.block.endDate!)}` : '',
+        weeks: []
+      })
+    }
+    result.at(-1)!.weeks.push(item)
+    previous = id
+  }
+  return result
+})
+
+const canGo = (amount: number) => {
+  const target = shiftYMD(selected.value, amount * 7)
+  const known = weeks.value.length ? weeks.value.map(w => w.monday) : []
+  const allowed = [...known, thisMonday.value, shiftYMD(thisMonday.value, 7)].sort()
+  return target >= allowed[0]! && target <= allowed.at(-1)!
+}
+const go = (amount: number) => {
+  selected.value = shiftYMD(selected.value, amount * 7)
+}
 
 const shortDate = (date: Date) => formatIndonesianDate(date, { day: 'numeric', month: 'short' })
 
@@ -48,10 +97,15 @@ const hours = computed(() => {
 
 const heading = computed(() => {
   const last = days.value.at(-1)?.date || monday.value
-  return `${showNextWeek.value ? 'Minggu depan' : 'Minggu ini'}, ${shortDate(monday.value)} – ${shortDate(last)}`
+  const name = selected.value === thisMonday.value
+    ? 'Minggu ini'
+    : selected.value === shiftYMD(thisMonday.value, 7) ? 'Minggu depan' : week.value ? `Minggu ${week.value.number}` : 'Minggu'
+  return `${name}, ${shortDate(monday.value)} – ${shortDate(last)}`
 })
 
-const isChange = (slot: WeekSlot) => ['moved', 'extra', 'away', 'skipped'].includes(slot.state)
+function isChange(slot: WeekSlot) {
+  return ['moved', 'extra', 'away', 'skipped'].includes(slot.state)
+}
 
 // Pindah di dalam minggu yang sama cukup disebut sekali, lewat pertemuan asalnya
 const changes = computed(() => slots.value
@@ -77,20 +131,109 @@ const selectedDay = computed(() => days.value.find(d => d.ymd === selectedYmd.va
 
 <template>
   <section aria-labelledby="judul-minggu">
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <h2
-        id="judul-minggu"
-        class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight"
+    <!-- Pita semester, tablet dan desktop -->
+    <div
+      v-if="weeks.length"
+      class="mb-12 hidden md:block"
+    >
+      <div class="flex gap-3">
+        <div
+          v-for="group in groups"
+          :key="group.weeks[0]!.monday"
+          class="min-w-0"
+          :style="{ flex: `${group.weeks.length} 1 0` }"
+        >
+          <p class="mb-2 flex items-end justify-between gap-3">
+            <span
+              class="truncate font-display text-xl font-semibold text-highlighted"
+              :title="group.title"
+            >{{ group.title }}</span>
+            <span
+              v-if="group.weeks.length > 4"
+              class="truncate text-[0.9375rem] text-muted"
+            >{{ group.range }}</span>
+          </p>
+          <div
+            class="grid gap-0.5"
+            :style="{ gridTemplateColumns: `repeat(${group.weeks.length}, minmax(0, 1fr))` }"
+          >
+            <button
+              v-for="item in group.weeks"
+              :key="item.monday"
+              type="button"
+              :aria-pressed="item.monday === selected"
+              :aria-label="`Minggu ${item.number}, mulai ${formatShortDate(item.monday)}${item.isNow ? ', minggu ini' : ''}${item.hasChange ? ', ada perubahan' : ''}`"
+              :class="[
+                'relative h-13 cursor-pointer rounded-sm font-semibold tabular-nums focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                item.monday === selected ? 'bg-inverted text-inverted' : item.isNow ? 'bg-today text-highlighted' : 'bg-elevated hover:bg-accented',
+                item.monday < thisMonday && item.monday !== selected ? 'text-muted' : ''
+              ]"
+              @click="selected = item.monday"
+            >
+              {{ item.number }}
+              <span
+                v-if="item.hasChange"
+                class="absolute bottom-1.5 left-1/2 h-1 w-3.5 max-w-3/5 -translate-x-1/2 rounded-full bg-change"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+      <p
+        v-if="weeks.some(w => w.hasChange)"
+        class="mt-3 flex items-center gap-2 text-[0.9375rem] text-muted"
       >
-        {{ heading }}
-      </h2>
-      <UButton
-        :label="showNextWeek ? 'Lihat minggu ini' : 'Lihat minggu depan'"
-        color="neutral"
-        variant="soft"
-        size="xl"
-        @click="showNextWeek = !showNextWeek"
-      />
+        <span
+          aria-hidden="true"
+          class="h-1 w-3.5 rounded-full bg-change"
+        />
+        Minggu yang jadwalnya berubah
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div>
+        <h2
+          id="judul-minggu"
+          class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight"
+        >
+          {{ heading }}
+        </h2>
+        <p
+          v-if="week"
+          class="text-muted md:hidden"
+        >
+          {{ week.block?.name || 'Di luar blok' }}, minggu {{ week.number }}
+        </p>
+      </div>
+      <div class="flex gap-1.5">
+        <UButton
+          v-if="selected !== thisMonday"
+          label="Ke minggu ini"
+          color="neutral"
+          variant="soft"
+          size="xl"
+          @click="selected = thisMonday"
+        />
+        <UButton
+          icon="i-lucide-chevron-left"
+          aria-label="Minggu sebelumnya"
+          color="neutral"
+          variant="soft"
+          size="xl"
+          :disabled="!canGo(-1)"
+          @click="go(-1)"
+        />
+        <UButton
+          icon="i-lucide-chevron-right"
+          aria-label="Minggu berikutnya"
+          color="neutral"
+          variant="soft"
+          size="xl"
+          :disabled="!canGo(1)"
+          @click="go(1)"
+        />
+      </div>
     </div>
     <p
       role="status"

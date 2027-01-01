@@ -66,6 +66,7 @@ const tapes = computed(() => getSubjectTapes(bundle.value?.timetable.subjects ||
         />
         <ScheduleEventList
           :events="bundle.events"
+          :subjects="bundle.timetable.subjects"
           :now="now"
           @open-event="openEventModal"
         />

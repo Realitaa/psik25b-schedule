@@ -13,16 +13,20 @@ Sistem Informasi dan Manajemen Jadwal Perkuliahan serta Data Dosen untuk Kelas P
 
 ### 📖 Portal Publik (`/`)
 * **Kuliah berikutnya (`ScheduleNowHeadline`)**: kuliah yang sedang berlangsung atau berikutnya, diperbarui otomatis, beserta perubahan jadwal minggu ini dan minggu depan.
-* **Jadwal mingguan (`ScheduleWeekView`)**: minggu ini dan minggu depan menurut jam. Tablet dan desktop menampilkan lima hari, ponsel satu hari. Pertemuan yang dipindah atau ditiadakan ditandai di jam aslinya.
-* **Mata kuliah, tugas, dan info**: tiap mata kuliah punya warna tetap yang sama di jadwal dan daftar.
+* **Jadwal mingguan (`ScheduleWeekView`)**: pita minggu semester per blok, lalu jadwal minggu yang dipilih. Pertemuan yang dipindah atau ditiadakan ditandai di jam aslinya, dan kuliah yang berlanjut setelah bloknya diberi tanda.
+* **Mata kuliah**: blok, waktu kuliah, dan dosen. Tiap mata kuliah punya warna tetap.
+* **Tugas, event, dan info**: bisa disaring per mata kuliah, termasuk yang sudah lewat.
 * **Dosen**: nama, singkatan, NIP, dan tautan WhatsApp (`wa.me`).
 * **Mode terang dan gelap**: warna dan font diatur di `app/assets/css/main.css`.
 
-### 🔐 Admin Dashboard (`/dashboard`)
-* **Manajemen Otentikasi**: Sistem login admin berbasis sesi (`nuxt-auth-utils`).
-* **Manajemen Tahun Ajaran**: Tambah tahun ajaran dan setel tahun ajaran aktif.
-* **Manajemen Data Dosen**: Tambah, edit, dan hapus data dosen.
-* **Manajemen Mata Kuliah**: Tambah, edit, dan hapus jadwal mata kuliah beserta dosen pengampunya.
+### 🔐 Halaman kelola (`/dashboard`)
+* **Jadwal**: pindahkan satu pertemuan (boleh lebih awal atau ke minggu lain), pindahkan seterusnya, tiadakan, atau tambah kuliah sekali. Hasilnya terlihat sebelum disimpan.
+* **Blok**: tahun ajaran aktif, tanggal tiap blok, dan linimasa semester. Semester baru langsung punya dua blok.
+* **Mata kuliah**: satu mata kuliah bisa ada di beberapa blok, dengan beberapa waktu kuliah per minggu, dan boleh selesai sebelum atau sesudah bloknya berakhir.
+* **Tugas dan event**: daftar tugas, event (ujian, presentasi), dan info per mata kuliah.
+* **Dosen**: tambah, ubah, dan hapus.
+
+Semua API yang mengubah data membutuhkan login (`server/middleware/require-login.ts`). Logika jadwal ada di `shared/utils/week.ts` dan dipakai bersama oleh server dan tampilan.
 
 ---
 

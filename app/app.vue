@@ -33,6 +33,7 @@ const toast = useToast()
 const navLinks = [
   { label: 'Jadwal', to: '/#jadwal' },
   { label: 'Mata kuliah', to: '/#matkul' },
+  { label: 'Tugas dan event', to: '/#tugas' },
   { label: 'Dosen', to: '/#dosen' }
 ]
 
@@ -55,7 +56,7 @@ async function handleLogout() {
 
     <UHeader
       :toggle="false"
-      :ui="{ root: 'border-b-0', center: 'hidden md:flex gap-7' }"
+      :ui="{ root: 'border-b-0', center: 'hidden lg:flex gap-7' }"
     >
       <template #left>
         <NuxtLink

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { EventSelect } from '#shared/types'
-import { formatEventTime, isEventPast, sortEvents } from '#shared/utils/event'
+import type { EventSelect, SubjectWithLecturers } from '#shared/types'
+import { EVENT_KINDS, isEventPast, sortEvents } from '#shared/utils/event'
 
 const props = defineProps<{
   events: EventSelect[]
+  subjects: SubjectWithLecturers[]
   now: Date
 }>()
 
@@ -11,47 +12,69 @@ const emit = defineEmits<{
   (e: 'openEvent', event: EventSelect): void
 }>()
 
-const items = computed(() => sortEvents(props.events.filter(event => !isEventPast(event, props.now))))
+// 0 berarti semua mata kuliah
+const subjectId = ref(0)
+const own = computed(() => sortEvents(props.events.filter(e => !subjectId.value || e.subjectId === subjectId.value)))
+const past = computed(() => own.value.filter(e => isEventPast(e, props.now)).reverse())
+const sections = computed(() => [
+  { kind: 'task' as const, empty: 'Tidak ada tugas yang menunggu.' },
+  { kind: 'event' as const, empty: 'Belum ada ujian atau presentasi terjadwal.' },
+  { kind: 'info' as const, empty: '' }
+].map(section => ({
+  ...section,
+  title: EVENT_KINDS[section.kind].label,
+  items: own.value.filter(e => e.kind === section.kind && !isEventPast(e, props.now))
+})).filter(section => section.items.length || section.empty))
 </script>
 
 <template>
-  <section id="info">
-    <h2 class="font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight">
-      Tugas dan info
-    </h2>
-    <ul
-      v-if="items.length"
-      class="mt-6 flex flex-col gap-5"
+  <section
+    id="tugas"
+    aria-label="Tugas dan event"
+  >
+    <UFormField
+      v-if="events.length"
+      label="Tampilkan tugas dan event"
+      class="mb-8"
     >
-      <li
-        v-for="event in items"
-        :key="event.id"
-        class="flex gap-3"
+      <USelect
+        v-model="subjectId"
+        :items="[{ label: 'Semua mata kuliah', value: 0 }, ...subjects.map(s => ({ label: s.name, value: s.id }))]"
+        size="xl"
+        class="w-full sm:w-72"
+      />
+    </UFormField>
+    <div class="flex flex-col gap-10">
+      <div
+        v-for="section in sections"
+        :key="section.kind"
       >
-        <UIcon
-          :name="event.icon || 'i-lucide-bell'"
-          class="mt-1 size-5 shrink-0"
-          :style="{ color: event.color || undefined }"
+        <h2 class="mb-4 font-display text-2xl/tight font-semibold text-highlighted sm:text-3xl/tight">
+          {{ section.title }}
+        </h2>
+        <p
+          v-if="section.items.length === 0"
+          class="text-muted"
+        >
+          {{ section.empty }}
+        </p>
+        <ScheduleEventItems
+          :events="section.items"
+          :show-subject="!subjectId"
+          @open-event="emit('openEvent', $event)"
         />
-        <div class="min-w-0">
-          <button
-            type="button"
-            class="cursor-pointer text-left text-lg/snug font-semibold text-highlighted underline underline-offset-4 hover:text-primary"
-            @click="emit('openEvent', event)"
-          >
-            {{ event.title }}
-          </button>
-          <p class="mt-0.5 text-muted">
-            {{ [event.subject?.name, formatEventTime(event)].filter(Boolean).join('. ') }}
-          </p>
-        </div>
-      </li>
-    </ul>
-    <p
-      v-else
-      class="mt-4 text-muted"
-    >
-      Belum ada tugas atau info baru.
-    </p>
+      </div>
+      <details v-if="past.length">
+        <summary class="w-fit cursor-pointer py-2.5 font-semibold text-muted">
+          Sudah lewat ({{ past.length }})
+        </summary>
+        <ScheduleEventItems
+          class="mt-3"
+          :events="past"
+          :show-subject="!subjectId"
+          @open-event="emit('openEvent', $event)"
+        />
+      </details>
+    </div>
   </section>
 </template>
