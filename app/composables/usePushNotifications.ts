@@ -21,7 +21,8 @@ interface PushState {
 
 const STORAGE_KEY = 'classtime_push_v1'
 const REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
-const SETUP_TIMEOUT_MS = 20_000
+// Di Chrome yang baru dipasang, langganan pertama bisa memakan waktu lebih dari 20 detik
+const SETUP_TIMEOUT_MS = 45_000
 
 let messagingPromise: Promise<Messaging> | null = null
 let pendingSave: Promise<unknown> = Promise.resolve()
@@ -169,7 +170,10 @@ export function usePushNotifications() {
   async function resume(): Promise<void> {
     if (status.value !== 'on') return
     await listen()
-    if (Date.now() - state.value.syncedAt > REFRESH_INTERVAL_MS) await registerDevice()
+    // Browser bisa mencabut langganan kapan saja, dan halaman tidak diberi tahu
+    const registration = await navigator.serviceWorker.ready
+    const isSubscribed = Boolean(await registration.pushManager.getSubscription())
+    if (!isSubscribed || Date.now() - state.value.syncedAt > REFRESH_INTERVAL_MS) await registerDevice()
   }
 
   return { status, busy, topics: computed(() => state.value.topics), enable, disable, setTopics, resume }

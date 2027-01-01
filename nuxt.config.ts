@@ -136,7 +136,7 @@ export default defineNuxtConfig({
       swSrc: fileURLToPath(new URL('./app/service-worker/sw.ts', import.meta.url)),
       globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
       define: {
-        __PUSH_CONFIG__: JSON.stringify(firebase)
+        __PUSH_CONFIG__: firebase // objek apa adanya, karena plugin PWA sudah mengubahnya menjadi JSON
       }
     },
     client: {
