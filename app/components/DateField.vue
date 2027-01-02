@@ -33,6 +33,12 @@ const typing = useSegmentTyping()
     :model-value="date"
     size="xl"
     class="w-full"
+    :ui="{
+      // Tombolnya mengambang di atas kolom, jadi tempatnya harus disisakan
+      base: clearable ? 'pe-18' : 'pe-10',
+      segment: 'shrink-0 data-[segment=day]:w-7 data-[segment=month]:w-7 data-[segment=year]:w-11',
+      trailing: 'gap-1'
+    }"
     @update:model-value="update"
   >
     <template #trailing>
@@ -42,6 +48,7 @@ const typing = useSegmentTyping()
         aria-label="Kosongkan tanggal"
         color="neutral"
         variant="link"
+        class="p-1"
         @click="model = ''"
       />
       <UPopover v-model:open="open">
@@ -50,6 +57,7 @@ const typing = useSegmentTyping()
           aria-label="Pilih dari kalender"
           color="neutral"
           variant="link"
+          class="p-1"
         />
         <template #content>
           <UCalendar

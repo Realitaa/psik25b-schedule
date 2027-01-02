@@ -124,7 +124,7 @@ const problem = computed(() => getDescriptionProblem(form.value))
     </div>
     <div
       v-else
-      class="grid grid-cols-2 gap-4"
+      class="grid gap-4 sm:grid-cols-2"
     >
       <UFormField
         :label="form.kind === 'task' ? 'Batas waktu' : 'Tampil sampai'"
