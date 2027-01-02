@@ -24,5 +24,12 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "drizzle"
     }
+  ],
+  "r2_buckets": [
+    {
+      // Model transkripsi, diisi oleh scripts/sync-models.mjs
+      "binding": "ASR_MODELS",
+      "bucket_name": "classtime-models"
+    }
   ]
 }

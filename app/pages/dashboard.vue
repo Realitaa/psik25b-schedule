@@ -13,9 +13,10 @@ const links = computed<Link[]>(() => [
   { label: 'Jadwal', to: '/dashboard', matches: ['/dashboard', '/dashboard/change'] },
   { label: 'Blok', to: '/dashboard/blocks' },
   { label: 'Mata kuliah dan tugas', to: '/dashboard/subjects' },
+  { label: 'Transkrip', to: '/dashboard/transcript' },
   { label: 'Dosen', to: '/dashboard/lecturers' },
   { label: 'Hari libur', to: '/dashboard/holidays' },
-  ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admins' }] : []),
+  ...(user.value?.role === 'superadmin' ? [{ label: 'Admin', to: '/dashboard/admins' }, { label: 'Setelan AI', to: '/dashboard/ai' }] : []),
   { label: 'Akun saya', to: '/dashboard/account' },
   // Tab baru, supaya formulir yang sedang diisi tidak hilang
   { label: 'Panduan', to: '/guide', target: '_blank' }

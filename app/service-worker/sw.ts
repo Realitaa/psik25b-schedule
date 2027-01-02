@@ -22,7 +22,7 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/')))
 
-registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/') && !/^\/api\/(admins|auth)/.test(url.pathname), new NetworkFirst({
+registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/') && !/^\/api\/(admins|ai|auth)/.test(url.pathname), new NetworkFirst({
   cacheName: 'classtime-api-cache',
   networkTimeoutSeconds: 3,
   plugins: [

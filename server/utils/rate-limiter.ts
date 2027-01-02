@@ -30,3 +30,6 @@ export class RateLimiter {
 
 // Longgar, karena satu kelas bisa memakai alamat IP Wi-Fi kampus yang sama
 export const pushRateLimiter = new RateLimiter()
+
+// Setiap permintaan memakai kuota layanan AI
+export const aiRateLimiter = new RateLimiter()

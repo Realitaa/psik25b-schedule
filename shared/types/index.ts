@@ -1,3 +1,4 @@
+export * from './ai'
 export * from './semester'
 export * from './auth'
 export * from './event'

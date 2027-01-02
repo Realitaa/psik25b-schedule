@@ -57,6 +57,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 - **Set up blocks** and see the whole semester on one timeline.
 - **Sync public holidays** from an API, then choose which changes to apply.
 - **Manage subjects, tasks, events, and lecturers.**
+- **Transcribe a class recording** in Indonesian or English, right on the device. The text can be added to a subject by hand, or an AI model can suggest the tasks, events, and notes mentioned in it, each with its source quote. An admin reviews every suggestion before it is saved.
 - **Manage their own account:** change their name and password, or delete the account.
 - **Read the guide** at `/guide`, linked from the navigation and the dashboard. It is public and has a section for students too.
 
@@ -68,6 +69,7 @@ So the data model was redesigned and the interface rebuilt from scratch, with on
 | Change their own name and password | ✓ | ✓ |
 | Delete their own account | ✓ | – |
 | Add, rename, reset the password of, or delete admins | – | ✓ |
+| Set up the AI service | – | ✓ |
 
 There is one superadmin, set up on the first visit to the login page. It cannot be deleted, so the site always has someone who can manage admins.
 
@@ -89,6 +91,10 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 
 **Notifications go through a queue.** FCM takes one request per device, and Workers limits the requests in one run. Messages are stored in D1 first: the first 40 devices are notified right away, and a job that runs every minute sends the rest, retries failures, and prepares reminders.
 
+**Recordings never leave the device.** Transcription runs in a Web Worker with [tinyasr](https://github.com/dkaraush/tinyasr) compiled to WebAssembly. The audio is decoded in short pieces, so a two-hour recording does not fill a phone's memory. The speech models are served from R2 and kept in the browser's Cache Storage, so each device downloads them once. Only the text is sent to the AI service, and only when an admin asks for suggestions.
+
+**AI output is treated as untrusted.** It must match a fixed JSON format, wrong dates are emptied instead of guessed, its text is never used as HTML, and quotes that do not appear in the transcript are flagged. The API key is encrypted in D1 with a key derived from `NUXT_APP_SECRET`, and is never sent back to the browser.
+
 **Only the guide is rendered at build time.** Its content never changes between builds, so it is served as plain HTML. Every other page shows live data and renders in the browser.
 
 **Sample data follows today's date.** The seeder calculates its dates from the day it runs, so development always happens in the middle of a semester.
@@ -104,6 +110,8 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
 | Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id in the browser with [hash-wasm](https://github.com/Daninet/hash-wasm) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
+| Transcription | [tinyasr](https://github.com/dkaraush/tinyasr) (WebAssembly), [Mediabunny](https://mediabunny.dev), [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| AI suggestions | Any service with an OpenAI compatible Chat Completions API |
 | Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |
 | Deployment | Cloudflare Workers Builds |
@@ -163,6 +171,16 @@ The name appears in the navigation, tab title, link previews, and the installed 
 
 The app icons contain no name. They are generated with `python3 scripts/generate_pwa_icons.py`.
 
+### Turn on transcription and AI suggestions
+
+Copy the speech models (67 MB) from [Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR) to the local R2 bucket. This is needed once:
+
+```bash
+pnpm models:sync:local
+```
+
+AI suggestions are optional. Sign in as the superadmin, open **Setelan AI** in the dashboard, and enter the API address, model name, and key of any OpenAI compatible service. Plain `http` is only accepted for services on your own computer.
+
 ### Turn on push notifications
 
 Optional. Without these settings the site works as usual and the Notifications section is hidden.
@@ -180,9 +198,12 @@ The service worker is only built for production, so test notifications with `pnp
 
 The site is deployed by [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/): Cloudflare builds and deploys every push to `main`. Nothing about the live site is stored in this repository.
 
-### 1. Create the database
+### 1. Create the database and bucket
 
-In the [Cloudflare dashboard](https://dash.cloudflare.com/), create an empty D1 database named `classtime` and copy its ID.
+In the [Cloudflare dashboard](https://dash.cloudflare.com/):
+
+1. Create an empty D1 database named `classtime` and copy its ID.
+2. Turn on R2, then create a bucket named `classtime-models`. It holds the speech models, which are too large for Workers static assets. Keep it private.
 
 ### 2. Connect the repository
 
@@ -197,7 +218,7 @@ Create a Worker from this repository. Its name must match `name` in `wrangler.js
 
 Write `pnpm run deploy`, not `pnpm deploy`: the short form is a different, built-in pnpm command.
 
-The API token that Workers Builds creates cannot change D1 databases, so migrations would fail. Open **My Profile → API Tokens**, edit that token, and add **Account → D1 → Edit**.
+The API token that Workers Builds creates cannot change D1 databases, so migrations would fail. Open **My Profile → API Tokens**, edit that token, and add **Account → D1 → Edit**. Make sure it also has **Account → Workers R2 Storage → Edit**, which copies the speech models.
 
 The first build fails until the next step is done. That is expected.
 
@@ -211,6 +232,7 @@ In **Settings → Build → Build variables and secrets**. These are read while 
 | `NUXT_APP_NAME` | No | The app name |
 | `NUXT_PUBLIC_FIREBASE_*` | For notifications | The five public Firebase values |
 | `DEPLOY_D1_DATABASE_NAME` | No | The database name, if it is not `classtime` |
+| `DEPLOY_R2_BUCKET_NAME` | No | The bucket name, if it is not `classtime-models` |
 | `DEPLOY_WORKER_NAME` | No | The Worker name, if it is not `classtime` |
 
 ### 4. Add the secrets
@@ -219,12 +241,12 @@ In **Settings → Variables and Secrets**, with the type **Secret**. Then run th
 
 | Secret | Needed | Value |
 | :--- | :--- | :--- |
-| `NUXT_APP_SECRET` | Yes | At least 32 random characters, from `openssl rand -base64 32` |
+| `NUXT_APP_SECRET` | Yes | At least 32 random characters, from `openssl rand -base64 32`. Changing it signs everyone out, and the AI key must be entered again |
 | `USER0_USERNAME`, `USER0_PASSWORD` | Yes | Used once to set up the superadmin. The password is the setup code |
 | `USER0_NAME` | No | The superadmin's name |
 | `NUXT_FCM_SERVICE_ACCOUNT` | For notifications | The whole service account JSON |
 
-Each deploy applies new database migrations first, then publishes the site. Once the site is up, open the login page and set up the superadmin.
+Each deploy applies new database migrations, copies the speech models to R2 if they are not there yet, then publishes the site. Once the site is up, open the login page and set up the superadmin.
 
 GitHub Actions still runs the linter and type checker on every push, but Cloudflare does not wait for them.
 
@@ -241,9 +263,10 @@ GitHub Actions still runs the linter and type checker on every push, but Cloudfl
 | `pnpm db:migrate:local` | Apply migrations to the local database |
 | `pnpm db:seed:local` | Add sample data, only if the local database is empty |
 | `pnpm db:reset:local` | Empty the local database after confirmation (`--yes` to skip it) |
-| `pnpm run deploy` | Migrate the live database, then deploy the last build |
+| `pnpm models:sync:local` | Copy the speech models to the local R2 bucket, only if they are missing |
+| `pnpm run deploy` | Migrate the live database, copy missing speech models to R2, then deploy the last build |
 | `pnpm postinstall` | Generate the `.nuxt` types (`nuxt prepare`) |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). `public/asr` contains tinyasr builds from commit [`82df8aa`](https://github.com/dkaraush/tinyasr/tree/82df8aaa266baacd80f54f80459028dd24e55b31/web), licensed under [Apache-2.0](public/asr/LICENSE.txt), like the speech models.

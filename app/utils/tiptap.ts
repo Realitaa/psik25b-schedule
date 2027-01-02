@@ -72,6 +72,12 @@ function parseTipTapNodeToHtml(node?: TipTapNode | null): string {
   return childrenHtml
 }
 
+/** Teks biasa menjadi paragraf. Baris kosong memisahkan paragraf, dan tanda HTML di dalamnya tampil apa adanya. */
+export function textToHtml(text: string): string {
+  return text.trim().split(/\n\s*\n/).filter(Boolean)
+    .map(paragraph => `<p>${paragraph.split('\n').map(line => escapeHtml(line.trim())).join('<br>')}</p>`).join('')
+}
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')

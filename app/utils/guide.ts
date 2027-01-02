@@ -183,6 +183,40 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ]
   },
   {
+    id: 'transcript',
+    title: 'Transkrip rekaman kuliah',
+    text: 'Halaman Transkrip mengubah rekaman kuliah menjadi teks, lalu menambahkannya sebagai tugas, event, atau info.',
+    topics: [
+      {
+        title: 'Mengubah rekaman menjadi teks',
+        steps: [
+          'Pilih bahasa yang dipakai di rekaman.',
+          'Tekan **Pilih audio atau video**. Transkripsi langsung dimulai.',
+          'Periksa dan betulkan teksnya di **Hasil transkrip**.'
+        ],
+        note: 'Rekaman diproses di perangkat Anda dan tidak dikirim ke mana pun. Saat pertama dipakai, model bahasanya diunduh sekitar 35 MB, lalu disimpan. Jangan pindah halaman sampai transkripsinya selesai.'
+      },
+      {
+        title: 'Menambahkan tanpa AI',
+        text: 'Pilih mata kuliahnya, lalu tekan **Tanpa AI**. Formulir tambah tugas terbuka dengan teks transkrip di rinciannya. Ganti **Masuk daftar** untuk menjadikannya event atau info. Teksnya juga bisa Anda ketik atau tempel sendiri, tanpa rekaman.'
+      },
+      {
+        title: 'Menambahkan dengan AI',
+        steps: [
+          'Pilih mata kuliahnya, lalu tekan **Dengan AI**.',
+          'Baca penjelasan dan kutipan sumber setiap saran.',
+          'Betulkan isinya, atau tekan **Hapus** untuk saran yang tidak perlu.',
+          'Tekan **Simpan semua**.'
+        ],
+        note: 'Teks transkripnya dikirim ke layanan AI, sedangkan rekamannya tidak. AI bisa keliru, jadi selalu periksa tanggalnya.'
+      },
+      {
+        title: 'Menyiapkan layanan AI',
+        text: 'Khusus superadmin. Di **Setelan AI**, isi alamat API, nama model, dan kunci API dari layanan yang mengikuti format OpenAI. Tekan **Uji koneksi** sebelum **Simpan**.'
+      }
+    ]
+  },
+  {
     id: 'notifications',
     title: 'Notifikasi ke mahasiswa',
     text: 'Mahasiswa memilih sendiri notifikasi yang ingin diterima di bagian bawah beranda. Bagian ini berlaku bila notifikasi sudah diaktifkan di situs ini.',

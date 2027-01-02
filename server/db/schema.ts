@@ -139,6 +139,14 @@ export const holidaySyncs = sqliteTable('holiday_syncs', {
   syncedAt: text('synced_at').notNull() // ISO timestamp
 })
 
+// Layanan AI untuk saran dari transkrip. Selalu satu baris, dengan id 1.
+export const aiSettings = sqliteTable('ai_settings', {
+  id: integer('id').primaryKey(),
+  baseUrl: text('base_url').notNull(),
+  model: text('model').notNull(),
+  apiKey: text('api_key').notNull() // terenkripsi, lihat server/utils/secret-box.ts
+})
+
 // Percobaan login, untuk menahan tebakan password
 export const loginAttempts = sqliteTable('login_attempts', {
   key: text('key').primaryKey(),
@@ -203,5 +211,7 @@ export type EventInsert = typeof events.$inferInsert
 export type HolidayInsert = typeof holidays.$inferInsert
 
 export type HolidaySyncInsert = typeof holidaySyncs.$inferInsert
+
+export type AiSettingsRow = typeof aiSettings.$inferSelect
 
 export type PushMessageInsert = typeof pushMessages.$inferInsert

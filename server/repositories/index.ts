@@ -1,3 +1,4 @@
+export * from './ai-settings.repository'
 export * from './semester.repository'
 export * from './event.repository'
 export * from './lecturer.repository'
