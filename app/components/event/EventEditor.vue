@@ -52,7 +52,7 @@ const editorProps = {
     insertImages(getEditor()!, images)
     return true
   },
-  handleDrop(view: Editor['view'], event: DragEvent, _slice: unknown, moved: boolean) {
+  handleDrop(view: Editor['view'], event: DragEvent, _slice: unknown, moved: unknown) {
     const images = getImages(event.dataTransfer)
     if (moved || !images.length) return false
     event.preventDefault()
