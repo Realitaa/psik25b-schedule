@@ -93,7 +93,7 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 
 **Sample data follows today's date.** The seeder calculates its dates from the day it runs, so development always happens in the middle of a semester.
 
-**The riskiest parts are tested against real SQLite.** Tests for the timetable and holiday services, the block migration, and the seeder run on an actual database instead of mocks.
+**The riskiest parts are tested against real SQLite.** Tests for the timetable and holiday services and the seeder run on an actual database instead of mocks.
 
 ## Tech stack
 

@@ -1,5 +1,4 @@
 import type {
-  EventPresetSelect,
   EventSelect,
   HolidayOverview,
   LecturerSelect,
@@ -14,7 +13,6 @@ interface AdminData {
   lecturers: LecturerSelect[]
   timetable: Timetable
   events: EventSelect[]
-  presets: EventPresetSelect[]
   holidays: HolidayOverview
 }
 
@@ -27,12 +25,11 @@ export function useAdminData() {
 
   async function load() {
     try {
-      const [semesters, lecturers, timetable, events, presets, holidays] = await Promise.all([
+      const [semesters, lecturers, timetable, events, holidays] = await Promise.all([
         $fetch<SemesterOverview[]>('/api/semesters'),
         $fetch<LecturerSelect[]>('/api/lecturers'),
         $fetch<Timetable>('/api/timetable'),
         $fetch<EventSelect[]>('/api/events'),
-        $fetch<EventPresetSelect[]>('/api/event-presets'),
         $fetch<HolidayOverview>('/api/holidays')
       ])
       const subjectIds = new Set(timetable.subjects.map(s => s.id))
@@ -42,7 +39,6 @@ export function useAdminData() {
         lecturers,
         timetable,
         events: events.filter(e => subjectIds.has(e.subjectId)),
-        presets,
         holidays
       }
       loadError.value = ''

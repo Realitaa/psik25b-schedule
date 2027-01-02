@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EventSelect } from '#shared/types'
-import { formatEventTime } from '#shared/utils/event'
+import { EVENT_KINDS, formatEventTime } from '#shared/utils/event'
 import EventRenderer from '~/components/event/EventRenderer.vue'
 
 const props = defineProps<{
@@ -62,7 +62,6 @@ const subjectName = computed(() => {
       >
         <!-- Event Header with Custom Color / Icon -->
         <div
-          v-if="event.type || event.color || event.icon"
           class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-semibold"
           :style="{
             backgroundColor: event.color ? `${event.color}15` : undefined,
@@ -71,10 +70,10 @@ const subjectName = computed(() => {
           }"
         >
           <UIcon
-            :name="event.icon || 'i-lucide-bell'"
+            :name="event.icon || EVENT_KINDS[event.kind].icon"
             class="size-4 shrink-0"
           />
-          <span>{{ event.type || 'Event Perkuliahan' }}</span>
+          <span>{{ EVENT_KINDS[event.kind].label }}</span>
         </div>
 
         <!-- Event Meta Info -->

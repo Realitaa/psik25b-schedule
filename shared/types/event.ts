@@ -1,5 +1,3 @@
-import type { EventPresetSelect } from './event-preset'
-
 export interface EventAuthor {
   id: number
   username: string
@@ -14,10 +12,8 @@ export interface EventSelect {
   subjectId: number
   kind: EventKind
   authorId: number | null
-  presetId: number | null
   title: string
   description: string | null
-  type: string | null
   color: string | null
   icon: string | null
   endDate: string | null
@@ -27,17 +23,14 @@ export interface EventSelect {
   place: string | null
   createdAt: string | null
   author?: EventAuthor | null
-  preset?: EventPresetSelect | null
   subject?: { id: number, name: string } | null
 }
 
 export interface CreateEventDTO {
   subjectId: number
   kind: EventKind
-  presetId?: number | null
   title: string
   description?: string | null
-  type?: string | null
   color?: string | null
   icon?: string | null
   endDate?: string | null

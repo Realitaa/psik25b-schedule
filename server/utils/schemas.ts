@@ -33,10 +33,8 @@ export const changeSchema = z.discriminatedUnion('kind', [
 export const eventSchema = z.object({
   subjectId: z.number('Mata kuliah wajib dipilih').int(),
   kind: z.enum(['task', 'event', 'info']),
-  presetId: z.number().int().nullable().optional(),
   title: z.string('Judul wajib diisi').trim().min(1, 'Judul wajib diisi'),
   description: z.string().nullable().optional(),
-  type: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
   endDate: z.iso.datetime('Batas waktu tidak valid').nullable().optional(),

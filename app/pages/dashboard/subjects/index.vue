@@ -83,7 +83,6 @@ async function add(form: CreateSubjectDTO) {
       v-if="subjects.length"
       class="mt-14"
     />
-    <DashboardPresetManager class="mt-14" />
 
     <DashboardSubjectModal
       v-model:open="open"

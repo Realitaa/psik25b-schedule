@@ -34,7 +34,7 @@ const emit = defineEmits<{
           @click="emit('preview', event)"
         />
         <p class="text-muted">
-          {{ [showSubject && event.subject?.name, event.kind === 'event' && event.type, formatEventTime(event)].filter(Boolean).join('. ') }}
+          {{ [showSubject && event.subject?.name, formatEventTime(event)].filter(Boolean).join('. ') }}
         </p>
       </div>
       <div class="flex">

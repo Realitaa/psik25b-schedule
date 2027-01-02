@@ -6,9 +6,11 @@ const colors = ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899'
 const icons = [
   'i-lucide-info',
   'i-lucide-file-text',
+  'i-lucide-clipboard-list',
   'i-lucide-clipboard-check',
   'i-lucide-bell',
   'i-lucide-calendar',
+  'i-lucide-calendar-check',
   'i-lucide-megaphone',
   'i-lucide-bookmark',
   'i-lucide-book-open',

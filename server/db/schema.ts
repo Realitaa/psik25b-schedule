@@ -101,23 +101,13 @@ export const scheduleChanges = sqliteTable('schedule_changes', {
   uniqueIndex('schedule_changes_unique_idx').on(table.scheduleId, table.originalDate)
 ])
 
-export const eventPresets = sqliteTable('event_presets', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  color: text('color').notNull(),
-  icon: text('icon').notNull(),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`)
-})
-
 export const events = sqliteTable('events', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
   kind: text('kind', { enum: ['task', 'event', 'info'] }).notNull().default('info'),
   authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
-  presetId: integer('preset_id').references(() => eventPresets.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
   description: text('description'), // TipTap JSON or HTML string
-  type: text('type'), // e.g. "Tugas", "Informasi", "Ujian"
   color: text('color'), // e.g. "#3b82f6"
   icon: text('icon'), // e.g. "i-lucide-info"
   endDate: text('end_date'), // ISO timestamp: batas waktu tugas, atau kapan info berhenti tampil
@@ -207,8 +197,6 @@ export type BlockInsert = typeof blocks.$inferInsert
 export type SubjectPeriodInsert = typeof subjectPeriods.$inferInsert
 
 export type ScheduleChangeInsert = typeof scheduleChanges.$inferInsert
-
-export type EventPresetInsert = typeof eventPresets.$inferInsert
 
 export type EventInsert = typeof events.$inferInsert
 

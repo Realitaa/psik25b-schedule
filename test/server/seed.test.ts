@@ -3,7 +3,6 @@ import type { Client } from '@libsql/client'
 import { countData, resetData } from '../../server/seed/reset'
 import { seedSampleData } from '../../server/seed/sample-data'
 import { semesterService } from '../../server/services/semester.service'
-import { eventPresetService } from '../../server/services/event-preset.service'
 import { eventService } from '../../server/services/event.service'
 import { holidayService } from '../../server/services/holiday.service'
 import { timetableService } from '../../server/services/timetable.service'
@@ -89,7 +88,6 @@ describe('local seeder', () => {
     await resetData()
     expect((await countData()).filter(t => t.rows > 0)).toEqual([])
     expect((await client.execute('SELECT username FROM users')).rows).toHaveLength(1)
-    expect((await eventPresetService.getPresets()).map(p => p.name)).toEqual(['Informasi', 'Tugas', 'Ujian'])
     await expect(seedSampleData(today, 1)).resolves.toBeDefined()
   })
 })

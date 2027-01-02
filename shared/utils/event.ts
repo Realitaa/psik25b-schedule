@@ -2,10 +2,11 @@ import type { EventKind, EventSelect } from '../types'
 import { formatEventEndDate, formatYMDDate, timeToMinutes } from './date'
 import { formatClock, formatShortDate, getDayName } from './week'
 
-export const EVENT_KINDS: Record<EventKind, { label: string, icon: string }> = {
-  task: { label: 'Tugas', icon: 'i-lucide-clipboard-list' },
-  event: { label: 'Event', icon: 'i-lucide-calendar-check' },
-  info: { label: 'Info', icon: 'i-lucide-info' }
+/** Warna dan ikon di sini hanya bawaan, tiap data bisa memakai yang lain */
+export const EVENT_KINDS: Record<EventKind, { label: string, color: string, icon: string }> = {
+  task: { label: 'Tugas', color: '#f59e0b', icon: 'i-lucide-clipboard-list' },
+  event: { label: 'Event', color: '#ef4444', icon: 'i-lucide-calendar-check' },
+  info: { label: 'Info', color: '#3b82f6', icon: 'i-lucide-info' }
 }
 
 export function isEventPast(event: EventSelect, now: Date): boolean {

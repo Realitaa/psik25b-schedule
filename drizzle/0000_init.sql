@@ -1,29 +1,11 @@
-CREATE TABLE `academic_years` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`year_start` integer NOT NULL,
-	`year_end` integer NOT NULL,
-	`semester` text NOT NULL,
-	`is_current_active_year` integer DEFAULT false NOT NULL,
-	`created_at` text DEFAULT CURRENT_TIMESTAMP
-);
---> statement-breakpoint
-CREATE UNIQUE INDEX `academic_years_unique_idx` ON `academic_years` (`year_start`,`year_end`,`semester`);--> statement-breakpoint
 CREATE TABLE `blocks` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`academic_year_id` integer NOT NULL,
+	`semester_id` integer NOT NULL,
 	`name` text NOT NULL,
 	`start_date` text,
 	`end_date` text,
 	`created_at` text DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (`academic_year_id`) REFERENCES `academic_years`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE TABLE `event_presets` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`name` text NOT NULL,
-	`color` text NOT NULL,
-	`icon` text NOT NULL,
-	`created_at` text DEFAULT CURRENT_TIMESTAMP
+	FOREIGN KEY (`semester_id`) REFERENCES `semesters`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `events` (
@@ -31,10 +13,8 @@ CREATE TABLE `events` (
 	`subject_id` integer NOT NULL,
 	`kind` text DEFAULT 'info' NOT NULL,
 	`author_id` integer,
-	`preset_id` integer,
 	`title` text NOT NULL,
 	`description` text,
-	`type` text,
 	`color` text,
 	`icon` text,
 	`end_date` text,
@@ -44,8 +24,7 @@ CREATE TABLE `events` (
 	`place` text,
 	`created_at` text DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
-	FOREIGN KEY (`preset_id`) REFERENCES `event_presets`(`id`) ON UPDATE no action ON DELETE set null
+	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
 CREATE TABLE `holiday_syncs` (
@@ -81,6 +60,12 @@ CREATE TABLE `lecturers` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `lecturers_shortname_unique` ON `lecturers` (`shortname`);--> statement-breakpoint
+CREATE TABLE `login_attempts` (
+	`key` text PRIMARY KEY NOT NULL,
+	`count` integer NOT NULL,
+	`reset_at` integer NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE `push_deliveries` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`message_id` integer NOT NULL,
@@ -152,6 +137,14 @@ CREATE TABLE `schedules` (
 	FOREIGN KEY (`period_id`) REFERENCES `subject_periods`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
+CREATE TABLE `semesters` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`number` integer NOT NULL,
+	`is_active` integer DEFAULT false NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `semesters_number_unique` ON `semesters` (`number`);--> statement-breakpoint
 CREATE TABLE `subject_lecturers` (
 	`subject_id` integer NOT NULL,
 	`lecturer_id` integer NOT NULL,
@@ -174,10 +167,10 @@ CREATE TABLE `subject_periods` (
 CREATE UNIQUE INDEX `subject_periods_unique_idx` ON `subject_periods` (`subject_id`,`block_id`);--> statement-breakpoint
 CREATE TABLE `subjects` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`academic_year_id` integer,
+	`semester_id` integer,
 	`name` text NOT NULL,
 	`created_at` text DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (`academic_year_id`) REFERENCES `academic_years`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`semester_id`) REFERENCES `semesters`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `users` (
@@ -190,9 +183,4 @@ CREATE TABLE `users` (
 	`created_at` text DEFAULT CURRENT_TIMESTAMP
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `users_username_unique` ON `users` (`username`);--> statement-breakpoint
--- Jenis bawaan, sama dengan DEFAULT_PRESETS di server/seed/reset.ts
-INSERT INTO `event_presets` (`name`, `color`, `icon`) VALUES
-	('Informasi', '#3b82f6', 'i-lucide-info'),
-	('Tugas', '#f59e0b', 'i-lucide-file-text'),
-	('Ujian', '#ef4444', 'i-lucide-clipboard-check');
+CREATE UNIQUE INDEX `users_username_unique` ON `users` (`username`);

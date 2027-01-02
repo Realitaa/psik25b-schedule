@@ -1,6 +1,5 @@
 export * from './semester.repository'
 export * from './event.repository'
-export * from './event-preset.repository'
 export * from './lecturer.repository'
 export * from './subject.repository'
 export * from './user.repository'

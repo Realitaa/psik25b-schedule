@@ -1,7 +1,6 @@
 export * from './semester.service'
 export * from './auth.service'
 export * from './event.service'
-export * from './event-preset.service'
 export * from './lecturer.service'
 export * from './subject.service'
 export * from './timetable.service'

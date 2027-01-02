@@ -450,13 +450,13 @@ function formatRelatedDay(slot: WeekSlot, date: string): string {
 }
 
 export function getSlotLabel(slot: WeekSlot): string {
-  const { state, related, carriedFrom, event } = slot
+  const { state, related, carriedFrom } = slot
   switch (state) {
     case 'away': return related ? `Pindah ke ${formatRelatedDay(slot, related.date)} ${formatClock(related.timeStart)}` : 'Dipindah'
     case 'moved': return related ? `Dari ${formatRelatedDay(slot, related.date)} ${formatClock(related.timeStart)}` : 'Jadwal pengganti'
     case 'extra': return 'Hanya sekali'
     case 'skipped': return 'Ditiadakan'
-    case 'event': return event?.type || 'Event'
+    case 'event': return 'Event'
     case 'adjusted': return slot.adjustment || 'Diubah'
     default: return carriedFrom ? `Lanjutan ${carriedFrom}` : ''
   }

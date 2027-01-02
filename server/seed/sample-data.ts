@@ -1,8 +1,8 @@
 import type { ClassTimeInput, CreateEventDTO, TimeAndPlace } from '#shared/types'
 import { formatYMDDate } from '#shared/utils/date'
+import { EVENT_KINDS } from '#shared/utils/event'
 import { addDays, getMonday, shiftYMD } from '#shared/utils/week'
 import { semesterService } from '../services/semester.service'
-import { eventPresetService } from '../services/event-preset.service'
 import { eventService } from '../services/event.service'
 import { HOLIDAY_SOURCE, holidayService } from '../services/holiday.service'
 import { lecturerService } from '../services/lecturer.service'
@@ -123,34 +123,26 @@ export async function seedSampleData(today: Date, authorId: number | null): Prom
     ...weekly('Jumat', at('13:00', '15:30', 'Ruang 1'))
   })
 
-  const presets = await eventPresetService.getPresets()
-  const addEvent = async (preset: string, event: CreateEventDTO) => {
-    const found = presets.find(p => p.name === preset)
-    await eventService.createEvent({
-      type: preset,
-      presetId: found?.id,
-      color: found?.color,
-      icon: found?.icon,
-      authorId,
-      ...event
-    })
+  const addEvent = async (event: CreateEventDTO) => {
+    const { color, icon } = EVENT_KINDS[event.kind]
+    await eventService.createEvent({ color, icon, authorId, ...event })
   }
 
-  await addEvent('Tugas', {
+  await addEvent({
     kind: 'task', subjectId: dataStructures.id, title: 'Latihan linked list', endDate: deadline(inDays(1)),
     description: '<p>Kerjakan <strong>nomor 1 sampai 5</strong>, lalu kumpulkan di kelas.</p>'
   })
-  await addEvent('Tugas', { kind: 'task', subjectId: databases.id, title: 'Rancangan ERD perpustakaan', endDate: deadline(inDays(6)) })
-  await addEvent('Tugas', { kind: 'task', subjectId: web.id, title: 'Halaman profil responsif', endDate: deadline(inDays(12), '17:00') })
-  await addEvent('Tugas', { kind: 'task', subjectId: ai.id, title: 'Ringkasan materi pencarian', endDate: deadline(inDays(-5)) })
+  await addEvent({ kind: 'task', subjectId: databases.id, title: 'Rancangan ERD perpustakaan', endDate: deadline(inDays(6)) })
+  await addEvent({ kind: 'task', subjectId: web.id, title: 'Halaman profil responsif', endDate: deadline(inDays(12), '17:00') })
+  await addEvent({ kind: 'task', subjectId: ai.id, title: 'Ringkasan materi pencarian', endDate: deadline(inDays(-5)) })
 
   // Di jam kuliahnya sendiri, jadi tampil sebagai satu kotak
-  await addEvent('Ujian', { kind: 'event', subjectId: databases.id, title: 'UTS', eventDate: inWeek(1, 1), timeStart: '08:00', timeEnd: '10:00', place: 'Ruang 2' })
-  await addEvent('Presentasi', { kind: 'event', subjectId: web.id, title: 'Presentasi proyek', eventDate: inWeek(1, 3), timeStart: '15:00', timeEnd: '16:30', place: 'Aula' })
-  await addEvent('Ujian', { kind: 'event', subjectId: networks.id, title: 'UAS', eventDate: inWeek(-4, 1), timeStart: '10:40', timeEnd: '12:20', place: 'Lab 2' })
+  await addEvent({ kind: 'event', subjectId: databases.id, title: 'UTS', eventDate: inWeek(1, 1), timeStart: '08:00', timeEnd: '10:00', place: 'Ruang 2' })
+  await addEvent({ kind: 'event', subjectId: web.id, title: 'Presentasi proyek', eventDate: inWeek(1, 3), timeStart: '15:00', timeEnd: '16:30', place: 'Aula', color: '#8b5cf6', icon: 'i-lucide-presentation' })
+  await addEvent({ kind: 'event', subjectId: networks.id, title: 'UAS', eventDate: inWeek(-4, 1), timeStart: '10:40', timeEnd: '12:20', place: 'Lab 2' })
 
-  await addEvent('Informasi', { kind: 'info', subjectId: ai.id, title: 'Bawa laptop dan charger', endDate: deadline(inDays(3)) })
-  await addEvent('Informasi', { kind: 'info', subjectId: web.id, title: 'Kelompok proyek berisi empat orang' })
+  await addEvent({ kind: 'info', subjectId: ai.id, title: 'Bawa laptop dan charger', endDate: deadline(inDays(3)) })
+  await addEvent({ kind: 'info', subjectId: web.id, title: 'Kelompok proyek berisi empat orang' })
 
   // Hari libur dari API yang sama dengan tombol Sinkronkan. Gagal di sini tidak membatalkan data lain.
   const warnings: string[] = []

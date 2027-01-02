@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1798786361877,
+      "when": 1798863557593,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1798798114379,
-      "tag": "0001_add_login_attempts",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1798805400000,
-      "tag": "0002_semesters",
       "breakpoints": true
     }
   ]

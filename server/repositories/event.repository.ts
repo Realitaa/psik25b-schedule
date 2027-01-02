@@ -1,5 +1,5 @@
 import { eq, getTableColumns } from 'drizzle-orm'
-import { eventPresets, events, subjects, users, type EventInsert } from '../db/schema'
+import { events, subjects, users, type EventInsert } from '../db/schema'
 import type { EventSelect } from '#shared/types'
 
 const author = { id: users.id, name: users.name, username: users.username }
@@ -9,22 +9,20 @@ export class EventRepository {
   /** Tanpa rincian (description), karena bisa berisi gambar sampai 1,9 MB */
   async findAll(semesterId?: number): Promise<EventSelect[]> {
     const { description: _description, ...columns } = getTableColumns(events)
-    const rows = await db.select({ event: columns, author, preset: eventPresets, subject })
+    const rows = await db.select({ event: columns, author, subject })
       .from(events)
       .innerJoin(subjects, eq(events.subjectId, subjects.id))
       .leftJoin(users, eq(events.authorId, users.id))
-      .leftJoin(eventPresets, eq(events.presetId, eventPresets.id))
       .where(semesterId ? eq(subjects.semesterId, semesterId) : undefined)
       .all()
     return rows.map(({ event, ...rest }) => ({ ...event, description: null, ...rest }))
   }
 
   async findById(id: number): Promise<EventSelect | undefined> {
-    const row = await db.select({ event: events, author, preset: eventPresets, subject })
+    const row = await db.select({ event: events, author, subject })
       .from(events)
       .innerJoin(subjects, eq(events.subjectId, subjects.id))
       .leftJoin(users, eq(events.authorId, users.id))
-      .leftJoin(eventPresets, eq(events.presetId, eventPresets.id))
       .where(eq(events.id, id))
       .get()
     if (!row) return undefined

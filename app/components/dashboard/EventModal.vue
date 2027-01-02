@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import sizeof from 'object-sizeof'
-import type { CreateEventDTO, EventKind, EventPresetSelect, EventSelect, Timetable } from '#shared/types'
+import type { CreateEventDTO, EventKind, EventSelect, Timetable } from '#shared/types'
 import { EVENT_KINDS } from '#shared/utils/event'
 import { formatYMDDate } from '#shared/utils/date'
 import { formatClock, formatShortDate, formatShortPlace, getDayName, getUpcomingSlots } from '#shared/utils/week'
@@ -8,10 +8,9 @@ import { renderTiptapToHtml } from '~/utils/tiptap'
 
 const props = defineProps<{
   event: EventSelect | null
-  /** Untuk data baru */
+  /** Untuk data baru. `subjectId` hanya diisi dari halaman satu mata kuliah, dan membuat pilihannya tidak tampil. */
   defaults: { subjectId?: number, kind: EventKind }
   timetable: Timetable
-  presets: EventPresetSelect[]
 }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -20,10 +19,8 @@ const { saving, save } = useAdminData()
 const form = reactive({
   subjectId: undefined as number | undefined,
   kind: 'task' as EventKind,
-  presetId: 0, // 0 berarti tanpa preset
-  type: '',
-  color: '#3b82f6',
-  icon: 'i-lucide-info',
+  color: EVENT_KINDS.task.color,
+  icon: EVENT_KINDS.task.icon,
   title: '',
   description: '',
   deadlineDate: '', // WIB
@@ -37,29 +34,20 @@ const loadingDescription = ref(false)
 const descriptionFailed = ref(false)
 const notify = ref(true)
 
+const title = computed(() => {
+  const action = `${props.event ? 'Ubah' : 'Tambah'} ${EVENT_KINDS[form.kind].label.toLowerCase()}`
+  const subject = props.timetable.subjects.find(s => s.id === props.defaults.subjectId)
+  return subject ? `${action}: ${subject.name}` : action
+})
+
 const kindItems = (Object.keys(EVENT_KINDS) as EventKind[]).map(value => ({ value, label: EVENT_KINDS[value].label }))
 
-function applyPreset(id: number) {
-  form.presetId = id
-  const preset = props.presets.find(p => p.id === id)
-  if (!preset) return
-  form.type = preset.name
-  form.color = preset.color
-  form.icon = preset.icon
-}
-
-/** Jenis bawaan yang cocok, misalnya preset "Tugas" untuk tugas */
+/** Warna dan ikon ikut berganti, kecuali yang sudah dipilih sendiri */
 function setKind(kind: EventKind) {
+  const before = EVENT_KINDS[form.kind]
+  if (form.color === before.color) form.color = EVENT_KINDS[kind].color
+  if (form.icon === before.icon) form.icon = EVENT_KINDS[kind].icon
   form.kind = kind
-  const words = { task: /tugas/i, event: /ujian|uts|uas|kuis|presentasi/i, info: /info|pengumuman/i }
-  const preset = props.presets.find(p => words[kind].test(p.name))
-  if (preset) {
-    applyPreset(preset.id)
-  } else {
-    form.presetId = 0
-    form.type = EVENT_KINDS[kind].label
-    form.icon = EVENT_KINDS[kind].icon
-  }
 }
 
 /** "2026-11-23T01:00:00.000Z" menjadi "2026-11-23T08:00" (WIB) */
@@ -74,7 +62,11 @@ watch(open, async (isOpen) => {
   const event = props.event
   descriptionFailed.value = false
   notify.value = !event // mengubah biasanya hanya membetulkan
+  const kind = event?.kind ?? props.defaults.kind
   Object.assign(form, {
+    kind,
+    color: event?.color || EVENT_KINDS[kind].color,
+    icon: event?.icon || EVENT_KINDS[kind].icon,
     subjectId: event?.subjectId ?? props.defaults.subjectId ?? props.timetable.subjects[0]?.id,
     title: event?.title || '',
     description: '',
@@ -85,15 +77,8 @@ watch(open, async (isOpen) => {
     timeEnd: event?.timeEnd || '',
     place: event?.place || ''
   })
-  setKind(event?.kind ?? props.defaults.kind)
   if (!event) return
 
-  Object.assign(form, {
-    presetId: event.presetId || 0,
-    type: event.type || form.type,
-    color: event.color || form.color,
-    icon: event.icon || form.icon
-  })
   loadingDescription.value = true
   try {
     const full = await $fetch<EventSelect>(`/api/events/${event.id}`)
@@ -130,8 +115,6 @@ async function submit() {
   const body: CreateEventDTO = {
     subjectId: form.subjectId,
     kind: form.kind,
-    presetId: form.presetId || null,
-    type: form.type || null,
     color: form.color,
     icon: form.icon,
     title: form.title,
@@ -153,23 +136,24 @@ async function submit() {
 <template>
   <FormModal
     v-model:open="open"
-    :title="`${event ? 'Ubah' : 'Tambah'} ${EVENT_KINDS[form.kind].label.toLowerCase()}`"
+    :title="title"
     :loading="saving"
     @submit="submit"
   >
     <div class="flex flex-col gap-4">
+      <UFormField
+        v-if="!defaults.subjectId"
+        label="Mata kuliah"
+        required
+      >
+        <USelect
+          v-model="form.subjectId"
+          :items="timetable.subjects.map(s => ({ label: s.name, value: s.id }))"
+          size="xl"
+          class="w-full"
+        />
+      </UFormField>
       <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField
-          label="Mata kuliah"
-          required
-        >
-          <USelect
-            v-model="form.subjectId"
-            :items="timetable.subjects.map(s => ({ label: s.name, value: s.id }))"
-            size="xl"
-            class="w-full"
-          />
-        </UFormField>
         <UFormField label="Masuk daftar">
           <USelect
             :model-value="form.kind"
@@ -178,6 +162,35 @@ async function submit() {
             class="w-full"
             @update:model-value="setKind($event)"
           />
+        </UFormField>
+        <UFormField label="Warna dan ikon">
+          <UPopover>
+            <UButton
+              label="Ganti"
+              aria-label="Ganti warna dan ikon"
+              color="neutral"
+              variant="outline"
+              size="xl"
+              trailing-icon="i-lucide-chevron-down"
+              class="w-full"
+              :ui="{ trailingIcon: 'ms-auto text-dimmed' }"
+            >
+              <template #leading>
+                <UIcon
+                  :name="form.icon"
+                  class="size-5"
+                  :style="{ color: form.color }"
+                />
+              </template>
+            </UButton>
+            <template #content>
+              <DashboardEventStyleFields
+                v-model:color="form.color"
+                v-model:icon="form.icon"
+                class="w-80 max-w-full p-4"
+              />
+            </template>
+          </UPopover>
         </UFormField>
       </div>
 
@@ -253,56 +266,6 @@ async function submit() {
         class="self-start text-left"
         @click="useNextMeeting"
       />
-
-      <div class="flex flex-wrap items-end gap-3">
-        <UFormField
-          label="Jenis"
-          class="min-w-0 flex-1 basis-40"
-        >
-          <USelect
-            :model-value="form.presetId"
-            :items="[...presets.map(p => ({ label: p.name, value: p.id })), { label: 'Jenis lain', value: 0 }]"
-            size="xl"
-            class="w-full"
-            @update:model-value="applyPreset($event)"
-          />
-        </UFormField>
-        <UFormField
-          v-if="!form.presetId"
-          label="Nama jenis"
-          class="min-w-0 flex-1 basis-40"
-        >
-          <UInput
-            v-model="form.type"
-            size="xl"
-            class="w-full"
-          />
-        </UFormField>
-        <UPopover>
-          <UButton
-            label="Warna dan ikon"
-            color="neutral"
-            variant="outline"
-            size="xl"
-            trailing-icon="i-lucide-chevron-down"
-          >
-            <template #leading>
-              <UIcon
-                :name="form.icon"
-                class="size-5"
-                :style="{ color: form.color }"
-              />
-            </template>
-          </UButton>
-          <template #content>
-            <DashboardEventStyleFields
-              v-model:color="form.color"
-              v-model:icon="form.icon"
-              class="w-80 max-w-full p-4"
-            />
-          </template>
-        </UPopover>
-      </div>
 
       <UFormField label="Rincian">
         <p

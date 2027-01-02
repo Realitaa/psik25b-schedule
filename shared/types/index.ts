@@ -1,7 +1,6 @@
 export * from './semester'
 export * from './auth'
 export * from './event'
-export * from './event-preset'
 export * from './holiday'
 export * from './lecturer'
 export * from './public-bundle'

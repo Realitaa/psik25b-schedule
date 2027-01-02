@@ -155,7 +155,7 @@ describe('events', () => {
   it('puts a timed event in the week, and leaves out tasks and untimed events', () => {
     const events = [makeEvent({}), makeEvent({ id: 2, timeStart: null }), makeEvent({ id: 3, kind: 'task' })]
     const slots = buildWeek(makeTimetable({ classTimes: [] }), monday, events)
-    expect(slots.map(s => [s.name, s.date, getSlotLabel(s)])).toEqual([['UTS Basis Data', '2026-11-20', 'Ujian']])
+    expect(slots.map(s => [s.name, s.date, getSlotLabel(s)])).toEqual([['UTS Basis Data', '2026-11-20', 'Event']])
   })
 
   it('merges an exam into the class meeting it replaces', () => {

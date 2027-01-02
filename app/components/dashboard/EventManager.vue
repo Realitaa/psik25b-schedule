@@ -118,7 +118,6 @@ const remove = (event: EventSelect) => save(
       :event="editing"
       :defaults="{ subjectId, kind: newKind }"
       :timetable="data!.timetable"
-      :presets="data!.presets"
     />
     <EventDetailModal
       v-model:open="showPreview"
