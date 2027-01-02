@@ -11,6 +11,11 @@ updates:
     labels:
       - dependencies
       - javascript
+    ignore:
+      # Tahan TypeScript di bawah v7.
+      - dependency-name: typescript
+        versions:
+          - ">=7.0.0"
     groups:
       # Paket Tiptap dipatok ke versi yang sama, jadi harus naik bersamaan.
       tiptap:
