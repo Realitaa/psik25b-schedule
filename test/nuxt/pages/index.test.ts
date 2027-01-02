@@ -1,9 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { makeClassTime } from '../../helpers/timetable'
 import IndexPage from '~/pages/index.vue'
 
 describe('IndexPage (Public Portal)', () => {
+  // Judul minggu bergantung pada hari ini, jadi tanggalnya dikunci ke hari Senin
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-31T09:00:00+07:00') })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('should fetch data from consolidated bundle API and render schedule and lecturers correctly', async () => {
     // Mock the consolidated endpoint called by useAsyncData in index.vue
     registerEndpoint('/api/public/schedule-bundle', () => ({
