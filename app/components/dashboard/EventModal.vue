@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { EventKind, EventSelect, Timetable } from '#shared/types'
 import { EVENT_KINDS } from '#shared/utils/event'
-import { createEventForm, editEventForm, isDescriptionTooLarge, toEventBody } from '~/utils/event-form'
+import { createEventForm, editEventForm, getDescriptionProblem, toEventBody } from '~/utils/event-form'
+import { uploadEmbeddedImages } from '~/utils/image-upload'
 import { renderTiptapToHtml } from '~/utils/tiptap'
 
 const props = defineProps<{
@@ -17,6 +18,8 @@ const { saving, save } = useAdminData()
 const form = ref(createEventForm('task'))
 const descriptionState = ref<'ready' | 'loading' | 'failed'>('ready')
 const notify = ref(true)
+
+const isIncomplete = computed(() => getDescriptionProblem(form.value) !== '')
 
 const title = computed(() => {
   const action = `${props.event ? 'Ubah' : 'Tambah'} ${EVENT_KINDS[form.value.kind].label.toLowerCase()}`
@@ -50,13 +53,16 @@ watch(open, async (isOpen) => {
 
 async function submit() {
   const { subjectId } = form.value
-  if (isDescriptionTooLarge(form.value) || descriptionState.value === 'loading' || !subjectId) return
-  const { description, ...fields } = toEventBody(form.value)
-  const body = { subjectId, ...fields, ...(descriptionState.value === 'ready' && { description }), notify: notify.value }
+  if (isIncomplete.value || descriptionState.value === 'loading' || !subjectId) return
   const label = EVENT_KINDS[form.value.kind].label
-  const saved = props.event
-    ? await save<unknown>(() => $fetch(`/api/events/${props.event!.id}`, { method: 'PUT', body }), `${label} disimpan`)
-    : await save<unknown>(() => $fetch('/api/events', { method: 'POST', body }), `${label} ditambahkan`)
+  const saved = await save<unknown>(async () => {
+    form.value.description = await uploadEmbeddedImages(form.value.description)
+    const { description, ...fields } = toEventBody(form.value)
+    const body = { subjectId, ...fields, ...(descriptionState.value === 'ready' && { description }), notify: notify.value }
+    return props.event
+      ? await $fetch(`/api/events/${props.event.id}`, { method: 'PUT', body })
+      : await $fetch('/api/events', { method: 'POST', body })
+  }, `${label} ${props.event ? 'disimpan' : 'ditambahkan'}`)
   if (saved) open.value = false
 }
 </script>
@@ -66,6 +72,7 @@ async function submit() {
     v-model:open="open"
     :title="title"
     :loading="saving"
+    :disabled="isIncomplete"
     @submit="submit"
   >
     <div class="flex flex-col gap-4">

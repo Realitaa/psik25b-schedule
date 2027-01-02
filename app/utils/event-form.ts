@@ -1,6 +1,6 @@
-import sizeof from 'object-sizeof'
 import type { CreateEventDTO, EventKind, EventSelect } from '#shared/types'
-import { EVENT_KINDS } from '#shared/utils/event'
+import { EVENT_KINDS, MAX_DESCRIPTION_LENGTH } from '#shared/utils/event'
+import { withoutEmbeddedImages } from './image-upload'
 
 /** Isian formulir tugas, event, dan info. Tanggal dan jam dalam WIB, kosong berarti tidak diisi. */
 export interface EventForm {
@@ -83,6 +83,10 @@ export function toEventBody(form: EventForm): Omit<CreateEventDTO, 'subjectId'> 
   }
 }
 
-export const MAX_DESCRIPTION_MB = 1.9
-export const getDescriptionMb = (form: EventForm) => form.description ? sizeof(form.description) / (1024 * 1024) : 0
-export const isDescriptionTooLarge = (form: EventForm) => getDescriptionMb(form) > MAX_DESCRIPTION_MB
+/** Kenapa rinciannya belum bisa disimpan. Kosong bila tidak ada masalah. */
+export function getDescriptionProblem(form: EventForm): string {
+  // Kotak sementara dari components/event/image-upload.ts
+  if (form.description.includes('data-type="image-upload"')) return 'Ada gambar yang belum selesai diunggah.'
+  if (withoutEmbeddedImages(form.description).length > MAX_DESCRIPTION_LENGTH) return 'Rinciannya terlalu panjang. Kurangi teksnya.'
+  return ''
+}

@@ -1,100 +1,100 @@
 <script setup lang="ts">
-interface TipTapEditorInstance {
-  chain: () => {
-    focus: () => {
-      setImage: (options: { src: string }) => {
-        run: () => void
-      }
-    }
-  }
-}
+import type { EditorToolbarItem } from '@nuxt/ui'
+import type { Editor } from '@tiptap/vue-3'
+import { ImageUpload, insertImages } from './image-upload'
 
-const props = withDefaults(defineProps<{
-  modelValue?: string
+withDefaults(defineProps<{
   placeholder?: string
 }>(), {
-  modelValue: '',
-  placeholder: 'Tuliskan rincian event di sini...'
+  placeholder: 'Tulis rinciannya di sini'
 })
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
-}>()
+const content = defineModel<string>({ default: '' })
 
-const content = computed({
-  get: () => props.modelValue,
-  set: (val: string) => emit('update:modelValue', val)
-})
+const editorRef = useTemplateRef('editorRef')
+const imageInput = useTemplateRef<HTMLInputElement>('imageInput')
 
-const imageInputRef = ref<HTMLInputElement | null>(null)
-const activeEditorInstance = ref<TipTapEditorInstance | null>(null)
-const toast = useToast()
+const withName = (name: string) => ({ 'aria-label': name, 'tooltip': { text: name } })
+const items: EditorToolbarItem[][] = [
+  [
+    { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold', ...withName('Tebal') },
+    { kind: 'mark', mark: 'italic', icon: 'i-lucide-italic', ...withName('Miring') },
+    { kind: 'heading', level: 2, icon: 'i-lucide-heading-2', ...withName('Judul') },
+    { kind: 'heading', level: 3, icon: 'i-lucide-heading-3', ...withName('Subjudul') }
+  ],
+  [
+    { kind: 'bulletList', icon: 'i-lucide-list', ...withName('Daftar') },
+    { kind: 'orderedList', icon: 'i-lucide-list-ordered', ...withName('Daftar bernomor') },
+    { kind: 'blockquote', icon: 'i-lucide-quote', ...withName('Kutipan') },
+    { kind: 'link', icon: 'i-lucide-link', ...withName('Tautan') }
+  ],
+  [
+    { icon: 'i-lucide-image-plus', label: 'Gambar', ui: { label: 'max-sm:sr-only' }, onClick: () => imageInput.value?.click() }
+  ]
+]
 
-function triggerImageUpload(editor: unknown) {
-  activeEditorInstance.value = editor as TipTapEditorInstance
-  imageInputRef.value?.click()
+const getEditor = () => editorRef.value?.editor as Editor | undefined
+const getImages = (data: DataTransfer | null) => [...data?.files || []].filter(file => file.type.startsWith('image/'))
+
+function pickImages(event: Event) {
+  const input = event.target as HTMLInputElement
+  const images = [...input.files || []]
+  input.value = '' // supaya berkas yang sama bisa dipilih lagi
+  const editor = getEditor()
+  if (editor && images.length) insertImages(editor, images)
 }
 
-function onImageFileSelected(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (event) => {
-    let base64 = event.target?.result as string
-    if (base64 && activeEditorInstance.value) {
-      base64 = base64.trim().replace(/^["']+|["']+$/g, '')
-      activeEditorInstance.value.chain().focus().setImage({ src: base64 }).run()
-      toast.add({ title: 'Gambar Berhasil Disisipkan', color: 'success' })
-    }
+const editorProps = {
+  handlePaste(_view: unknown, event: ClipboardEvent) {
+    const images = getImages(event.clipboardData)
+    // Word dan Excel menyertakan gambar dari teksnya. Yang diinginkan tetap teksnya.
+    if (!images.length || event.clipboardData!.getData('text/plain').trim()) return false
+    insertImages(getEditor()!, images)
+    return true
+  },
+  handleDrop(view: Editor['view'], event: DragEvent, _slice: unknown, moved: boolean) {
+    const images = getImages(event.dataTransfer)
+    if (moved || !images.length) return false
+    event.preventDefault()
+    insertImages(getEditor()!, images, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos)
+    return true
   }
-  reader.readAsDataURL(file)
-  if (imageInputRef.value) imageInputRef.value.value = ''
 }
 </script>
 
 <template>
-  <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden bg-white dark:bg-neutral-950 transition-colors">
-    <!-- Hidden file input for base64 image upload -->
+  <div class="overflow-hidden rounded-md bg-default ring ring-accented ring-inset focus-within:ring-2 focus-within:ring-primary">
     <input
-      ref="imageInputRef"
+      ref="imageInput"
       type="file"
       accept="image/*"
+      multiple
+      aria-label="Gambar untuk rincian"
       class="hidden"
-      @change="onImageFileSelected"
+      @change="pickImages"
     >
-
     <UEditor
+      ref="editorRef"
       v-slot="{ editor }"
       v-model="content"
       content-type="html"
       :image="{ allowBase64: true, inline: true }"
+      :extensions="[ImageUpload]"
+      :editor-props="editorProps"
       :placeholder="placeholder"
-      class="p-4 min-h-36 max-h-80 overflow-y-auto text-sm [&_.tiptap_img]:max-w-full [&_.tiptap_img]:max-h-60 [&_.tiptap_img]:h-auto [&_.tiptap_img]:rounded-lg [&_.tiptap_img]:my-2 [&_.tiptap_img]:block"
+      class="flex max-h-[min(28rem,60dvh)] flex-col"
+      :ui="{
+        content: 'min-h-0 overflow-y-auto overscroll-contain',
+        base: 'min-h-40 px-4 py-3 text-base *:my-2 sm:px-4 [&_img]:my-2 [&_img]:max-h-72 [&_img]:w-auto'
+      }"
     >
-      <div class="border-b border-neutral-200 dark:border-neutral-800 p-2 bg-neutral-50 dark:bg-neutral-900/50 flex flex-wrap items-center justify-between gap-2">
-        <UEditorToolbar
-          :editor="editor"
-          :items="[
-            { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold' },
-            { kind: 'mark', mark: 'italic', icon: 'i-lucide-italic' },
-            { kind: 'heading', level: 2, icon: 'i-lucide-heading-2' },
-            { kind: 'heading', level: 3, icon: 'i-lucide-heading-3' },
-            { kind: 'bulletList', icon: 'i-lucide-list' },
-            { kind: 'orderedList', icon: 'i-lucide-list-ordered' },
-            { kind: 'blockquote', icon: 'i-lucide-quote' },
-            { kind: 'link', icon: 'i-lucide-link' }
-          ]"
-        />
-        <UButton
-          label="Sisipkan Gambar"
-          icon="i-lucide-image-plus"
-          color="neutral"
-          variant="outline"
-          size="xs"
-          @click="triggerImageUpload(editor)"
-        />
-      </div>
+      <UEditorToolbar
+        :editor="editor"
+        :items="items"
+        size="lg"
+        class="shrink-0 flex-wrap border-b border-accented px-2 py-1.5 max-sm:gap-0.5"
+        :ui="{ group: 'max-sm:contents', separator: 'max-sm:hidden' }"
+      />
     </UEditor>
   </div>
 </template>

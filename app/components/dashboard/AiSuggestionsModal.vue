@@ -2,7 +2,8 @@
 import type { AiSuggestion, AiSuggestions, Timetable } from '#shared/types'
 import { EVENT_KINDS } from '#shared/utils/event'
 import { getApiErrorMessage } from '~/utils/error'
-import { createEventForm, isDescriptionTooLarge, toEventBody, type EventForm } from '~/utils/event-form'
+import { createEventForm, getDescriptionProblem, toEventBody, type EventForm } from '~/utils/event-form'
+import { uploadEmbeddedImages } from '~/utils/image-upload'
 import { textToHtml } from '~/utils/tiptap'
 
 interface Item {
@@ -72,7 +73,7 @@ function getProblem({ form }: Item): string {
   if (form.kind === 'event' && !form.eventDate) return 'Isi tanggalnya, atau hapus saran ini.'
   if (form.kind === 'event' && form.timeEnd && !form.timeStart) return 'Isi juga jam mulainya.'
   if (form.kind === 'event' && form.timeEnd && form.timeStart >= form.timeEnd) return 'Jam selesai harus setelah jam mulai.'
-  return isDescriptionTooLarge(form) ? 'Rinciannya terlalu besar.' : ''
+  return getDescriptionProblem(form)
 }
 const problems = computed(() => items.value.map(getProblem))
 const problemCount = computed(() => problems.value.filter(Boolean).length)
@@ -82,6 +83,7 @@ async function submit() {
   const saved = await save(async () => {
     // Yang sudah tersimpan langsung keluar dari daftar, supaya mencoba lagi tidak menggandakannya
     for (const { id, form } of [...items.value]) {
+      form.description = await uploadEmbeddedImages(form.description)
       await $fetch<unknown>('/api/events', { method: 'POST', body: { subjectId: props.subjectId, ...toEventBody(form), notify: notify.value } })
       items.value = items.value.filter(item => item.id !== id)
     }

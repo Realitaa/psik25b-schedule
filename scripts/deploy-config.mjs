@@ -22,7 +22,7 @@ const database = config.d1_databases.find(({ binding }) => binding === 'DB')
 database.database_id = databaseId
 database.database_name = read('DEPLOY_D1_DATABASE_NAME') || database.database_name
 
-const bucket = config.r2_buckets.find(({ binding }) => binding === 'ASR_MODELS')
+const bucket = config.r2_buckets.find(({ binding }) => binding === 'CLASSTIME')
 bucket.bucket_name = read('DEPLOY_R2_BUCKET_NAME') || bucket.bucket_name
 
 await writeFile(new URL('../wrangler.deploy.jsonc', import.meta.url), `${JSON.stringify(config, null, 2)}\n`)

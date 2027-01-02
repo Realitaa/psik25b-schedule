@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import type { VueWrapper } from '@vue/test-utils'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import AiSuggestionsModal from '~/components/dashboard/AiSuggestionsModal.vue'
+import { mountInApp } from '../../helpers/app'
 import { makeTimetable } from '../../helpers/timetable'
 
 const item = { kind: 'task', title: 'Laporan', description: '<b>Bab 1</b>', reason: 'Disebut dosen', quote: 'kumpulkan laporan', isQuoteFound: true, date: '2026-11-24', timeStart: '10:00', timeEnd: null, place: null }
@@ -20,12 +22,15 @@ registerEndpoint('/api/events', { method: 'POST', handler: async (event) => {
 } })
 
 describe('AiSuggestionsModal', () => {
-  let wrapper: Awaited<ReturnType<typeof mountSuspended>>
+  let wrapper: VueWrapper
+  let unmount: () => void
 
   async function open(suggestions: object[]) {
     items = suggestions
     const timetable = makeTimetable()
-    wrapper = await mountSuspended(AiSuggestionsModal, { props: { open: true, subjectId: 1, transcript: 'teks', timetable } })
+    const mounted = await mountInApp(AiSuggestionsModal, { open: true, subjectId: 1, transcript: 'teks', timetable })
+    wrapper = mounted.wrapper
+    unmount = mounted.unmount
     await expect.poll(() => document.querySelectorAll('fieldset').length).toBe(suggestions.length)
   }
   const closed = () => wrapper.emitted('update:open')?.at(-1)?.[0] === false
@@ -34,7 +39,7 @@ describe('AiSuggestionsModal', () => {
     posted = []
     failOnce = ''
   })
-  afterEach(() => wrapper.unmount())
+  afterEach(() => unmount())
 
   it('explains each suggestion and saves them all', async () => {
     await open([item, { ...item, title: 'Bawa laptop', kind: 'info' }])

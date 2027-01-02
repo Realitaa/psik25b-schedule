@@ -1,4 +1,4 @@
-import { eq, getTableColumns } from 'drizzle-orm'
+import { eq, getTableColumns, like } from 'drizzle-orm'
 import { events, subjects, users, type EventInsert } from '../db/schema'
 import type { EventSelect } from '#shared/types'
 
@@ -6,7 +6,7 @@ const author = { id: users.id, name: users.name, username: users.username }
 const subject = { id: subjects.id, name: subjects.name }
 
 export class EventRepository {
-  /** Tanpa rincian (description), karena bisa berisi gambar sampai 1,9 MB */
+  /** Tanpa rincian (description), karena bisa sangat panjang */
   async findAll(semesterId?: number): Promise<EventSelect[]> {
     const { description: _description, ...columns } = getTableColumns(events)
     const rows = await db.select({ event: columns, author, subject })
@@ -28,6 +28,12 @@ export class EventRepository {
     if (!row) return undefined
     const { event, ...rest } = row
     return { ...event, ...rest }
+  }
+
+  /** Rincian yang memuat gambar dari R2 */
+  async findDescriptionsWithMedia(): Promise<string[]> {
+    const rows = await db.select({ description: events.description }).from(events).where(like(events.description, '%/media/%')).all()
+    return rows.map(row => row.description!)
   }
 
   async create(data: EventInsert): Promise<EventSelect> {

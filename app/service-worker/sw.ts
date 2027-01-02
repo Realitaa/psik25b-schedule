@@ -6,7 +6,7 @@ import { clientsClaim } from 'workbox-core'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute, type PrecacheEntry } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { NetworkFirst } from 'workbox-strategies'
+import { CacheFirst, NetworkFirst } from 'workbox-strategies'
 import { isPushConfigured, showPushNotification, type PushConfig } from '../utils/push'
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<PrecacheEntry | string> }
@@ -20,7 +20,7 @@ clientsClaim()
 
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/')))
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/'), { denylist: [/^\/media\//] }))
 
 registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/') && !/^\/api\/(admins|ai|auth)/.test(url.pathname), new NetworkFirst({
   cacheName: 'classtime-api-cache',
@@ -28,6 +28,15 @@ registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/a
   plugins: [
     new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 }),
     new CacheableResponsePlugin({ statuses: [0, 200] })
+  ]
+}))
+
+// Gambar di rincian. Isinya tidak pernah berubah, karena setiap unggahan mendapat nama baru.
+registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/media/'), new CacheFirst({
+  cacheName: 'classtime-media-cache',
+  plugins: [
+    new ExpirationPlugin({ maxEntries: 60, purgeOnQuotaError: true }),
+    new CacheableResponsePlugin({ statuses: [200] })
   ]
 }))
 

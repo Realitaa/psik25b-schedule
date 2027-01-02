@@ -170,10 +170,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           'Tekan **Tambah tugas**, **Tambah event**, atau **Tambah info**.',
           'Isi judulnya. Kalau dibuka dari halaman satu mata kuliah, mata kuliahnya sudah terpilih. Selain itu, pilih dulu mata kuliahnya.',
           'Isi batas waktu atau tanggalnya. Tombol **Pakai pertemuan berikutnya** mengisinya dari jadwal.',
-          'Tulis petunjuknya di **Rincian**. Teks dan gambar bersama-sama maksimal 1,9 MB.',
+          'Tulis petunjuknya di **Rincian**. Gambar bisa dipilih lewat tombol **Gambar**, ditempel, atau diseret ke sana.',
           'Tekan **Simpan**.'
         ],
-        image: { name: 'task', width: 1120, height: 1638, alt: 'Formulir tambah tugas' },
+        image: { name: 'task', width: 1120, height: 1708, alt: 'Formulir tambah tugas' },
         note: 'Yang sudah lewat pindah ke **Sudah lewat**, jadi tidak perlu dihapus.'
       },
       {

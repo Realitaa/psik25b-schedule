@@ -3,7 +3,7 @@ import type { EventKind, Timetable } from '#shared/types'
 import { EVENT_KINDS } from '#shared/utils/event'
 import { formatYMDDate } from '#shared/utils/date'
 import { formatClock, formatShortDate, formatShortPlace, getDayName, getUpcomingSlots } from '#shared/utils/week'
-import { getDescriptionMb, isDescriptionTooLarge, MAX_DESCRIPTION_MB, setEventFormKind, type EventForm } from '~/utils/event-form'
+import { getDescriptionProblem, setEventFormKind, type EventForm } from '~/utils/event-form'
 
 const props = withDefaults(defineProps<{
   timetable: Timetable
@@ -30,8 +30,7 @@ function useNextMeeting() {
   form.value.place = meeting.isOnline || meeting.room || meeting.building ? formatShortPlace(meeting) : ''
 }
 
-const descriptionMb = computed(() => getDescriptionMb(form.value))
-const tooLarge = computed(() => isDescriptionTooLarge(form.value))
+const problem = computed(() => getDescriptionProblem(form.value))
 </script>
 
 <template>
@@ -168,10 +167,13 @@ const tooLarge = computed(() => isDescriptionTooLarge(form.value))
       <EventEditor
         v-else
         v-model="form.description"
-        placeholder="Tulis rinciannya di sini"
       />
-      <p :class="['mt-2 text-sm', tooLarge ? 'font-semibold text-error' : 'text-muted']">
-        {{ tooLarge ? 'Terlalu besar, kurangi teks atau gambar. ' : '' }}{{ descriptionMb.toFixed(2) }} dari {{ MAX_DESCRIPTION_MB }} MB
+      <p
+        v-if="problem"
+        role="status"
+        class="mt-2 text-sm font-semibold text-highlighted"
+      >
+        {{ problem }}
       </p>
     </UFormField>
   </div>

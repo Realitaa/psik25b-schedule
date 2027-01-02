@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { DAYS_LIST } from '#shared/utils/date'
+import { MAX_DESCRIPTION_LENGTH } from '#shared/utils/event'
 import { ALL_PUSH_TOPICS } from '#shared/utils/push'
 
 export const dateSchema = z.iso.date('Tanggal tidak valid')
@@ -34,7 +35,7 @@ export const eventSchema = z.object({
   subjectId: z.number('Mata kuliah wajib dipilih').int(),
   kind: z.enum(['task', 'event', 'info']),
   title: z.string('Judul wajib diisi').trim().min(1, 'Judul wajib diisi'),
-  description: z.string().nullable().optional(),
+  description: z.string().max(MAX_DESCRIPTION_LENGTH, 'Rinciannya terlalu panjang').nullable().optional(),
   color: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
   endDate: z.iso.datetime('Batas waktu tidak valid').nullable().optional(),

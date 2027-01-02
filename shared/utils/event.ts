@@ -2,6 +2,9 @@ import type { EventKind, EventSelect } from '../types'
 import { formatEventEndDate, formatYMDDate, timeToMinutes } from './date'
 import { formatClock, formatShortDate, getDayName } from './week'
 
+/** Gambar tidak dihitung, karena disimpan terpisah. D1 membatasi satu baris 2 MB. */
+export const MAX_DESCRIPTION_LENGTH = 1_000_000
+
 /** Warna dan ikon di sini hanya bawaan, tiap data bisa memakai yang lain */
 export const EVENT_KINDS: Record<EventKind, { label: string, color: string, icon: string }> = {
   task: { label: 'Tugas', color: '#f59e0b', icon: 'i-lucide-clipboard-list' },

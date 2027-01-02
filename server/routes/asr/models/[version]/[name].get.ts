@@ -1,11 +1,8 @@
 import manifest from '#shared/asr-models.json'
 import { requireUser } from '../../../../utils/auth'
+import { getBucket } from '../../../../utils/bucket'
 import { NotFoundException } from '../../../../utils/exceptions'
 import { defineApiHandler } from '../../../../utils/handler'
-
-interface ModelBucket {
-  get: (key: string) => Promise<{ body: ReadableStream, size: number } | null>
-}
 
 /**
  * Model transkripsi dari R2. Tidak di bawah /api/, karena service worker menyimpan semua GET /api/
@@ -15,8 +12,7 @@ export default defineApiHandler(async (event) => {
   await requireUser(event)
   const { version, name } = getRouterParams(event)
   const isListed = version === manifest.version && manifest.files.some(file => file.name === name)
-  const bucket = event.context.cloudflare?.env?.ASR_MODELS as ModelBucket | undefined
-  const object = isListed ? await bucket?.get(`${version}/${name}`) : null
+  const object = isListed ? await getBucket().get(`asr-models/${version}/${name}`) : null
   if (!object) throw new NotFoundException('Model transkripsi belum ada di server')
 
   setResponseHeaders(event, {

@@ -26,9 +26,10 @@ if (isRemote === process.argv.includes('--local')) {
 
 const configPath = join(root, isRemote ? 'wrangler.deploy.jsonc' : 'wrangler.jsonc')
 const config = parse(await readFile(configPath, 'utf8'))
-const bucket = config.r2_buckets.find(({ binding }) => binding === 'ASR_MODELS').bucket_name
+const bucket = config.r2_buckets.find(({ binding }) => binding === 'CLASSTIME').bucket_name
 const { version, source, files } = JSON.parse(await readFile(join(root, 'shared/asr-models.json'), 'utf8'))
-const marker = `${version}/manifest.json`
+const folderKey = `asr-models/${version}`
+const marker = `${folderKey}/manifest.json`
 const expected = JSON.stringify(files)
 const sha256 = data => createHash('sha256').update(data).digest('hex')
 
@@ -68,7 +69,7 @@ try {
       console.log(`Menyalin ${file.name} (${(file.size / 1e6).toFixed(1)} MB) ke R2…`)
       const path = join(folder, file.name)
       await writeFile(path, await download(file))
-      await r2('put', `${version}/${file.name}`, path, '--content-type', 'application/gzip')
+      await r2('put', `${folderKey}/${file.name}`, path, '--content-type', 'application/gzip')
       await rm(path)
     }
     // Ditulis terakhir, supaya salinan yang terputus diulang

@@ -33,3 +33,5 @@ export const pushRateLimiter = new RateLimiter()
 
 // Setiap permintaan memakai kuota layanan AI
 export const aiRateLimiter = new RateLimiter()
+
+export const uploadRateLimiter = new RateLimiter()

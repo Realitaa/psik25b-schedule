@@ -93,6 +93,8 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 
 **Recordings never leave the device.** Transcription runs in a Web Worker with [tinyasr](https://github.com/dkaraush/tinyasr) compiled to WebAssembly. The audio is decoded in short pieces, so a two-hour recording does not fill a phone's memory. The speech models are served from R2 and kept in the browser's Cache Storage, so each device downloads them once. Only the text is sent to the AI service, and only when an admin asks for suggestions.
 
+**Images are checked and cleaned up.** Photos are shrunk in the browser before uploading, which also removes their location data. The server decides the file type from its content, so an SVG or HTML file cannot pass as an image. Once a day, images older than a week that no description uses are deleted from R2.
+
 **AI output is treated as untrusted.** It must match a fixed JSON format, wrong dates are emptied instead of guessed, its text is never used as HTML, and quotes that do not appear in the transcript are flagged. The API key is encrypted in D1 with a key derived from `NUXT_APP_SECRET`, and is never sent back to the browser.
 
 **Only the guide is rendered at build time.** Its content never changes between builds, so it is served as plain HTML. Every other page shows live data and renders in the browser.
@@ -110,7 +112,8 @@ There is one superadmin, set up on the first visit to the login page. It cannot 
 | Data | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), [Drizzle ORM](https://orm.drizzle.team) |
 | Login | [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils), Argon2id in the browser with [hash-wasm](https://github.com/Daninet/hash-wasm) |
 | PWA | [@vite-pwa/nuxt](https://vite-pwa-org.netlify.app/frameworks/nuxt) |
-| Transcription | [tinyasr](https://github.com/dkaraush/tinyasr) (WebAssembly), [Mediabunny](https://mediabunny.dev), [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| Files | [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| Transcription | [tinyasr](https://github.com/dkaraush/tinyasr) (WebAssembly), [Mediabunny](https://mediabunny.dev) |
 | AI suggestions | Any service with an OpenAI compatible Chat Completions API |
 | Notifications | [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging) |
 | Quality | Vitest, ESLint, `vue-tsc` |
@@ -203,7 +206,7 @@ The site is deployed by [Workers Builds](https://developers.cloudflare.com/worke
 In the [Cloudflare dashboard](https://dash.cloudflare.com/):
 
 1. Create an empty D1 database named `classtime` and copy its ID.
-2. Turn on R2, then create a bucket named `classtime-models`. It holds the speech models, which are too large for Workers static assets. Keep it private.
+2. Turn on R2, then create a bucket named `classtime`. It holds the speech models in `asr-models/` and the images from task descriptions in `images/`. Keep it private: the site serves the files itself.
 
 ### 2. Connect the repository
 
@@ -232,7 +235,7 @@ In **Settings → Build → Build variables and secrets**. These are read while 
 | `NUXT_APP_NAME` | No | The app name |
 | `NUXT_PUBLIC_FIREBASE_*` | For notifications | The five public Firebase values |
 | `DEPLOY_D1_DATABASE_NAME` | No | The database name, if it is not `classtime` |
-| `DEPLOY_R2_BUCKET_NAME` | No | The bucket name, if it is not `classtime-models` |
+| `DEPLOY_R2_BUCKET_NAME` | No | The bucket name, if it is not `classtime` |
 | `DEPLOY_WORKER_NAME` | No | The Worker name, if it is not `classtime` |
 
 ### 4. Add the secrets
